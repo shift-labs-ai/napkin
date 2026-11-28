@@ -18,7 +18,7 @@ let n: Napkin;
 beforeEach(() => {
   v = createTempVault({
     "README.md":
-      "# Vault\nWelcome to the vault\n\n- [ ] task one\n- [x] task two\n\n#tag1 #tag2\n\n[[Projects/note]]",
+      "# Vault\nWelcome to the vault\n\n#tag1 #tag2\n\n[[Projects/note]]",
     "Projects/note.md":
       "---\ntitle: Note\ntags:\n  - project\naliases:\n  - my-note\n---\n# Project Note\n\nBody content\n\n[[README]]",
     "Templates/Daily Note.md": "# {{date}}\n\n## Tasks\n",
@@ -276,8 +276,7 @@ describe("public config exports", () => {
 
   test("SIBLING_VAULT_LAYOUT satisfies VaultLayout", () => {
     const layout: VaultLayout = SIBLING_VAULT_LAYOUT;
-    expect(layout.root).toBe("..");
-    expect(layout.obsidian).toBe("../.obsidian");
+    expect(layout).toEqual({ root: ".." });
   });
 
   test("OverviewOptions types the overview call", () => {

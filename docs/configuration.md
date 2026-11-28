@@ -53,10 +53,10 @@ config replaces `config.json` outright:
 per-call options > injected config
 
 Nothing on that instance reads the file — not the vault layout, not the
-templates folder — and `configSet` throws rather than
-writing a file the instance would ignore. This is for callers that own their
-tuning in code and need it to stay that way: a stored value cannot win on some
-path they did not think to check. See the SDK section of the README.
+templates folder — and `configSet` throws rather than writing a file the
+instance would ignore. This is for callers that own their tuning in code and
+need it to stay that way: a stored value cannot win on some path they did not
+think to check. See the SDK section of the README.
 
 ## File location
 

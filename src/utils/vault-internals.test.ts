@@ -43,7 +43,6 @@ describe("vault-internals ownership", () => {
         name: "t",
         contentPath: vault.contentPath,
         configPath: vault.contentPath,
-        obsidianPath: path.join(vault.contentPath, ".obsidian"),
       });
       expect(meta.files).toBe(1);
       expect(meta.size).toBe(

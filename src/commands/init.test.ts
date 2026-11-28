@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 describe("init command", () => {
-  test("creates .napkin/ with config and .obsidian/ as sibling", async () => {
+  test("creates .napkin/ with a sibling-layout config and no .obsidian/", async () => {
     const logs: string[] = [];
     const orig = console.log;
     console.log = (...args: unknown[]) => logs.push(args.map(String).join(" "));
@@ -37,13 +37,10 @@ describe("init command", () => {
     const config = JSON.parse(
       fs.readFileSync(path.join(tmpDir, ".napkin", "config.json"), "utf-8"),
     );
-    expect(config.vault.root).toBe("..");
-    expect(config.vault.obsidian).toBe("../.obsidian");
+    expect(config.vault).toEqual({ root: ".." });
 
-    // napkin writes no Obsidian configuration
+    // napkin writes no Obsidian configuration, beside or inside .napkin/
     expect(fs.existsSync(path.join(tmpDir, ".obsidian"))).toBe(false);
-
-    // No .obsidian/ inside .napkin/
     expect(fs.existsSync(path.join(tmpDir, ".napkin", ".obsidian"))).toBe(
       false,
     );
@@ -178,8 +175,7 @@ describe("init command", () => {
     const config = JSON.parse(
       fs.readFileSync(path.join(tmpDir, ".napkin", "config.json"), "utf-8"),
     );
-    expect(config.vault.root).toBe("..");
-    expect(config.vault.obsidian).toBe("../.obsidian");
+    expect(config.vault).toEqual({ root: ".." });
 
     // Existing .obsidian/ is left exactly as it was
     expect(fs.readdirSync(path.join(tmpDir, ".obsidian"))).toEqual([
@@ -199,7 +195,7 @@ describe("init command", () => {
   test("rejects invalid template name", async () => {
     const orig = process.exit;
     let exitCode: number | undefined;
-    (process as any).exit = (code: number) => {
+    (process as unknown as Record<string, unknown>).exit = (code: number) => {
       exitCode = code;
       throw new Error("exit");
     };
@@ -208,7 +204,7 @@ describe("init command", () => {
     } catch {
       // expected
     }
-    (process as any).exit = orig;
+    (process as unknown as Record<string, unknown>).exit = orig;
     expect(exitCode).toBe(EXIT_ERROR);
   });
 

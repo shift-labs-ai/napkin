@@ -1,6 +1,6 @@
 # napkin
 
-Local-first CLI for Obsidian vaults. Operates directly on markdown files — no Obsidian app required. Designed as a memory system for AI agents using progressive disclosure.
+Local-first progressive-disclosure engine for markdown knowledge vaults, shipped as an SDK and a CLI. Operates directly on markdown files; notes stay Obsidian-compatible (frontmatter, wikilinks) without napkin emulating Obsidian. Designed as a memory system for AI agents.
 
 ## Commands
 

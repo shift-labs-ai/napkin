@@ -1,8 +1,7 @@
-import { exec } from "node:child_process";
 import type { FileInfo, FolderInfo } from "../core/files.js";
 import { Napkin } from "../sdk.js";
-import { EXIT_NOT_FOUND } from "../utils/exit-codes.js";
-import { resolveFile, suggestFile } from "../utils/files.js";
+import { EXIT_NOT_FOUND, EXIT_USER_ERROR } from "../utils/exit-codes.js";
+import { suggestFile } from "../utils/files.js";
 import {
   bold,
   dim,
@@ -18,8 +17,8 @@ export async function file(
 ) {
   const n = new Napkin(opts.vault || process.cwd());
   if (!fileRef) {
-    error("No file specified. Usage: obsidian-cli file <name>");
-    process.exit(EXIT_NOT_FOUND);
+    error("No file specified. Usage: napkin file info <name>");
+    process.exit(EXIT_USER_ERROR);
   }
 
   let info: FileInfo;
@@ -97,8 +96,8 @@ export async function folder(
 ) {
   const n = new Napkin(opts.vault || process.cwd());
   if (!folderPath) {
-    error("No folder specified. Usage: obsidian-cli folder <path>");
-    process.exit(EXIT_NOT_FOUND);
+    error("No folder specified. Usage: napkin file folder <path>");
+    process.exit(EXIT_USER_ERROR);
   }
 
   let fi: FolderInfo;
@@ -135,33 +134,5 @@ export async function folder(
       console.log(`${dim("folders")}   ${fi.folders}`);
       console.log(`${dim("size")}      ${fi.size}`);
     },
-  });
-}
-
-export async function open(
-  fileRef: string | undefined,
-  opts: OutputOptions & { vault?: string; newtab?: boolean },
-) {
-  const n = new Napkin(opts.vault || process.cwd());
-  const vaultName = encodeURIComponent(n.vault.name);
-
-  let uri: string;
-  if (fileRef) {
-    const resolved = resolveFile(n.vault.contentPath, fileRef);
-    if (!resolved) {
-      fileNotFound(fileRef, suggestFile(n.vault.contentPath, fileRef));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    const encodedFile = encodeURIComponent(resolved.replace(/\.md$/, ""));
-    uri = `obsidian://open?vault=${vaultName}&file=${encodedFile}`;
-  } else {
-    uri = `obsidian://open?vault=${vaultName}`;
-  }
-
-  exec(`open "${uri}"`);
-
-  output(opts, {
-    json: () => ({ uri }),
-    human: () => console.log(uri),
   });
 }

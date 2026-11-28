@@ -6,8 +6,6 @@ import { CONFIG_FILE } from "./vault-internals.js";
 export interface VaultLayout {
   /** Content root relative to .napkin/ dir (e.g. ".." for sibling layout) */
   root: string;
-  /** .obsidian/ dir relative to .napkin/ dir (e.g. "../.obsidian" for sibling layout) */
-  obsidian: string;
 }
 
 export interface NapkinConfig {
@@ -31,7 +29,6 @@ export interface NapkinConfig {
 /** The sibling layout: content in the project dir, .napkin/ beside it. */
 export const SIBLING_VAULT_LAYOUT: VaultLayout = {
   root: "..",
-  obsidian: "../.obsidian",
 };
 
 export const DEFAULT_CONFIG: NapkinConfig = {
@@ -104,7 +101,17 @@ export function saveConfig(napkinDir: string, config: NapkinConfig): void {
 }
 
 /**
- * Update specific config fields, save, and sync.
+ * Write the config a new vault starts with — defaults in the sibling
+ * layout — unless the vault already has one. Returns whether it wrote.
+ */
+export function ensureVaultConfig(napkinDir: string): boolean {
+  if (fs.existsSync(path.join(napkinDir, CONFIG_FILE))) return false;
+  saveConfig(napkinDir, { ...DEFAULT_CONFIG, vault: SIBLING_VAULT_LAYOUT });
+  return true;
+}
+
+/**
+ * Update specific config fields and save.
  */
 export function updateConfig(
   napkinDir: string,
@@ -116,27 +123,21 @@ export function updateConfig(
   return updated;
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: deep merge requires flexible types
-function deepMerge<T extends Record<string, any>>(
-  target: T,
-  source: Record<string, any>,
-): T {
-  const result = { ...target };
-  for (const key of Object.keys(source)) {
-    const srcVal = source[key];
-    const tgtVal = (target as Record<string, any>)[key];
-    if (
-      srcVal &&
-      typeof srcVal === "object" &&
-      !Array.isArray(srcVal) &&
-      tgtVal &&
-      typeof tgtVal === "object" &&
-      !Array.isArray(tgtVal)
-    ) {
-      (result as Record<string, any>)[key] = deepMerge(tgtVal, srcVal);
-    } else {
-      (result as Record<string, any>)[key] = srcVal;
-    }
+type PlainObject = Record<string, unknown>;
+
+function isPlainObject(value: unknown): value is PlainObject {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+/** Merge `source` over `target`, recursing into nested plain objects. */
+function deepMerge<T extends object>(target: T, source: PlainObject): T {
+  const result = { ...target } as PlainObject;
+  for (const [key, srcVal] of Object.entries(source)) {
+    const tgtVal = result[key];
+    result[key] =
+      isPlainObject(srcVal) && isPlainObject(tgtVal)
+        ? deepMerge(tgtVal, srcVal)
+        : srcVal;
   }
-  return result;
+  return result as T;
 }

@@ -34,12 +34,11 @@ describe("findVault", () => {
       const result = findVault(tmpDir);
       expect(result.contentPath).toBe(tmpDir);
       expect(result.configPath).toBe(path.join(tmpDir, ".napkin"));
-      expect(result.obsidianPath).toBe(path.join(tmpDir, ".obsidian"));
       expect(fs.existsSync(path.join(tmpDir, ".napkin", "config.json"))).toBe(
         true,
       );
       expect(fs.existsSync(path.join(tmpDir, "NAPKIN.md"))).toBe(true);
-      expect(fs.existsSync(path.join(tmpDir, ".obsidian"))).toBe(true);
+      expect(fs.existsSync(path.join(tmpDir, ".obsidian"))).toBe(false);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
@@ -56,14 +55,11 @@ describe("findVault", () => {
     }
   });
 
-  describe("layout: embedded (.napkin/.obsidian/)", () => {
-    test("contentPath is .napkin/, obsidianPath is .napkin/.obsidian/", () => {
+  describe("layout: embedded (.napkin/ is the content root)", () => {
+    test("contentPath and configPath are both .napkin/", () => {
       const result = findVault(vault.projectPath);
       expect(result.contentPath).toBe(path.join(vault.projectPath, ".napkin"));
       expect(result.configPath).toBe(path.join(vault.projectPath, ".napkin"));
-      expect(result.obsidianPath).toBe(
-        path.join(vault.projectPath, ".napkin", ".obsidian"),
-      );
     });
 
     test("existing config without vault field resolves as embedded", () => {
@@ -72,7 +68,7 @@ describe("findVault", () => {
         path.join(os.tmpdir(), "napkin-existing-test-"),
       );
       const napkinDir = path.join(tmpDir, ".napkin");
-      fs.mkdirSync(path.join(napkinDir, ".obsidian"), { recursive: true });
+      fs.mkdirSync(napkinDir, { recursive: true });
       fs.writeFileSync(
         path.join(napkinDir, "config.json"),
         JSON.stringify({
@@ -85,7 +81,6 @@ describe("findVault", () => {
         const result = findVault(tmpDir);
         expect(result.contentPath).toBe(napkinDir);
         expect(result.configPath).toBe(napkinDir);
-        expect(result.obsidianPath).toBe(path.join(napkinDir, ".obsidian"));
         expect(result.name).toBe(path.basename(tmpDir));
       } finally {
         fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -102,7 +97,7 @@ describe("findVault", () => {
       fs.mkdirSync(path.join(tmpDir, ".obsidian"), { recursive: true });
       // napkin adopted — .napkin/ as sibling
       fs.mkdirSync(path.join(tmpDir, ".napkin"), { recursive: true });
-      // config tells napkin the layout
+      // config tells napkin the layout; a stored `obsidian` key is ignored
       fs.writeFileSync(
         path.join(tmpDir, ".napkin", "config.json"),
         JSON.stringify({ vault: { root: "..", obsidian: "../.obsidian" } }),
@@ -113,11 +108,10 @@ describe("findVault", () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     });
 
-    test("contentPath is parent dir, obsidianPath is sibling .obsidian/", () => {
+    test("contentPath is the parent dir", () => {
       const result = findVault(tmpDir);
       expect(result.contentPath).toBe(tmpDir);
       expect(result.configPath).toBe(path.join(tmpDir, ".napkin"));
-      expect(result.obsidianPath).toBe(path.join(tmpDir, ".obsidian"));
     });
 
     test("finds vault from subdirectory", () => {
@@ -137,7 +131,7 @@ describe("findVault", () => {
       fs.mkdirSync(path.join(tmpDir, ".obsidian", ".napkin"), {
         recursive: true,
       });
-      // config inside .obsidian/.napkin/
+      // config inside .obsidian/.napkin/; a stored `obsidian` key is ignored
       fs.writeFileSync(
         path.join(tmpDir, ".obsidian", ".napkin", "config.json"),
         JSON.stringify({ vault: { root: "../..", obsidian: ".." } }),
@@ -148,11 +142,10 @@ describe("findVault", () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     });
 
-    test("contentPath is grandparent, obsidianPath is parent .obsidian/", () => {
+    test("contentPath is the grandparent dir", () => {
       const result = findVault(tmpDir);
       expect(result.contentPath).toBe(tmpDir);
       expect(result.configPath).toBe(path.join(tmpDir, ".obsidian", ".napkin"));
-      expect(result.obsidianPath).toBe(path.join(tmpDir, ".obsidian"));
     });
   });
 });

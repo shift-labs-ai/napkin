@@ -41,6 +41,9 @@
     "access": "public"
   },
   "keywords": [
+    "agents",
+    "progressive-disclosure",
+    "knowledge-base",
     "cli",
     "markdown",
     "vault",

@@ -1,9 +1,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import {
-  DEFAULT_CONFIG,
+  ensureVaultConfig,
   type NapkinConfig,
-  SIBLING_VAULT_LAYOUT,
   type VaultLayout,
 } from "./config.js";
 import { CONFIG_FILE } from "./vault-internals.js";
@@ -15,8 +14,6 @@ export interface VaultInfo {
   contentPath: string;
   /** Where config.json lives (always the .napkin/ directory) */
   configPath: string;
-  /** Where .obsidian/ directory lives */
-  obsidianPath: string;
   /**
    * Configuration supplied in code. When set it is the whole configuration:
    * every read goes through `effectiveConfig`, and config.json is never
@@ -27,7 +24,7 @@ export interface VaultInfo {
 
 /**
  * Walk up from startDir looking for .napkin/ (or .obsidian/.napkin/ for nested layout).
- * Resolves the vault layout from config to determine content, config, and obsidian paths.
+ * Resolves the vault layout from config to determine the content and config paths.
  *
  * Locating the .napkin/ directory is discovery, not configuration, so the
  * walk runs the same either way. `config` only decides what the layout and
@@ -66,7 +63,7 @@ export function findVault(startDir?: string, config?: NapkinConfig): VaultInfo {
 
 /**
  * Create a bare vault at the given directory.
- * Sibling layout: .napkin/ (config) + .obsidian/ + NAPKIN.md all in projectDir.
+ * Sibling layout: .napkin/ (config) and NAPKIN.md in projectDir.
  */
 function createBareVault(projectDir: string, config?: NapkinConfig): VaultInfo {
   const napkinDir = path.join(projectDir, ".napkin");
@@ -76,33 +73,17 @@ function createBareVault(projectDir: string, config?: NapkinConfig): VaultInfo {
   // injection the settings live in the caller's source, and a file written
   // here would be a point-in-time copy that this instance ignores and a
   // later one obeys.
-  const configFile = path.join(napkinDir, CONFIG_FILE);
-  if (!config && !fs.existsSync(configFile)) {
-    fs.writeFileSync(
-      configFile,
-      JSON.stringify(
-        { ...DEFAULT_CONFIG, vault: SIBLING_VAULT_LAYOUT },
-        null,
-        2,
-      ),
-    );
-  }
+  if (!config) ensureVaultConfig(napkinDir);
 
   const napkinMd = path.join(projectDir, "NAPKIN.md");
   if (!fs.existsSync(napkinMd)) {
     fs.writeFileSync(napkinMd, "");
   }
 
-  const obsidianDir = path.join(projectDir, ".obsidian");
-  if (!fs.existsSync(obsidianDir)) {
-    fs.mkdirSync(obsidianDir, { recursive: true });
-  }
-
   return {
     name: path.basename(projectDir),
     contentPath: projectDir,
     configPath: napkinDir,
-    obsidianPath: obsidianDir,
     ...(config ? { config } : {}),
   };
 }
@@ -124,14 +105,10 @@ function resolveVaultLayout(
 
   if (vaultConfig?.root) {
     const contentPath = path.resolve(napkinDir, vaultConfig.root);
-    const obsidianPath = vaultConfig.obsidian
-      ? path.resolve(napkinDir, vaultConfig.obsidian)
-      : path.join(contentPath, ".obsidian");
     return {
       name: path.basename(contentPath),
       contentPath,
       configPath: napkinDir,
-      obsidianPath,
       ...injected,
     };
   }
@@ -141,12 +118,11 @@ function resolveVaultLayout(
     name: path.basename(projectDir),
     contentPath: napkinDir,
     configPath: napkinDir,
-    obsidianPath: path.join(napkinDir, ".obsidian"),
     ...injected,
   };
 }
 
-/** The `vault` key as the file has it — either half may be missing. */
+/** The `vault` key as the file has it — `root` may be missing. */
 function readVaultLayout(napkinDir: string): Partial<VaultLayout> | undefined {
   try {
     const raw = JSON.parse(

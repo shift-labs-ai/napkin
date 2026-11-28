@@ -22,10 +22,9 @@ let v: ReturnType<typeof createTempVault>;
 
 beforeEach(() => {
   v = createTempVault({
-    "README.md": "# Vault\nWelcome\n\n- [ ] task one\n- [x] task two",
+    "README.md": "# Vault\nWelcome",
     "Projects/note.md":
       "---\ntitle: Note\ntags:\n  - project\n---\nBody content",
-    "Templates/Daily Note.md": "# {{date}}\n\n## Tasks\n",
   });
 });
 
@@ -168,17 +167,14 @@ describe("initVault", () => {
     expect(() => initVault({})).toThrow("No path specified");
   });
 
-  test("returns configCreated and siblingLayout fields", () => {
+  test("reports that it created the config", () => {
     const tmpDir = fs.mkdtempSync(
       path.join(require("node:os").tmpdir(), "napkin-init-core-"),
     );
     try {
       const result = initVault({ path: tmpDir, template: "coding" });
       expect(result.status).toBe("created");
-      expect(typeof result.configCreated).toBe("boolean");
-      expect(typeof result.siblingLayout).toBe("boolean");
       expect(result.configCreated).toBe(true);
-      expect(result.siblingLayout).toBe(false);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

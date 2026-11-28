@@ -1,12 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { TEMPLATES, type VaultTemplate } from "../templates/index.js";
-import {
-  DEFAULT_CONFIG,
-  type NapkinConfig,
-  SIBLING_VAULT_LAYOUT,
-  saveConfig,
-} from "../utils/config.js";
+import { ensureVaultConfig } from "../utils/config.js";
 import { CONFIG_FILE } from "../utils/vault-internals.js";
 
 export interface InitResult {
@@ -14,7 +9,6 @@ export interface InitResult {
   path: string;
   napkin?: boolean;
   configCreated?: boolean;
-  siblingLayout?: boolean;
   template?: string | null;
   files?: string[];
 }
@@ -66,9 +60,6 @@ export function initVault(opts: {
   }
   const targetDir = path.resolve(opts.path);
   const napkinDir = path.join(targetDir, ".napkin");
-  const obsidianDir = path.join(targetDir, ".obsidian");
-  const hasExistingObsidian =
-    fs.existsSync(obsidianDir) && fs.statSync(obsidianDir).isDirectory();
 
   const napkinExists = fs.existsSync(napkinDir);
   const configExists = fs.existsSync(path.join(napkinDir, CONFIG_FILE));
@@ -86,14 +77,7 @@ export function initVault(opts: {
   if (!napkinExists) {
     fs.mkdirSync(napkinDir, { recursive: true });
   }
-
-  if (!fs.existsSync(path.join(napkinDir, CONFIG_FILE))) {
-    const config: NapkinConfig = {
-      ...DEFAULT_CONFIG,
-      vault: SIBLING_VAULT_LAYOUT,
-    };
-    saveConfig(napkinDir, config);
-  }
+  ensureVaultConfig(napkinDir);
 
   const contentRoot = targetDir;
 
@@ -107,7 +91,6 @@ export function initVault(opts: {
     path: napkinDir,
     napkin: !napkinExists,
     configCreated: !configExists,
-    siblingLayout: hasExistingObsidian,
     template: opts.template || null,
     files: templateFiles,
   };
@@ -132,14 +115,7 @@ export function scaffoldVault(
   if (!napkinExisted) {
     fs.mkdirSync(napkinDir, { recursive: true });
   }
-
-  if (!fs.existsSync(path.join(napkinDir, CONFIG_FILE))) {
-    const config: NapkinConfig = {
-      ...DEFAULT_CONFIG,
-      vault: SIBLING_VAULT_LAYOUT,
-    };
-    saveConfig(napkinDir, config);
-  }
+  ensureVaultConfig(napkinDir);
 
   const contentRoot = resolved;
   let files: string[] = [];

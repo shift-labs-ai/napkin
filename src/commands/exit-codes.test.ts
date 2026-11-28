@@ -31,7 +31,7 @@ async function captureExit(fn: () => Promise<void>): Promise<number> {
 
 beforeEach(() => {
   v = createTempVault({
-    "README.md": "# Vault\nWelcome\n\n- [ ] task one",
+    "README.md": "# Vault\nWelcome",
     "Projects/note.md": "---\ntitle: Note\n---\nBody",
   });
 });
@@ -191,6 +191,20 @@ describe("missing args exits with EXIT_USER_ERROR", () => {
   test("read without file", async () => {
     const code = await captureExit(() =>
       read(undefined, { json: true, vault: v.projectPath }),
+    );
+    expect(code).toBe(EXIT_USER_ERROR);
+  });
+
+  test("file info without name", async () => {
+    const code = await captureExit(() =>
+      file(undefined, { json: true, vault: v.projectPath }),
+    );
+    expect(code).toBe(EXIT_USER_ERROR);
+  });
+
+  test("folder info without path", async () => {
+    const code = await captureExit(() =>
+      folder(undefined, { json: true, vault: v.projectPath }),
     );
     expect(code).toBe(EXIT_USER_ERROR);
   });
