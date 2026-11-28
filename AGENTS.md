@@ -22,8 +22,8 @@ bun run check                # Biome lint + format
 - `src/utils/vault-internals.ts` — Owner of napkin-internal files + skip directories
 - `src/utils/files.ts` — File listing, resolution (wikilink-style name or exact path)
 - `src/utils/frontmatter.ts` — YAML frontmatter parse/set/remove
-- `src/utils/config.ts` — Unified config (load/save/update, syncs to .obsidian/)
-- `src/utils/markdown.ts` — Extract headings, tasks, tags, links from markdown
+- `src/utils/config.ts` — Unified config (load/save/update)
+- `src/utils/markdown.ts` — Extract headings, tags, links from markdown
 - `src/utils/fingerprint.ts` — Whole-vault mtime fingerprint (keys both caches)
 - `src/utils/search-cache.ts` — Search index cache
 - `src/utils/overview-cache.ts` — Overview result cache (fingerprint + options key)
@@ -36,10 +36,9 @@ bun run check                # Biome lint + format
 ```
 project/
   .napkin/                  # napkin config + caches
-    config.json             # Unified config (syncs to .obsidian/)
+    config.json             # Unified config
     search-cache.json       # Auto-managed, safe to delete
     overview-cache.json     # Auto-managed, safe to delete
-  .obsidian/                # Obsidian config (auto-generated)
   NAPKIN.md                 # Level 0 context note
   decisions/                # Template-defined dirs
   architecture/

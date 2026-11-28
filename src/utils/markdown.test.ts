@@ -1,10 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  extractHeadings,
-  extractLinks,
-  extractTags,
-  extractTasks,
-} from "./markdown.js";
+import { extractHeadings, extractLinks, extractTags } from "./markdown.js";
 
 describe("extractHeadings", () => {
   test("extracts headings with levels", () => {
@@ -19,30 +14,6 @@ describe("extractHeadings", () => {
 
   test("returns empty for no headings", () => {
     expect(extractHeadings("Just text")).toEqual([]);
-  });
-});
-
-describe("extractTasks", () => {
-  test("extracts tasks with status", () => {
-    const content =
-      "# Tasks\n- [ ] Buy groceries\n- [x] Ship feature\n- [-] Cancelled";
-    const tasks = extractTasks(content);
-    expect(tasks).toEqual([
-      { line: 2, status: " ", text: "Buy groceries", done: false },
-      { line: 3, status: "x", text: "Ship feature", done: true },
-      { line: 4, status: "-", text: "Cancelled", done: false },
-    ]);
-  });
-
-  test("handles indented tasks", () => {
-    const content = "  - [ ] Indented task";
-    const tasks = extractTasks(content);
-    expect(tasks.length).toBe(1);
-    expect(tasks[0].text).toBe("Indented task");
-  });
-
-  test("returns empty for no tasks", () => {
-    expect(extractTasks("No tasks here")).toEqual([]);
   });
 });
 

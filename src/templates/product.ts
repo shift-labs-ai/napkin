@@ -3,7 +3,7 @@ import type { VaultTemplate } from "./types.js";
 export const product: VaultTemplate = {
   name: "product",
   description: "Product development and management",
-  dirs: ["features", "roadmap", "research", "specs", "releases", "daily"],
+  dirs: ["features", "roadmap", "research", "specs", "releases"],
   files: {
     "features/_about.md": `# Features
 

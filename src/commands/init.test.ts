@@ -40,17 +40,8 @@ describe("init command", () => {
     expect(config.vault.root).toBe("..");
     expect(config.vault.obsidian).toBe("../.obsidian");
 
-    // .obsidian/ is sibling to .napkin/
-    expect(fs.existsSync(path.join(tmpDir, ".obsidian"))).toBe(true);
-    expect(fs.existsSync(path.join(tmpDir, ".obsidian", "app.json"))).toBe(
-      true,
-    );
-    expect(
-      fs.existsSync(path.join(tmpDir, ".obsidian", "daily-notes.json")),
-    ).toBe(true);
-    expect(
-      fs.existsSync(path.join(tmpDir, ".obsidian", "templates.json")),
-    ).toBe(true);
+    // napkin writes no Obsidian configuration
+    expect(fs.existsSync(path.join(tmpDir, ".obsidian"))).toBe(false);
 
     // No .obsidian/ inside .napkin/
     expect(fs.existsSync(path.join(tmpDir, ".napkin", ".obsidian"))).toBe(
@@ -86,7 +77,7 @@ describe("init command", () => {
     expect(fs.existsSync(path.join(tmpDir, ".napkin", "config.json"))).toBe(
       true,
     );
-    expect(fs.existsSync(path.join(tmpDir, ".obsidian"))).toBe(true);
+    expect(fs.existsSync(path.join(tmpDir, ".obsidian"))).toBe(false);
   });
 
   test("scaffolds template with dirs, files, and NAPKIN.md in project dir", async () => {
@@ -190,17 +181,14 @@ describe("init command", () => {
     expect(config.vault.root).toBe("..");
     expect(config.vault.obsidian).toBe("../.obsidian");
 
-    // Synced napkin config into existing .obsidian/
-    expect(
-      fs.existsSync(path.join(tmpDir, ".obsidian", "daily-notes.json")),
-    ).toBe(true);
-
-    // Original content preserved
+    // Existing .obsidian/ is left exactly as it was
+    expect(fs.readdirSync(path.join(tmpDir, ".obsidian"))).toEqual([
+      "app.json",
+    ]);
     const appJson = JSON.parse(
       fs.readFileSync(path.join(tmpDir, ".obsidian", "app.json"), "utf-8"),
     );
-    expect(appJson.customSetting).toBe(true);
-    expect(appJson.alwaysUpdateLinks).toBe(true);
+    expect(appJson).toEqual({ customSetting: true });
 
     // No .obsidian/ inside .napkin/
     expect(fs.existsSync(path.join(tmpDir, ".napkin", ".obsidian"))).toBe(
@@ -275,11 +263,8 @@ describe("init command", () => {
       true,
     );
 
-    // .obsidian/ is sibling
-    expect(fs.existsSync(path.join(tmpDir, ".obsidian"))).toBe(true);
-    expect(fs.existsSync(path.join(tmpDir, ".obsidian", "app.json"))).toBe(
-      true,
-    );
+    // napkin writes no Obsidian configuration
+    expect(fs.existsSync(path.join(tmpDir, ".obsidian"))).toBe(false);
 
     // Content in project dir
     expect(fs.existsSync(path.join(tmpDir, "NAPKIN.md"))).toBe(true);

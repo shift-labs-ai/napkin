@@ -159,35 +159,6 @@ describe("files", () => {
   });
 });
 
-// ── Daily ─────────────────────────────────────────────────────────
-
-describe("daily", () => {
-  test("dailyPath returns a path", () => {
-    const dp = n.dailyPath();
-    expect(dp).toContain(".md");
-  });
-
-  test("dailyEnsure creates note", () => {
-    const result = n.dailyEnsure();
-    expect(result.created).toBe(true);
-    const second = n.dailyEnsure();
-    expect(second.created).toBe(false);
-  });
-
-  test("dailyRead works after ensure", () => {
-    n.dailyEnsure();
-    const result = n.dailyRead();
-    expect(typeof result.content).toBe("string");
-  });
-
-  test("dailyAppend adds content", () => {
-    n.dailyEnsure();
-    n.dailyAppend("- test item");
-    const result = n.dailyRead();
-    expect(result.content).toContain("- test item");
-  });
-});
-
 // ── Tags ──────────────────────────────────────────────────────────
 
 describe("tags", () => {
@@ -229,29 +200,6 @@ describe("properties", () => {
     n.propertyRemove("Projects/note.md", "draft");
     const after = n.propertyGet("Projects/note.md", "draft");
     expect(after.value).toBeNull();
-  });
-});
-
-// ── Tasks ─────────────────────────────────────────────────────────
-
-describe("tasks", () => {
-  test("lists all tasks", () => {
-    const all = n.tasks();
-    expect(all.length).toBe(2);
-  });
-
-  test("filters todo tasks", () => {
-    const todo = n.tasks({ todo: true });
-    expect(todo.length).toBe(1);
-    expect(todo[0].text).toBe("task one");
-  });
-
-  test("show and update task", () => {
-    const info = n.taskShow("README.md", 4);
-    expect(info.currentStatus).toBe(" ");
-
-    const updated = n.taskUpdate("README.md", 4, "x");
-    expect(updated.status).toBe("x");
   });
 });
 
@@ -308,36 +256,6 @@ describe("config", () => {
   });
 });
 
-// ── Bookmarks ─────────────────────────────────────────────────────
-
-describe("bookmarks", () => {
-  test("starts empty", () => {
-    const list = n.bookmarks();
-    expect(list.length).toBe(0);
-  });
-
-  test("add and list", () => {
-    n.bookmarkAdd({ type: "file", path: "README.md" });
-    const list = n.bookmarks();
-    expect(list.length).toBe(1);
-    expect(list[0].path).toBe("README.md");
-  });
-});
-
-// ── Canvas ────────────────────────────────────────────────────────
-
-describe("canvas", () => {
-  test("create, add node, read", () => {
-    n.canvasCreate("test");
-    const node = n.canvasAddNode("test", { type: "text", text: "Hello" });
-    expect(node.added).toBe(true);
-
-    const { canvas } = n.canvasRead("test");
-    expect(canvas.nodes.length).toBe(1);
-    expect(canvas.nodes[0].text).toBe("Hello");
-  });
-});
-
 // ── Public config surface ─────────────────────────────────────────
 
 // Consumers that own napkin's tuning in code (rather than letting a
@@ -353,9 +271,7 @@ describe("public config exports", () => {
     expect(typeof config.overview.collapse).toBe("boolean");
     expect(typeof config.search.limit).toBe("number");
     expect(typeof config.search.snippetLines).toBe("number");
-    expect(typeof config.daily.folder).toBe("string");
     expect(typeof config.templates.folder).toBe("string");
-    expect(config.graph.renderer).toBe("auto");
   });
 
   test("SIBLING_VAULT_LAYOUT satisfies VaultLayout", () => {

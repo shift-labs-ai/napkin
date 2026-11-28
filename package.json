@@ -1,7 +1,7 @@
 {
   "name": "@shiftlabs/napkin",
   "version": "0.12.0",
-  "description": "\ud83e\uddfb Knowledge system for agents. Local-first, file-based, progressively disclosed.",
+  "description": "🧻 Knowledge system for agents. Local-first, file-based, progressively disclosed.",
   "type": "module",
   "main": "dist/index.js",
   "exports": {
@@ -41,12 +41,10 @@
     "access": "public"
   },
   "keywords": [
-    "obsidian",
     "cli",
     "markdown",
     "vault",
     "notes",
-    "tasks",
     "tags",
     "search",
     "local-first"
@@ -64,14 +62,6 @@
     "@shift-labs/ferrosearch": "^0.1.1",
     "chalk": "^5.6.2",
     "commander": "^14.0.3",
-    "gray-matter": "^4.0.3",
-    "jexl": "^2.3.0",
-    "sql.js": "^1.14.0"
-  },
-  "optionalDependencies": {
-    "glimpseui": "^0.3.7"
-  },
-  "trustedDependencies": [
-    "glimpseui"
-  ]
+    "gray-matter": "^4.0.3"
+  }
 }

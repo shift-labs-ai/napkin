@@ -77,7 +77,6 @@ describe("findVault", () => {
         path.join(napkinDir, "config.json"),
         JSON.stringify({
           overview: { depth: 3, keywords: 8 },
-          daily: { folder: "daily", format: "YYYY-MM-DD" },
         }),
       );
       fs.writeFileSync(path.join(napkinDir, "README.md"), "# Hello");

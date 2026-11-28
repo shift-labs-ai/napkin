@@ -32,14 +32,7 @@ export function createTempVault(
   const napkinDir = path.join(tmpDir, ".napkin");
   fs.mkdirSync(napkinDir, { recursive: true });
 
-  // Write config.json which also syncs .obsidian/
-  const testConfig = config ?? {
-    ...DEFAULT_CONFIG,
-    daily: {
-      ...DEFAULT_CONFIG.daily,
-      folder: "Inbox/Daily",
-    },
-  };
+  const testConfig = config ?? DEFAULT_CONFIG;
   saveConfig(napkinDir, testConfig);
 
   // Write files inside .napkin/ (the vault root)

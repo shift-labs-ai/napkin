@@ -5,17 +5,6 @@ import { Command } from "commander";
 // a runtime require("../package.json") cannot resolve.
 import packageJson from "../package.json" with { type: "json" };
 import { aliases } from "./commands/aliases.js";
-import { baseCreate, baseQuery, bases, baseViews } from "./commands/bases.js";
-import { bookmark, bookmarks } from "./commands/bookmarks.js";
-import {
-  canvasAddEdge,
-  canvasAddNode,
-  canvasCreate,
-  canvases,
-  canvasNodes,
-  canvasRead,
-  canvasRemoveNode,
-} from "./commands/canvas.js";
 import { configGet, configSet, configShow } from "./commands/config.js";
 import {
   append,
@@ -26,15 +15,7 @@ import {
   read,
   rename,
 } from "./commands/crud.js";
-import {
-  daily,
-  dailyAppend,
-  dailyPath,
-  dailyPrepend,
-  dailyRead,
-} from "./commands/daily.js";
 import { file, files, folder, folders } from "./commands/files.js";
-import { graph } from "./commands/graph.js";
 import { init, initTemplates } from "./commands/init.js";
 import {
   backlinks,
@@ -53,7 +34,6 @@ import {
 } from "./commands/properties.js";
 import { search } from "./commands/search.js";
 import { tag, tags } from "./commands/tags.js";
-import { task, tasks } from "./commands/tasks.js";
 import {
   templateInsert,
   templateRead,
@@ -104,7 +84,6 @@ Getting started:
   overview             Vault map with search-validated keywords per folder
   vault                Show vault info (path, file count, size)
   config               Vault configuration (show, get, set)
-  graph                Interactive vault graph visualization
   update               Update the napkin CLI via npm
 
 Reading:
@@ -121,15 +100,10 @@ Writing:
 
 Subcommands:
   file                 Files, folders, outline, wordcount
-  daily                Daily notes (today, read, append, prepend)
   tag                  Tags and aliases
   property             Frontmatter properties (list, set, remove, read)
-  task                 Tasks and checklists (list, show, toggle)
-  link                 Links and graph (out, back, orphans, deadends)
+  link                 Links (out, back, unresolved, orphans, deadends)
   template             Note templates (list, read, insert)
-  base                 Database views over vault files
-  canvas               JSON Canvas operations
-  bookmark             Bookmarks
 
 Options:
   --json               Output as JSON
@@ -170,14 +144,6 @@ program
   .action(async (opts, cmd) => {
     const root = { ...cmd.optsWithGlobals(), ...opts };
     await overview(root);
-  });
-
-program
-  .command("graph")
-  .description("Interactive vault graph visualization")
-  .action(async (_opts, cmd) => {
-    const root = cmd.optsWithGlobals();
-    await graph({}, root);
   });
 
 program
@@ -373,56 +339,6 @@ fileCmd
     await wordcount(root);
   });
 
-// ── daily ───────────────────────────────────────────────────────────
-
-const dailyCmd = program.command("daily").description("Daily notes");
-
-dailyCmd
-  .command("today")
-  .description("Create today's daily note")
-  .action(async (_opts, cmd) => {
-    const root = cmd.optsWithGlobals();
-    await daily(root);
-  });
-
-dailyCmd
-  .command("path")
-  .description("Get daily note path")
-  .action(async (_opts, cmd) => {
-    const root = cmd.optsWithGlobals();
-    await dailyPath(root);
-  });
-
-dailyCmd
-  .command("read")
-  .description("Read daily note contents")
-  .action(async (_opts, cmd) => {
-    const root = cmd.optsWithGlobals();
-    await dailyRead(root);
-  });
-
-dailyCmd
-  .command("append [content]")
-  .description("Append to daily note")
-  .option("--content <text>", "Content to append (alternative to positional)")
-  .option("--inline", "Append without newline")
-  .action(async (content, opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    root.content = root.content || content;
-    await dailyAppend(root);
-  });
-
-dailyCmd
-  .command("prepend [content]")
-  .description("Prepend to daily note")
-  .option("--content <text>", "Content to prepend (alternative to positional)")
-  .option("--inline", "Prepend without newline")
-  .action(async (content, opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    root.content = root.content || content;
-    await dailyPrepend(root);
-  });
-
 // ── tag ─────────────────────────────────────────────────────────────
 
 const tagCmd = program.command("tag").description("Tags and aliases");
@@ -509,44 +425,9 @@ propCmd
     await propertyRead(root);
   });
 
-// ── task ────────────────────────────────────────────────────────────
-
-const taskCmd = program.command("task").description("Tasks and checklists");
-
-taskCmd
-  .command("list")
-  .description("List tasks in vault")
-  .option("--file <name>", "Filter by file")
-  .option("--done", "Show completed tasks")
-  .option("--todo", "Show incomplete tasks")
-  .option("--total", "Return task count")
-  .option("--verbose", "Group by file with line numbers")
-  .option("--daily", "Show tasks from daily note")
-  .option("--status <char>", "Filter by status character")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await tasks(root);
-  });
-
-taskCmd
-  .command("show")
-  .description("Show or update a task")
-  .option("--file <name>", "File name")
-  .option("--line <n>", "Line number")
-  .option("--ref <path:line>", "Task reference")
-  .option("--toggle", "Toggle task status")
-  .option("--done", "Mark as done")
-  .option("--todo", "Mark as todo")
-  .option("--status <char>", "Set status character")
-  .option("--daily", "Daily note")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await task(root);
-  });
-
 // ── link ────────────────────────────────────────────────────────────
 
-const linkCmd = program.command("link").description("Links and graph analysis");
+const linkCmd = program.command("link").description("Links analysis");
 
 linkCmd
   .command("out")
@@ -598,143 +479,6 @@ linkCmd
     await deadends(root);
   });
 
-// ── base ────────────────────────────────────────────────────────────
-
-const baseCmd = program
-  .command("base")
-  .description("Bases (database views over vault files)");
-
-baseCmd
-  .command("list")
-  .description("List base files in vault")
-  .action(async (_opts, cmd) => {
-    const root = cmd.optsWithGlobals();
-    await bases(root);
-  });
-
-baseCmd
-  .command("views")
-  .description("List views in a base")
-  .option("--file <name>", "Base file name")
-  .option("--path <path>", "Base file path")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await baseViews(root);
-  });
-
-baseCmd
-  .command("query")
-  .description("Query a base and return results")
-  .option("--file <name>", "Base file name")
-  .option("--path <path>", "Base file path")
-  .option("--view <name>", "View name to query")
-  .option("--format <type>", "Output format: json, csv, tsv, md, paths")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await baseQuery(root);
-  });
-
-baseCmd
-  .command("create")
-  .description("Create a new item in a base")
-  .option("--file <name>", "Base file name")
-  .option("--path <path>", "Base file path")
-  .option("--name <name>", "New file name")
-  .option("--content <text>", "Initial content")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await baseCreate(root);
-  });
-
-// ── canvas ──────────────────────────────────────────────────────────
-
-const canvasCmd = program
-  .command("canvas")
-  .description("JSON Canvas operations");
-
-canvasCmd
-  .command("list")
-  .description("List canvas files in vault")
-  .option("--total", "Return count")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await canvases(root);
-  });
-
-canvasCmd
-  .command("read")
-  .description("Read a canvas file")
-  .option("--file <name>", "Canvas file name")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await canvasRead(root);
-  });
-
-canvasCmd
-  .command("nodes")
-  .description("List nodes in a canvas")
-  .option("--file <name>", "Canvas file name")
-  .option("--type <type>", "Filter by type: text, file, link, group")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await canvasNodes(root);
-  });
-
-canvasCmd
-  .command("create")
-  .description("Create an empty canvas")
-  .option("--file <name>", "Canvas file name")
-  .option("--path <path>", "Folder path")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await canvasCreate(root);
-  });
-
-canvasCmd
-  .command("add-node")
-  .description("Add a node to a canvas")
-  .option("--file <name>", "Canvas file name")
-  .option("--type <type>", "Node type: text, file, link, group")
-  .option("--text <text>", "Text content (for text nodes)")
-  .option("--note-file <path>", "File path (for file nodes)")
-  .option("--subpath <subpath>", "Subpath (for file nodes)")
-  .option("--url <url>", "URL (for link nodes)")
-  .option("--label <label>", "Label (for group nodes)")
-  .option("--x <n>", "X position")
-  .option("--y <n>", "Y position")
-  .option("--width <n>", "Width")
-  .option("--height <n>", "Height")
-  .option("--color <color>", "Node color (1-6 or hex)")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await canvasAddNode(root);
-  });
-
-canvasCmd
-  .command("add-edge")
-  .description("Add an edge between nodes")
-  .option("--file <name>", "Canvas file name")
-  .option("--from <id>", "Source node ID (or prefix)")
-  .option("--to <id>", "Target node ID (or prefix)")
-  .option("--from-side <side>", "Source side: top, right, bottom, left")
-  .option("--to-side <side>", "Target side: top, right, bottom, left")
-  .option("--label <text>", "Edge label")
-  .option("--color <color>", "Edge color")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await canvasAddEdge(root);
-  });
-
-canvasCmd
-  .command("remove-node")
-  .description("Remove a node and its edges")
-  .option("--file <name>", "Canvas file name")
-  .option("--id <id>", "Node ID (or prefix)")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await canvasRemoveNode(root);
-  });
-
 // ── template ────────────────────────────────────────────────────────
 
 const tmplCmd = program.command("template").description("Note templates");
@@ -767,34 +511,6 @@ tmplCmd
   .action(async (opts, cmd) => {
     const root = { ...cmd.optsWithGlobals(), ...opts };
     await templateInsert(root);
-  });
-
-// ── bookmark ────────────────────────────────────────────────────────
-
-const bookmarkCmd = program.command("bookmark").description("Bookmarks");
-
-bookmarkCmd
-  .command("list")
-  .description("List bookmarks")
-  .option("--total", "Return bookmark count")
-  .option("--verbose", "Include bookmark types")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await bookmarks(root);
-  });
-
-bookmarkCmd
-  .command("add")
-  .description("Add a bookmark")
-  .option("--file <path>", "File to bookmark")
-  .option("--subpath <subpath>", "Subpath within file")
-  .option("--folder <path>", "Folder to bookmark")
-  .option("--search <query>", "Search query to bookmark")
-  .option("--url <url>", "URL to bookmark")
-  .option("--title <title>", "Bookmark title")
-  .action(async (opts, cmd) => {
-    const root = { ...cmd.optsWithGlobals(), ...opts };
-    await bookmark(root);
   });
 
 // ── config ──────────────────────────────────────────────────────────

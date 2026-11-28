@@ -1,28 +1,4 @@
 import { type AliasEntry, collectAliases } from "./core/aliases.js";
-import {
-  type BaseQueryResult,
-  type BaseView,
-  createBaseItem,
-  getBaseViews,
-  listBases,
-  queryBaseFile,
-  resolveBaseFile,
-} from "./core/bases.js";
-import {
-  addBookmark,
-  type Bookmark,
-  flattenBookmarks,
-  readBookmarks,
-} from "./core/bookmarks.js";
-import {
-  addCanvasEdge,
-  addCanvasNode,
-  type Canvas,
-  createCanvas,
-  listCanvases,
-  removeCanvasNode,
-  resolveCanvas,
-} from "./core/canvas.js";
 import { getConfigValue, setConfigValue } from "./core/config.js";
 import {
   appendFile,
@@ -38,13 +14,6 @@ import {
   readFile,
   renameFile,
 } from "./core/crud.js";
-import {
-  appendDaily,
-  ensureDaily,
-  getDailyPath,
-  prependDaily,
-  readDaily,
-} from "./core/daily.js";
 import {
   type FileInfo,
   type FolderInfo,
@@ -86,14 +55,6 @@ import {
   searchVault,
 } from "./core/search.js";
 import { collectTags, getTagInfo, type TagInfo } from "./core/tags.js";
-import {
-  collectTasks,
-  filterTasks,
-  showTask,
-  type TaskShowResult,
-  type TaskWithFile,
-  updateTask,
-} from "./core/tasks.js";
 import {
   insertTemplate,
   listTemplates,
@@ -207,28 +168,6 @@ export class Napkin {
     return getWordCount(this.vault.contentPath, file);
   }
 
-  // ── Daily ───────────────────────────────────────────────────────
-
-  dailyPath(date?: Date): string {
-    return getDailyPath(this.vault, date);
-  }
-
-  dailyEnsure(): { path: string; created: boolean } {
-    return ensureDaily(this.vault);
-  }
-
-  dailyRead(): { path: string; content: string } {
-    return readDaily(this.vault);
-  }
-
-  dailyAppend(content: string, inline?: boolean): string {
-    return appendDaily(this.vault, content, inline);
-  }
-
-  dailyPrepend(content: string, inline?: boolean): string {
-    return prependDaily(this.vault, content, inline);
-  }
-
   // ── Tags ────────────────────────────────────────────────────────
 
   tags(fileFilter?: string): {
@@ -276,37 +215,6 @@ export class Napkin {
     return removeProperty(this.vault.contentPath, file, name);
   }
 
-  // ── Tasks ───────────────────────────────────────────────────────
-
-  tasks(opts?: {
-    file?: string;
-    daily?: boolean;
-    done?: boolean;
-    todo?: boolean;
-    status?: string;
-  }): TaskWithFile[] {
-    const all = collectTasks(this.vault, {
-      file: opts?.file,
-      daily: opts?.daily,
-    });
-    return filterTasks(all, {
-      done: opts?.done,
-      todo: opts?.todo,
-      status: opts?.status,
-    });
-  }
-
-  taskShow(
-    file: string,
-    line: number,
-  ): { currentStatus: string; text: string } {
-    return showTask(this.vault.contentPath, file, line);
-  }
-
-  taskUpdate(file: string, line: number, newStatus: string): TaskShowResult {
-    return updateTask(this.vault.contentPath, file, line, newStatus);
-  }
-
   // ── Links ───────────────────────────────────────────────────────
 
   linksOut(file: string): string[] {
@@ -349,17 +257,6 @@ export class Napkin {
     return insertTemplate(this.vault, templateName, file);
   }
 
-  // ── Bookmarks ───────────────────────────────────────────────────
-
-  bookmarks(): Bookmark[] {
-    const items = readBookmarks(this.vault.obsidianPath);
-    return flattenBookmarks(items);
-  }
-
-  bookmarkAdd(entry: Bookmark): { added: Bookmark } {
-    return addBookmark(this.vault.obsidianPath, entry);
-  }
-
   // ── Config ──────────────────────────────────────────────────────
 
   config(): NapkinConfig {
@@ -375,91 +272,6 @@ export class Napkin {
     value: string,
   ): { config: NapkinConfig; parsed: unknown } {
     return setConfigValue(this.vault, key, value);
-  }
-
-  // ── Bases ───────────────────────────────────────────────────────
-
-  bases(): string[] {
-    return listBases(this.vault.contentPath);
-  }
-
-  baseViews(opts: { file?: string; path?: string }): BaseView[] {
-    const baseFile = resolveBaseFile(this.vault.contentPath, opts);
-    if (!baseFile) throw new Error("Base file not found");
-    return getBaseViews(this.vault.contentPath, baseFile);
-  }
-
-  async baseQuery(
-    opts: { file?: string; path?: string },
-    viewName?: string,
-  ): Promise<BaseQueryResult> {
-    const baseFile = resolveBaseFile(this.vault.contentPath, opts);
-    if (!baseFile) throw new Error("Base file not found");
-    return queryBaseFile(this.vault.contentPath, baseFile, viewName);
-  }
-
-  baseCreate(opts: { name: string; path?: string; content?: string }): {
-    path: string;
-    created: boolean;
-  } {
-    return createBaseItem(this.vault.contentPath, opts);
-  }
-
-  // ── Canvas ──────────────────────────────────────────────────────
-
-  canvases(): string[] {
-    return listCanvases(this.vault.contentPath);
-  }
-
-  canvasRead(file: string): { canvas: Canvas; filePath: string } {
-    return resolveCanvas(this.vault.contentPath, file);
-  }
-
-  canvasCreate(
-    fileName: string,
-    folder?: string,
-  ): { path: string; created: boolean } {
-    return createCanvas(this.vault.contentPath, fileName, folder);
-  }
-
-  canvasAddNode(
-    file: string,
-    opts: {
-      type?: string;
-      text?: string;
-      noteFile?: string;
-      subpath?: string;
-      url?: string;
-      label?: string;
-      x?: string;
-      y?: string;
-      width?: string;
-      height?: string;
-      color?: string;
-    },
-  ): { id: string; type: string; added: boolean } {
-    return addCanvasNode(this.vault.contentPath, file, opts);
-  }
-
-  canvasAddEdge(
-    file: string,
-    opts: {
-      from: string;
-      to: string;
-      fromSide?: string;
-      toSide?: string;
-      label?: string;
-      color?: string;
-    },
-  ): { id: string; from: string; to: string; added: boolean } {
-    return addCanvasEdge(this.vault.contentPath, file, opts);
-  }
-
-  canvasRemoveNode(
-    file: string,
-    nodeId: string,
-  ): { id: string; removed: boolean } {
-    return removeCanvasNode(this.vault.contentPath, file, nodeId);
   }
 
   // ── Init (static) ──────────────────────────────────────────────

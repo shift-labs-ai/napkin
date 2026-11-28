@@ -4,13 +4,6 @@ export interface Heading {
   line: number;
 }
 
-export interface Task {
-  line: number;
-  status: string;
-  text: string;
-  done: boolean;
-}
-
 export interface LinkInfo {
   outgoing: string[];
   wikilinks: string[];
@@ -33,27 +26,6 @@ export function extractHeadings(content: string): Heading[] {
     }
   }
   return headings;
-}
-
-/**
- * Extract tasks (checkboxes) from markdown content.
- */
-export function extractTasks(content: string): Task[] {
-  const tasks: Task[] = [];
-  const lines = content.split("\n");
-  for (let i = 0; i < lines.length; i++) {
-    const match = lines[i].match(/^[\s]*[-*]\s+\[(.)\]\s+(.*)$/);
-    if (match) {
-      const status = match[1];
-      tasks.push({
-        line: i + 1,
-        status,
-        text: match[2].trim(),
-        done: status === "x" || status === "X",
-      });
-    }
-  }
-  return tasks;
 }
 
 /**

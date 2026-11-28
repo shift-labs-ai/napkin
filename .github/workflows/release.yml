@@ -24,10 +24,6 @@ jobs:
       - run: bun install
       - name: Build
         run: npm run build
-      - name: Verify graph command is ESM-safe
-        run: |
-          test -f dist/commands/graph.js
-          ! grep -n 'require("node:child_process")\|require("child_process")\|require(' dist/commands/graph.js
       - name: Run tests
         run: bun test
 

@@ -166,24 +166,6 @@ describe("positional args", () => {
     const data = JSON.parse(stdout);
     expect(data.words).toBeGreaterThan(0);
   });
-
-  test("daily append [content]", async () => {
-    // Create today's daily note first
-    await run(["daily", "today", "--json"]);
-    const { exitCode } = await run([
-      "daily",
-      "append",
-      "daily entry",
-      "--json",
-    ]);
-    expect(exitCode).toBe(0);
-  });
-
-  test("daily prepend [content]", async () => {
-    await run(["daily", "today", "--json"]);
-    const { exitCode } = await run(["daily", "prepend", "top entry", "--json"]);
-    expect(exitCode).toBe(0);
-  });
 });
 
 describe("flag backward compat", () => {

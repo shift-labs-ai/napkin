@@ -24,17 +24,13 @@ import { CONFIG_FILE } from "./utils/vault-internals.js";
 const POISON: NapkinConfig = {
   overview: { depth: 1, keywords: 2, collapse: true },
   search: { limit: 1, snippetLines: 0 },
-  daily: { folder: "PoisonDaily", format: "YYYY-MM-DD" },
   templates: { folder: "PoisonTemplates" },
-  graph: { renderer: "auto" },
 };
 
 const INJECTED: NapkinConfig = {
   overview: { depth: 2, keywords: 5, collapse: true },
   search: { limit: 7, snippetLines: 0 },
-  daily: { folder: "Journal", format: "YYYY-MM-DD" },
   templates: { folder: "Blueprints" },
-  graph: { renderer: "auto" },
 };
 
 const FILES: Record<string, string> = {
@@ -69,11 +65,6 @@ describe("injected config beats the vault file", () => {
   test("templates.folder", () => {
     expect(injected.templates()).toEqual(["Code"]);
     expect(bare.templates()).toEqual(["Poison"]);
-  });
-
-  test("daily.folder", () => {
-    expect(injected.dailyPath()).toStartWith("Journal/");
-    expect(bare.dailyPath()).toStartWith("PoisonDaily/");
   });
 
   test("overview.depth", () => {
@@ -163,7 +154,6 @@ describe("config.json is never read", () => {
     const before = {
       search: injected.search("alpha").length,
       templates: injected.templates(),
-      daily: injected.dailyPath(),
       overview: injected.overview().overview.map((f) => f.path),
       config: injected.config(),
     };
@@ -174,7 +164,6 @@ describe("config.json is never read", () => {
 
     expect(injected.search("alpha").length).toBe(before.search);
     expect(injected.templates()).toEqual(before.templates);
-    expect(injected.dailyPath()).toEqual(before.daily);
     expect(injected.overview().overview.map((f) => f.path)).toEqual(
       before.overview,
     );

@@ -6,7 +6,6 @@ import { file, folder } from "./files.js";
 import { backlinks, links } from "./links.js";
 import { outline } from "./outline.js";
 import { propertyRead, propertyRemove, propertySet } from "./properties.js";
-import { task } from "./tasks.js";
 import { wordcount } from "./wordcount.js";
 
 let v: ReturnType<typeof createTempVault>;
@@ -206,36 +205,6 @@ describe("missing args exits with EXIT_USER_ERROR", () => {
   test("create existing file without overwrite", async () => {
     const code = await captureExit(() =>
       create({ json: true, vault: v.projectPath, name: "README" }),
-    );
-    expect(code).toBe(EXIT_USER_ERROR);
-  });
-});
-
-// ─── Task exit codes ────────────────────────────────────────────────
-
-describe("task exit codes", () => {
-  test("task with missing file exits EXIT_NOT_FOUND", async () => {
-    const code = await captureExit(() =>
-      task({
-        json: true,
-        vault: v.projectPath,
-        file: "nonexistent",
-        line: "1",
-      }),
-    );
-    expect(code).toBe(EXIT_NOT_FOUND);
-  });
-
-  test("task on non-task line exits EXIT_USER_ERROR", async () => {
-    const code = await captureExit(() =>
-      task({ json: true, vault: v.projectPath, file: "README", line: "1" }),
-    );
-    expect(code).toBe(EXIT_USER_ERROR);
-  });
-
-  test("task without file or ref exits EXIT_USER_ERROR", async () => {
-    const code = await captureExit(() =>
-      task({ json: true, vault: v.projectPath }),
     );
     expect(code).toBe(EXIT_USER_ERROR);
   });

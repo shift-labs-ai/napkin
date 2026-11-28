@@ -23,15 +23,8 @@ export interface NapkinConfig {
     limit: number;
     snippetLines: number;
   };
-  daily: {
-    folder: string;
-    format: string;
-  };
   templates: {
     folder: string;
-  };
-  graph: {
-    renderer: "auto" | "glimpse" | "browser";
   };
 }
 
@@ -51,15 +44,8 @@ export const DEFAULT_CONFIG: NapkinConfig = {
     limit: 30,
     snippetLines: 0,
   },
-  daily: {
-    folder: "daily",
-    format: "YYYY-MM-DD",
-  },
   templates: {
     folder: "Templates",
-  },
-  graph: {
-    renderer: "auto",
   },
 };
 
@@ -110,22 +96,11 @@ function loadConfig(napkinDir: string): NapkinConfig {
 }
 
 /**
- * Save napkin config to config.json in the .napkin/ directory and sync to .obsidian/.
- * If obsidianDir is not provided, resolves it from config.vault or defaults to .napkin/.obsidian/.
+ * Save napkin config to config.json in the .napkin/ directory.
  */
-export function saveConfig(
-  napkinDir: string,
-  config: NapkinConfig,
-  obsidianDir?: string,
-): void {
+export function saveConfig(napkinDir: string, config: NapkinConfig): void {
   const configPath = path.join(napkinDir, CONFIG_FILE);
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2));
-  const resolvedObsidian =
-    obsidianDir ||
-    (config.vault?.obsidian
-      ? path.resolve(napkinDir, config.vault.obsidian)
-      : path.join(napkinDir, ".obsidian"));
-  syncObsidianConfig(resolvedObsidian, config);
 }
 
 /**
@@ -139,55 +114,6 @@ export function updateConfig(
   const updated = deepMerge(current, partial) as NapkinConfig;
   saveConfig(napkinDir, updated);
   return updated;
-}
-
-/**
- * Write .obsidian/ config files derived from napkin config.
- * napkin is the source of truth — Obsidian reads from these.
- */
-function syncObsidianConfig(obsidianDir: string, config: NapkinConfig): void {
-  if (!fs.existsSync(obsidianDir)) {
-    fs.mkdirSync(obsidianDir, { recursive: true });
-  }
-
-  // daily-notes.json
-  fs.writeFileSync(
-    path.join(obsidianDir, "daily-notes.json"),
-    JSON.stringify(
-      {
-        folder: config.daily.folder,
-        format: config.daily.format,
-        template: `${config.templates.folder}/Daily Note`,
-      },
-      null,
-      2,
-    ),
-  );
-
-  // templates.json
-  fs.writeFileSync(
-    path.join(obsidianDir, "templates.json"),
-    JSON.stringify(
-      {
-        folder: config.templates.folder,
-      },
-      null,
-      2,
-    ),
-  );
-
-  // app.json
-  const appPath = path.join(obsidianDir, "app.json");
-  let app: Record<string, unknown> = {};
-  if (fs.existsSync(appPath)) {
-    try {
-      app = JSON.parse(fs.readFileSync(appPath, "utf-8"));
-    } catch {
-      // ignore
-    }
-  }
-  app.alwaysUpdateLinks = true;
-  fs.writeFileSync(appPath, JSON.stringify(app, null, 2));
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: deep merge requires flexible types

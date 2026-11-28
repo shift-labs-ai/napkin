@@ -12,12 +12,10 @@ import {
   readFile,
   renameFile,
 } from "./crud.js";
-import { ensureDaily, readDaily } from "./daily.js";
 import { getFileInfoResolved, getFolderInfo } from "./files.js";
 import { initVault } from "./init.js";
 import { getOutline } from "./outline.js";
 import { readProperty, removeProperty, setProperty } from "./properties.js";
-import { showTask, updateTask } from "./tasks.js";
 import { getWordCount } from "./wordcount.js";
 
 let v: ReturnType<typeof createTempVault>;
@@ -163,41 +161,6 @@ describe("createFile", () => {
   });
 });
 
-// ─── ensureDaily returns correct created flag ───────────────────────
-
-describe("ensureDaily", () => {
-  test("returns created: true when daily note does not exist", () => {
-    const vault = findVault(v.projectPath);
-    const result = ensureDaily(vault);
-    expect(result.created).toBe(true);
-    expect(result.path).toBeTruthy();
-  });
-
-  test("returns created: false when daily note already exists", () => {
-    const vault = findVault(v.projectPath);
-    ensureDaily(vault); // create it
-    const result = ensureDaily(vault); // call again
-    expect(result.created).toBe(false);
-  });
-});
-
-// ─── readDaily throws when missing ──────────────────────────────────
-
-describe("readDaily", () => {
-  test("throws when daily note does not exist", () => {
-    const vault = findVault(v.projectPath);
-    expect(() => readDaily(vault)).toThrow("Daily note not found");
-  });
-
-  test("returns content after ensureDaily", () => {
-    const vault = findVault(v.projectPath);
-    ensureDaily(vault);
-    const result = readDaily(vault);
-    expect(result.path).toBeTruthy();
-    expect(typeof result.content).toBe("string");
-  });
-});
-
 // ─── initVault ──────────────────────────────────────────────────────
 
 describe("initVault", () => {
@@ -245,48 +208,6 @@ describe("initVault", () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
-  });
-});
-
-// ─── showTask / updateTask ──────────────────────────────────────────
-
-describe("showTask", () => {
-  test("returns current status and text", () => {
-    const result = showTask(v.contentPath, "README.md", 4);
-    expect(result.currentStatus).toBe(" ");
-    expect(result.text).toBe("task one");
-  });
-
-  test("throws on non-task line", () => {
-    expect(() => showTask(v.contentPath, "README.md", 1)).toThrow(
-      "is not a task",
-    );
-  });
-
-  test("throws on missing line", () => {
-    expect(() => showTask(v.contentPath, "README.md", 999)).toThrow(
-      "not found in",
-    );
-  });
-
-  test("throws on missing file", () => {
-    expect(() => showTask(v.contentPath, "nope.md", 1)).toThrow(
-      "File not found",
-    );
-  });
-});
-
-describe("updateTask", () => {
-  test("writes new status to file", () => {
-    const result = updateTask(v.contentPath, "README.md", 4, "x");
-    expect(result.status).toBe("x");
-    expect(result.text).toBe("task one");
-
-    const content = fs.readFileSync(
-      path.join(v.contentPath, "README.md"),
-      "utf-8",
-    );
-    expect(content).toContain("- [x] task one");
   });
 });
 

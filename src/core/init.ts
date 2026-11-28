@@ -92,11 +92,7 @@ export function initVault(opts: {
       ...DEFAULT_CONFIG,
       vault: SIBLING_VAULT_LAYOUT,
     };
-    saveConfig(
-      napkinDir,
-      config,
-      hasExistingObsidian ? obsidianDir : undefined,
-    );
+    saveConfig(napkinDir, config);
   }
 
   const contentRoot = targetDir;
@@ -130,9 +126,6 @@ export function scaffoldVault(
 ): ScaffoldResult {
   const resolved = path.resolve(targetPath);
   const napkinDir = path.join(resolved, ".napkin");
-  const obsidianDir = path.join(resolved, ".obsidian");
-  const hasExistingObsidian =
-    fs.existsSync(obsidianDir) && fs.statSync(obsidianDir).isDirectory();
 
   const napkinExisted = fs.existsSync(napkinDir);
 
@@ -145,11 +138,7 @@ export function scaffoldVault(
       ...DEFAULT_CONFIG,
       vault: SIBLING_VAULT_LAYOUT,
     };
-    saveConfig(
-      napkinDir,
-      config,
-      hasExistingObsidian ? obsidianDir : undefined,
-    );
+    saveConfig(napkinDir, config);
   }
 
   const contentRoot = resolved;

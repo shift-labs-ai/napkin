@@ -3,7 +3,7 @@ import type { VaultTemplate } from "./types.js";
 export const coding: VaultTemplate = {
   name: "coding",
   description: "Software project knowledge base",
-  dirs: ["decisions", "architecture", "guides", "changelog", "daily"],
+  dirs: ["decisions", "architecture", "guides", "changelog"],
   files: {
     "decisions/_about.md": `# Decisions
 

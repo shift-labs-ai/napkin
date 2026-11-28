@@ -3,14 +3,7 @@ import type { VaultTemplate } from "./types.js";
 export const company: VaultTemplate = {
   name: "company",
   description: "Team and organization knowledge base",
-  dirs: [
-    "people",
-    "projects",
-    "runbooks",
-    "infrastructure",
-    "onboarding",
-    "daily",
-  ],
+  dirs: ["people", "projects", "runbooks", "infrastructure", "onboarding"],
   files: {
     "people/_about.md": `# People
 

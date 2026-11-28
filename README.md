@@ -36,7 +36,6 @@ napkin update
 # Write
 napkin create "Decision" --template Decision
 napkin append "Decision" "We chose Postgres."
-napkin daily append "- [ ] Review PR"
 ```
 
 ---
@@ -60,17 +59,11 @@ const file = n.read("Architecture");
 n.create({ name: "New Note", content: "# Hello" });
 n.append("New Note", "\nMore content");
 
-// Daily notes
-n.dailyEnsure();
-n.dailyAppend("- Met with team");
-
 // Everything else
 n.tags();
-n.tasks({ todo: true });
 n.linksBack("Architecture");
 n.outline("Architecture");
 n.properties();
-n.bookmarks();
 n.config();
 ```
 
@@ -144,14 +137,13 @@ See [`bench/README.md`](bench/README.md) for details and usage.
 
 ## Vault Structure
 
-`.napkin/` holds config. Content lives in the project directory alongside `.obsidian/`:
+`.napkin/` holds config. Content lives in the project directory:
 
 ```
 my-project/
   .napkin/                  # napkin config + caches
-    config.json             # Unified config (syncs to .obsidian/)
+    config.json             # napkin config
     *-cache.json            # Search/overview caches (auto-managed)
-  .obsidian/                # Obsidian config (auto-generated)
   NAPKIN.md                 # Context note (Level 0)
   decisions/                # Template-defined directories
   architecture/
@@ -171,7 +163,7 @@ napkin init --template personal  # people/, projects/, areas/, references/
 napkin init --template research  # papers/, concepts/, questions/, experiments/
 ```
 
-Each template includes directory structure, `_about.md` files, Obsidian note templates, and a `NAPKIN.md` skeleton.
+Each template includes directory structure, `_about.md` files, note templates, and a `NAPKIN.md` skeleton.
 
 ---
 
@@ -234,16 +226,6 @@ napkin file outline "note"            # Heading tree
 napkin file wordcount "note"          # Word + character count
 ```
 
-### Daily Notes - `napkin daily`
-
-```bash
-napkin daily today                    # Create today's daily note
-napkin daily path                     # Print daily note path
-napkin daily read                     # Print daily note contents
-napkin daily append "- [ ] Buy groceries"
-napkin daily prepend "## Morning"
-```
-
 ### Tags - `napkin tag`
 
 ```bash
@@ -264,16 +246,6 @@ napkin property set --file "note" --name status --value done
 napkin property remove --file "note" --name status
 ```
 
-### Tasks - `napkin task`
-
-```bash
-napkin task list                      # List all tasks
-napkin task list --todo               # Incomplete only
-napkin task list --done               # Completed only
-napkin task list --daily              # Today's daily note tasks
-napkin task show --file "note" --line 3 --toggle
-```
-
 ### Links - `napkin link`
 
 ```bash
@@ -284,41 +256,12 @@ napkin link orphans                   # No incoming links
 napkin link deadends                  # No outgoing links
 ```
 
-### Bases - `napkin base`
-
-```bash
-napkin base list                      # List .base files
-napkin base views --file "projects"   # List views
-napkin base query --file "projects"   # Query default view
-napkin base query --file "projects" --view "Active" --format csv
-napkin base create --file "projects" --name "New Item"
-```
-
-### Canvas - `napkin canvas`
-
-```bash
-napkin canvas list                    # List .canvas files
-napkin canvas read --file "Board"     # Dump canvas
-napkin canvas nodes --file "Board"    # List nodes
-napkin canvas create --file "Board"   # Create empty canvas
-napkin canvas add-node --file "Board" --type text --text "# Hello"
-napkin canvas add-edge --file "Board" --from abc1 --to def2
-napkin canvas remove-node --file "Board" --id abc1
-```
-
 ### Templates - `napkin template`
 
 ```bash
 napkin template list                  # List note templates
-napkin template read --name "Daily Note"
+napkin template read --name "Decision"
 napkin template insert --file "note" --name "Template"
-```
-
-### Bookmarks - `napkin bookmark`
-
-```bash
-napkin bookmark list                  # List bookmarks
-napkin bookmark add --file "note"     # Bookmark a file
 ```
 
 ### Config - `napkin config`
@@ -328,14 +271,6 @@ napkin config show                    # Show full config
 napkin config get --key search.limit  # Get a value
 napkin config set --key search.limit --value 50
 ```
-
-### Graph - `napkin graph`
-
-```bash
-napkin graph                          # Interactive vault graph
-```
-
-Force-directed graph of vault notes and wikilinks. Click nodes to read content in a sidebar.
 
 ---
 

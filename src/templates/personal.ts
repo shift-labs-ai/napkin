@@ -3,7 +3,7 @@ import type { VaultTemplate } from "./types.js";
 export const personal: VaultTemplate = {
   name: "personal",
   description: "Personal assistant / life management",
-  dirs: ["people", "projects", "areas", "daily", "references"],
+  dirs: ["people", "projects", "areas", "references"],
   files: {
     "people/_about.md": `# People
 
@@ -62,17 +62,6 @@ Where am I with this?
 
 ## Actions
 - [ ] 
-`,
-    "Templates/Daily Note.md": `# {{date}}
-
-## Today
-- 
-
-## Tasks
-- [ ] 
-
-## Notes
-- 
 `,
   },
   napkinMd: `# About me
