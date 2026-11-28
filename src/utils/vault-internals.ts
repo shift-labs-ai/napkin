@@ -1,6 +1,6 @@
 /**
  * The closed set of napkin/tooling artifacts that are never vault content.
- * Every walker (file listing, folder listing, vault sizing, graph building)
+ * Every walker (file listing, folder listing, vault sizing, link scanning)
  * and every internal-file writer (config, caches) derives from this module —
  * a new cache file or skip directory is registered here, nowhere else.
  */
