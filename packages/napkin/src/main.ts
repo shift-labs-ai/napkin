@@ -58,7 +58,7 @@ program
   .option("-q, --quiet", "Suppress output")
   .option(
     "--vault <path>",
-    "Vault root (default: nearest directory with .napkin/, else cwd)",
+    "Vault root (default: nearest .napkin/ up, else cwd)",
   )
   .option("--copy", "Copy output to clipboard")
   .showSuggestionAfterError(true)
@@ -111,7 +111,7 @@ Subcommands:
 Options:
   --json               Output as JSON
   -q, --quiet          Suppress output
-  --vault <path>       Vault root (default: nearest .napkin/ up from cwd)
+  --vault <path>       Vault root (default: nearest .napkin/ up, else cwd)
   --copy               Copy output to clipboard
   -v, --version        Show version
   -h, --help           Show this help

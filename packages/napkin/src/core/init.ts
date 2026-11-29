@@ -1,9 +1,9 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { TEMPLATES, type VaultTemplate } from "../templates/index.js";
-import { ensureVaultConfig } from "../utils/config.js";
 import { CONTEXT_FILE } from "../utils/file-source.js";
-import { CONFIG_FILE, NAPKIN_DIR } from "../utils/vault-internals.js";
+import { ensureNapkinDir } from "../utils/vault.js";
+import { NAPKIN_DIR } from "../utils/vault-internals.js";
 
 export interface TemplateInfo {
   name: string;
@@ -53,40 +53,28 @@ function scaffoldTemplate(
 }
 
 export interface ScaffoldResult {
+  /** The vault root. */
   path: string;
+  /** Whether .napkin/ was new, i.e. the root was not a vault before. */
   created: boolean;
   template: string;
   files: string[];
 }
 
 /**
- * Initialize a vault at `targetPath`: .napkin/ with its config, plus the
- * named template's folders and files. An unknown template throws before
- * anything is written.
+ * Initialize the vault rooted at `targetPath`: .napkin/ with its config,
+ * plus the named template's folders and files. An unknown template throws
+ * before anything is written.
  */
 export function scaffoldVault(
   targetPath: string,
   template?: string,
 ): ScaffoldResult {
   const scaffold = template ? vaultTemplate(template) : undefined;
-  const resolved = path.resolve(targetPath);
-  const napkinDir = path.join(resolved, NAPKIN_DIR);
-
-  const napkinExisted = fs.existsSync(napkinDir);
-
-  if (!napkinExisted) {
-    fs.mkdirSync(napkinDir, { recursive: true });
-  }
-  ensureVaultConfig(napkinDir);
-
-  const files = scaffold ? scaffoldTemplate(resolved, scaffold) : [];
-
-  return {
-    path: napkinDir,
-    created: !napkinExisted,
-    template: template || "",
-    files,
-  };
+  const root = path.resolve(targetPath);
+  const created = ensureNapkinDir(root);
+  const files = scaffold ? scaffoldTemplate(root, scaffold) : [];
+  return { path: root, created, template: template || "", files };
 }
 
 export interface AddTemplateResult {
@@ -98,14 +86,12 @@ export function addTemplate(
   targetPath: string,
   template: string,
 ): AddTemplateResult {
-  const resolved = path.resolve(targetPath);
-  const napkinDir = path.join(resolved, NAPKIN_DIR);
-
-  if (!fs.existsSync(path.join(napkinDir, CONFIG_FILE))) {
+  const root = path.resolve(targetPath);
+  if (!fs.existsSync(path.join(root, NAPKIN_DIR))) {
     throw new Error("Vault not initialized. Run scaffold first.");
   }
 
-  const files = scaffoldTemplate(resolved, vaultTemplate(template));
+  const files = scaffoldTemplate(root, vaultTemplate(template));
   return { template, files };
 }
 

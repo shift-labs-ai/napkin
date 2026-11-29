@@ -71,4 +71,6 @@ root/
 The cache files are keyed by a fingerprint of vault file mtimes and rebuild
 automatically; they are safe to delete at any time.
 
-Config is created on first `napkin config set` or `napkin init`. If the file doesn't exist, defaults are used.
+`config.json` is written with the defaults when a vault is first opened or
+initialized, unless the configuration is injected in code. If the file is
+missing or unreadable, the defaults apply.

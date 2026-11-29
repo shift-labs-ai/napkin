@@ -20,21 +20,28 @@ export interface VaultInfo {
 }
 
 /**
+ * `<root>/.napkin/`, created when missing, with a config.json holding the
+ * defaults unless it has one or the configuration is injected (then the
+ * settings live in the caller's source, and a file written here would be a
+ * stale copy this instance ignores and a later one obeys). Returns whether
+ * .napkin/ was new.
+ */
+export function ensureNapkinDir(root: string, config?: NapkinConfig): boolean {
+  const napkinDir = path.join(root, NAPKIN_DIR);
+  const created = !fs.existsSync(napkinDir);
+  if (created) fs.mkdirSync(napkinDir, { recursive: true });
+  if (!config) ensureVaultConfig(napkinDir);
+  return created;
+}
+
+/**
  * The vault rooted at `root`, taken as given: no walking up, no layouts.
- *
- * A root without .napkin/ becomes a vault on first use: .napkin/ is created,
- * with a config.json unless the configuration is injected (then the settings
- * live in the caller's source, and a file written here would be a stale copy
- * this instance ignores and a later one obeys), and an empty NAPKIN.md when
- * there is none.
+ * A root without .napkin/ becomes a vault on first use, with an empty
+ * NAPKIN.md when there is none.
  */
 export function openVault(root: string, config?: NapkinConfig): VaultInfo {
   const resolved = path.resolve(root);
-  const napkinDir = path.join(resolved, NAPKIN_DIR);
-
-  if (!fs.existsSync(napkinDir)) {
-    fs.mkdirSync(napkinDir, { recursive: true });
-    if (!config) ensureVaultConfig(napkinDir);
+  if (ensureNapkinDir(resolved, config)) {
     const context = path.join(resolved, CONTEXT_FILE);
     if (!fs.existsSync(context)) fs.writeFileSync(context, "");
   }
@@ -42,7 +49,7 @@ export function openVault(root: string, config?: NapkinConfig): VaultInfo {
   return {
     name: path.basename(resolved),
     root: resolved,
-    napkinDir,
+    napkinDir: path.join(resolved, NAPKIN_DIR),
     ...(config ? { config } : {}),
   };
 }
@@ -55,7 +62,11 @@ export function openVault(root: string, config?: NapkinConfig): VaultInfo {
 export function cliRoot(vault?: string, cwd = process.cwd()): string {
   if (vault) return vault;
   for (let dir = path.resolve(cwd); ; dir = path.dirname(dir)) {
-    if (fs.existsSync(path.join(dir, NAPKIN_DIR))) return dir;
+    if (isDirectory(path.join(dir, NAPKIN_DIR))) return dir;
     if (path.dirname(dir) === dir) return cwd;
   }
+}
+
+function isDirectory(p: string): boolean {
+  return fs.statSync(p, { throwIfNoEntry: false })?.isDirectory() ?? false;
 }

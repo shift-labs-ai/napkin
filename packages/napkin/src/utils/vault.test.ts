@@ -47,6 +47,16 @@ describe("openVault: root is root", () => {
     expect(fs.existsSync(path.join(tmp, ".obsidian"))).toBe(false);
   });
 
+  test("an existing .napkin/ without config.json gets the defaults", () => {
+    fs.mkdirSync(path.join(tmp, ".napkin"));
+    openVault(tmp);
+    const config = JSON.parse(
+      fs.readFileSync(path.join(tmp, ".napkin", "config.json"), "utf-8"),
+    );
+    expect(config).toEqual(DEFAULT_CONFIG);
+    expect(fs.existsSync(path.join(tmp, "NAPKIN.md"))).toBe(false);
+  });
+
   test("an existing NAPKIN.md is kept", () => {
     fs.writeFileSync(path.join(tmp, "NAPKIN.md"), "# Mine");
     openVault(tmp);
@@ -74,6 +84,13 @@ describe("cliRoot: where the CLI works", () => {
     fs.mkdirSync(sub, { recursive: true });
     expect(cliRoot(undefined, sub)).toBe(tmp);
     expect(cliRoot(undefined, tmp)).toBe(tmp);
+  });
+
+  test("a .napkin file is not a vault", () => {
+    fs.writeFileSync(path.join(tmp, ".napkin"), "");
+    const sub = path.join(tmp, "plain");
+    fs.mkdirSync(sub);
+    expect(cliRoot(undefined, sub)).toBe(sub);
   });
 
   test("falls back to cwd when no .napkin/ is found", () => {

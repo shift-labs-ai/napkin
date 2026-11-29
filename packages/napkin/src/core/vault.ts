@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { listFiles, listFolders } from "../utils/files.js";
 import type { VaultInfo } from "../utils/vault.js";
-import { SKIP_DIRS } from "../utils/vault-internals.js";
+import { isSkipped } from "../utils/vault-internals.js";
 
 export interface VaultMetadata {
   name: string;
@@ -17,7 +17,7 @@ function getVaultSize(vaultPath: string): number {
   function walk(dir: string) {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     for (const entry of entries) {
-      if (SKIP_DIRS.has(entry.name)) continue;
+      if (isSkipped(entry.name)) continue;
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(full);
       else total += fs.statSync(full).size;

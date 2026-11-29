@@ -319,6 +319,7 @@ describe("static", () => {
     try {
       const result = Napkin.scaffold(tmpDir);
       expect(result.created).toBe(true);
+      expect(result.path).toBe(path.resolve(tmpDir));
       expect(fs.existsSync(path.join(tmpDir, ".napkin"))).toBe(true);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });

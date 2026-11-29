@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { SKIP_DIRS } from "./vault-internals.js";
+import { isSkipped } from "./vault-internals.js";
 
 export interface FileInfo {
   path: string;
@@ -16,7 +16,7 @@ export interface ListFilesOptions {
   ext?: string;
 }
 
-/** Recursively list files in a vault, skipping SKIP_DIRS. */
+/** Recursively list the files in a vault, passing over what `isSkipped` names. */
 export function listFiles(
   vaultPath: string,
   opts?: ListFilesOptions,
@@ -32,10 +32,10 @@ export function listFiles(
   };
 
   const visit = (dir: string, entry: fs.Dirent) => {
-    if (entry.name.startsWith(".") && SKIP_DIRS.has(entry.name)) return;
+    if (isSkipped(entry.name)) return;
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(entry.name)) walk(fullPath);
+      walk(fullPath);
     } else if (entry.isFile()) {
       collectFile(entry.name, fullPath);
     }
@@ -51,9 +51,7 @@ export function listFiles(
   return results.sort();
 }
 
-/**
- * List folders in a vault, skipping hidden/system dirs.
- */
+/** Recursively list the folders in a vault, passing over what `isSkipped` names. */
 export function listFolders(
   vaultPath: string,
   parentFolder?: string,
@@ -66,8 +64,7 @@ export function listFolders(
   function walk(dir: string) {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     for (const entry of entries) {
-      if (SKIP_DIRS.has(entry.name)) continue;
-      if (entry.name.startsWith(".")) continue;
+      if (isSkipped(entry.name)) continue;
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         results.push(path.relative(vaultPath, fullPath));

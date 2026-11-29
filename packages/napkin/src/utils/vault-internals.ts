@@ -1,8 +1,8 @@
 /**
- * The closed set of napkin/tooling artifacts that are never vault content.
- * Every walker (file listing, folder listing, vault sizing) skips SKIP_DIRS,
+ * What is never vault content, and where napkin's own files live.
+ * Every walker (file listing, folder listing, vault sizing) asks `isSkipped`,
  * and every internal-file writer (config, caches) writes into NAPKIN_DIR —
- * a new cache file or skip directory is registered here, nowhere else.
+ * a new cache file or skipped name is registered here, nowhere else.
  */
 
 /** `<root>/.napkin/`: napkin's config and caches. */
@@ -15,12 +15,14 @@ export const SEARCH_CACHE_FILE = "search-cache.json";
 /** Overview result cache, written by utils/overview-cache.ts. */
 export const OVERVIEW_CACHE_FILE = "overview-cache.json";
 
-/** Directories no vault walker ever descends into. */
-export const SKIP_DIRS: ReadonlySet<string> = new Set([
-  NAPKIN_DIR,
-  ".obsidian",
-  ".git",
-  ".trash",
-  ".nanny",
-  "node_modules",
-]);
+/** Unhidden names no walker enters or lists. */
+export const SKIP_NAMES: ReadonlySet<string> = new Set(["node_modules"]);
+
+/**
+ * Whether a walker passes over the entry `name`, file or directory: every
+ * hidden one (.napkin/, .git/, .obsidian/, .trash/, .github/, .DS_Store, …)
+ * holds tooling rather than notes, and so do SKIP_NAMES.
+ */
+export function isSkipped(name: string): boolean {
+  return name.startsWith(".") || SKIP_NAMES.has(name);
+}

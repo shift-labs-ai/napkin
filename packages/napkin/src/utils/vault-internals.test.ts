@@ -11,28 +11,31 @@ import {
   NAPKIN_DIR,
   OVERVIEW_CACHE_FILE,
   SEARCH_CACHE_FILE,
-  SKIP_DIRS,
+  SKIP_NAMES,
 } from "./vault-internals.js";
 
 /**
  * Ownership pin for the vault-internals taxonomy.
  *
- * SKIP_DIRS is the single source of truth for what is napkin/tooling rather
+ * `isSkipped` is the single source of truth for what is napkin/tooling rather
  * than vault content, and NAPKIN_DIR is where every internal file lives.
  * These tests fail when:
- *  - a walker (listFiles, listFolders, vault size) stops deriving from
- *    SKIP_DIRS and a member of the set leaks into its output, or
+ *  - a walker (listFiles, listFolders, vault size) stops asking `isSkipped`
+ *    and a skipped entry leaks into its output, so the walkers disagree, or
  *  - an internal-file writer starts writing outside .napkin/.
  */
 
 describe("vault-internals ownership", () => {
-  test("every SKIP_DIRS member is invisible to every walker", () => {
+  test("every walker passes over hidden entries and SKIP_NAMES alike", () => {
     const vault = createTempVault({ "real/note.md": "# Real note" });
     try {
-      for (const dir of SKIP_DIRS) {
+      const skipped = [".git", ".obsidian", ".trash", ".github", ...SKIP_NAMES];
+      for (const dir of skipped) {
         fs.mkdirSync(path.join(vault.root, dir), { recursive: true });
         fs.writeFileSync(path.join(vault.root, dir, "junk.md"), "# Hidden");
       }
+      fs.writeFileSync(path.join(vault.root, ".DS_Store"), "junk");
+      fs.writeFileSync(path.join(vault.root, "real", ".hidden.md"), "# Hidden");
 
       expect(listFiles(vault.root, { ext: "md" })).toEqual(["real/note.md"]);
       expect(listFolders(vault.root)).toEqual(["real"]);
