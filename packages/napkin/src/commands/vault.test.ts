@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { createTempVault } from "../utils/test-helpers.js";
+import { captureJson, createTempVault } from "../utils/test-helpers.js";
 import { vault } from "./vault.js";
 
 let v: ReturnType<typeof createTempVault>;
@@ -18,13 +18,9 @@ afterEach(() => {
 
 describe("vault command", () => {
   test("outputs json with vault info", async () => {
-    const logs: string[] = [];
-    const orig = console.log;
-    console.log = (...args: unknown[]) => logs.push(args.map(String).join(" "));
-    await vault({ json: true, vault: v.projectPath });
-    console.log = orig;
-
-    const data = JSON.parse(logs.join(""));
+    const data = await captureJson(() =>
+      vault({ json: true, vault: v.projectPath }),
+    );
     expect(data.name).toBeTruthy();
     expect(data.path).toBe(v.contentPath);
     expect(data.files).toBe(3);

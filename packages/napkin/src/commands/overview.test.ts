@@ -2,26 +2,37 @@ import { describe, expect, test } from "bun:test";
 import { createTempVault } from "../utils/test-helpers.js";
 import { overview } from "./overview.js";
 
+/** Run the overview command with --json; returns its output and its warnings. */
+async function runOverviewCapturing(
+  vault: string,
+  opts: Partial<Parameters<typeof overview>[0]> = {},
+): Promise<{ result: unknown; warnings: string[] }> {
+  const captured: unknown[] = [];
+  const warnings: string[] = [];
+  const origLog = console.log;
+  const origError = console.error;
+
+  try {
+    console.log = (...args: unknown[]) => captured.push(...args);
+    // Warnings go to stderr so they never corrupt --json output on stdout.
+    console.error = (...args: unknown[]) => {
+      const msg = args.map(String).join(" ");
+      if (msg.includes("⚠")) warnings.push(msg);
+    };
+    await overview({ vault, json: true, quiet: false, ...opts });
+  } finally {
+    console.log = origLog;
+    console.error = origError;
+  }
+
+  return { result: JSON.parse(captured[0] as string), warnings };
+}
+
 async function runOverviewJson(
   vault: string,
   opts: Partial<Parameters<typeof overview>[0]> = {},
 ): Promise<unknown> {
-  const captured: unknown[] = [];
-  const origLog = console.log;
-
-  try {
-    console.log = (...args: unknown[]) => captured.push(...args);
-    await overview({
-      vault,
-      json: true,
-      quiet: false,
-      ...opts,
-    });
-  } finally {
-    console.log = origLog;
-  }
-
-  return JSON.parse(captured[0] as string);
+  return (await runOverviewCapturing(vault, opts)).result;
 }
 
 describe("overview", () => {
@@ -73,31 +84,11 @@ describe("overview", () => {
       "notes/also-good.md": "# No frontmatter\nJust content",
     });
 
-    const warnings: string[] = [];
-    const captured: unknown[] = [];
-    const origLog = console.log;
-    const origError = console.error;
+    const { result: raw, warnings } = await runOverviewCapturing(
+      vault.projectPath,
+    );
 
-    try {
-      // Warnings go to stderr so they never corrupt --json output on stdout.
-      console.error = (...args: unknown[]) => {
-        const msg = args.map(String).join(" ");
-        if (msg.includes("⚠")) warnings.push(msg);
-      };
-      console.log = (...args: unknown[]) => {
-        captured.push(...args);
-      };
-      await overview({
-        vault: vault.projectPath,
-        json: true,
-        quiet: false,
-      });
-    } finally {
-      console.log = origLog;
-      console.error = origError;
-    }
-
-    const result = JSON.parse(captured[0] as string) as {
+    const result = raw as {
       overview: Array<{ path: string; notes: number }>;
     };
     const notesFolder = result.overview.find((f) => f.path === "notes");
@@ -121,35 +112,16 @@ describe("overview", () => {
       "b/bad.md": badContent,
     });
 
-    const warnings: string[] = [];
-    const captured: unknown[] = [];
-    const origLog = console.log;
-    const origError = console.error;
-
-    try {
-      console.error = (...args: unknown[]) => {
-        const msg = args.map(String).join(" ");
-        if (msg.includes("⚠")) warnings.push(msg);
-      };
-      console.log = (...args: unknown[]) => {
-        captured.push(...args);
-      };
-      await overview({
-        vault: vault.projectPath,
-        json: true,
-        quiet: false,
-      });
-    } finally {
-      console.log = origLog;
-      console.error = origError;
-    }
+    const { result: raw, warnings } = await runOverviewCapturing(
+      vault.projectPath,
+    );
 
     expect(warnings.length).toBe(2);
     expect(warnings.join("\n")).toContain("a/bad.md");
     expect(warnings.join("\n")).toContain("b/bad.md");
 
     // and neither file leaks tags from the unparsed frontmatter
-    const result = JSON.parse(captured[0] as string) as {
+    const result = raw as {
       overview: Array<{ path: string; tags: string[] }>;
     };
     for (const folder of result.overview) {

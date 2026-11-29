@@ -77,9 +77,10 @@ Napkin.vaultTemplates(); // list available templates
 ### Building on the engine
 
 The progressive-disclosure engine itself is
-[`@shiftlabs/napkin-sdk`](https://github.com/shift-labs-ai/napkin/tree/main/packages/napkin-sdk): About, Map, Search and Read over any
-source of notes. napkin KB is that engine plus a filesystem source. Hand a
-vault to the engine directly, or write your own source:
+[`@shiftlabs/napkin-sdk`](https://github.com/shift-labs-ai/napkin/tree/main/packages/napkin-sdk):
+About, Map, Search and Read over any source of notes. napkin KB is that engine
+plus a filesystem source. Hand a vault to the engine directly, or write your
+own source:
 
 ```typescript
 import { Napkin } from "@shiftlabs/napkin";

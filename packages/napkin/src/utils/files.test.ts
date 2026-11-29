@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { getFileInfo, listFiles, listFolders, resolveFile } from "./files.js";
 import { createTempVault } from "./test-helpers.js";
 
-let vault: { projectPath: string; contentPath: string; cleanup: () => void };
+let vault: ReturnType<typeof createTempVault>;
 
 beforeEach(() => {
   vault = createTempVault({

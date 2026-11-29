@@ -4,6 +4,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { addTemplate } from "../core/init.js";
 import { EXIT_ERROR } from "../utils/exit-codes.js";
+import { captureJson } from "../utils/test-helpers.js";
 import { init } from "./init.js";
 
 let tmpDir: string;
@@ -18,13 +19,7 @@ afterEach(() => {
 
 describe("init command", () => {
   test("creates .napkin/ with a sibling-layout config and no .obsidian/", async () => {
-    const logs: string[] = [];
-    const orig = console.log;
-    console.log = (...args: unknown[]) => logs.push(args.map(String).join(" "));
-    await init({ json: true, path: tmpDir });
-    console.log = orig;
-
-    const data = JSON.parse(logs.join(""));
+    const data = await captureJson(() => init({ json: true, path: tmpDir }));
     expect(data.created).toBe(true);
 
     // .napkin/ holds config
@@ -49,26 +44,14 @@ describe("init command", () => {
   test("reports not created when already initialized", async () => {
     await init({ quiet: true, path: tmpDir });
 
-    const logs: string[] = [];
-    const orig = console.log;
-    console.log = (...args: unknown[]) => logs.push(args.map(String).join(" "));
-    await init({ json: true, path: tmpDir });
-    console.log = orig;
-
-    const data = JSON.parse(logs.join(""));
+    const data = await captureJson(() => init({ json: true, path: tmpDir }));
     expect(data.created).toBe(false);
   });
 
   test("creates config when only .napkin/ dir exists", async () => {
     fs.mkdirSync(path.join(tmpDir, ".napkin"));
 
-    const logs: string[] = [];
-    const orig = console.log;
-    console.log = (...args: unknown[]) => logs.push(args.map(String).join(" "));
-    await init({ json: true, path: tmpDir });
-    console.log = orig;
-
-    const data = JSON.parse(logs.join(""));
+    const data = await captureJson(() => init({ json: true, path: tmpDir }));
     expect(data.created).toBe(false);
 
     expect(fs.existsSync(path.join(tmpDir, ".napkin", "config.json"))).toBe(
@@ -78,13 +61,9 @@ describe("init command", () => {
   });
 
   test("scaffolds template with dirs, files, and NAPKIN.md in project dir", async () => {
-    const logs: string[] = [];
-    const orig = console.log;
-    console.log = (...args: unknown[]) => logs.push(args.map(String).join(" "));
-    await init({ json: true, path: tmpDir, template: "coding" });
-    console.log = orig;
-
-    const data = JSON.parse(logs.join(""));
+    const data = await captureJson(() =>
+      init({ json: true, path: tmpDir, template: "coding" }),
+    );
     expect(data.created).toBe(true);
     expect(data.template).toBe("coding");
     expect(data.files).toContain("NAPKIN.md");
@@ -111,13 +90,9 @@ describe("init command", () => {
 
   test("template on existing vault adds template files", async () => {
     await init({ quiet: true, path: tmpDir });
-    const logs: string[] = [];
-    const orig = console.log;
-    console.log = (...args: unknown[]) => logs.push(args.map(String).join(" "));
-    await init({ json: true, path: tmpDir, template: "company" });
-    console.log = orig;
-
-    const data = JSON.parse(logs.join(""));
+    const data = await captureJson(() =>
+      init({ json: true, path: tmpDir, template: "company" }),
+    );
     expect(data.template).toBe("company");
     expect(fs.existsSync(path.join(tmpDir, "runbooks"))).toBe(true);
     expect(fs.existsSync(path.join(tmpDir, "NAPKIN.md"))).toBe(true);
@@ -130,18 +105,13 @@ describe("init command", () => {
       const dir = fs.mkdtempSync(
         path.join(os.tmpdir(), `napkin-tmpl-${tmpl}-`),
       );
-      const logs: string[] = [];
-      const orig = console.log;
-      console.log = (...args: unknown[]) =>
-        logs.push(args.map(String).join(" "));
-      await init({ json: true, path: dir, template: tmpl });
-      console.log = orig;
-
-      const data = JSON.parse(logs.join(""));
+      const data = await captureJson(() =>
+        init({ json: true, path: dir, template: tmpl }),
+      );
       expect(data.created).toBe(true);
       expect(data.template).toBe(tmpl);
       expect(data.files).toContain("NAPKIN.md");
-      expect(data.files.length).toBeGreaterThan(3);
+      expect((data.files as string[]).length).toBeGreaterThan(3);
 
       // Content in project dir
       expect(fs.existsSync(path.join(dir, "NAPKIN.md"))).toBe(true);
@@ -158,13 +128,7 @@ describe("init command", () => {
       JSON.stringify({ customSetting: true }),
     );
 
-    const logs: string[] = [];
-    const orig = console.log;
-    console.log = (...args: unknown[]) => logs.push(args.map(String).join(" "));
-    await init({ json: true, path: tmpDir });
-    console.log = orig;
-
-    const data = JSON.parse(logs.join(""));
+    const data = await captureJson(() => init({ json: true, path: tmpDir }));
     expect(data.created).toBe(true);
 
     expect(fs.existsSync(path.join(tmpDir, ".napkin"))).toBe(true);
