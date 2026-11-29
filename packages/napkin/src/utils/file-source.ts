@@ -8,7 +8,7 @@ import {
   ROOT_GROUP,
   type Snapshot,
   type Source,
-} from "@shiftlabs/napkin-sdk";
+} from "@shiftlabs/napkin-engine";
 import { effectiveConfig } from "./config.js";
 import { buildLinkResolver, listFiles } from "./files.js";
 import {
@@ -24,7 +24,7 @@ export const CONTEXT_FILE = "NAPKIN.md";
 export const ABOUT_FILE = "_about.md";
 
 /**
- * napkin KB's conventions for what a vault file is:
+ * napkin's conventions for what a vault file is:
  *  - `NAPKIN.md` at the root is the vault's about, and `_about.md` in any
  *    folder is that folder's about;
  *  - notes under the top-level templates folder are templates.

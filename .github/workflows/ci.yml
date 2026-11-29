@@ -24,7 +24,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Lint
         run: bun run check
-      # napkin resolves @shiftlabs/napkin-sdk through its built types.
+      # napkin resolves @shiftlabs/napkin-engine through its built types.
       - name: Build
         run: bun run build
       - name: Type check

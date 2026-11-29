@@ -1,4 +1,4 @@
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import { dim, type OutputOptions, output } from "../utils/output.js";
 import { cliRoot } from "../utils/vault.js";
 

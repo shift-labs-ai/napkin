@@ -5,8 +5,8 @@ import {
   memorySource,
   type Snapshot,
   search,
-} from "@shiftlabs/napkin-sdk";
-import { Napkin } from "../sdk.js";
+} from "@shiftlabs/napkin-engine";
+import { Napkin } from "../napkin.js";
 import { FileSource } from "./file-source.js";
 import { computeFingerprint } from "./fingerprint.js";
 import { createTempVault } from "./test-helpers.js";

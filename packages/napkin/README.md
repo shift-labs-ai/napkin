@@ -40,7 +40,7 @@ napkin append "Decision" "We chose Postgres."
 
 ---
 
-## SDK
+## Library
 
 napkin is also a library. No CLI, no stdout - just data:
 
@@ -77,14 +77,14 @@ Napkin.vaultTemplates(); // list available templates
 ### Building on the engine
 
 The progressive-disclosure engine itself is
-[`@shiftlabs/napkin-sdk`](https://github.com/shift-labs-ai/napkin/tree/main/packages/napkin-sdk):
-About, Map, Search and Read over any source of notes. napkin KB is that engine
+[`@shiftlabs/napkin-engine`](https://github.com/shift-labs-ai/napkin/tree/main/packages/napkin-engine):
+About, Map, Search and Read over any source of notes. napkin is that engine
 plus a filesystem source. Hand a vault to the engine directly, or write your
 own source:
 
 ```typescript
 import { Napkin } from "@shiftlabs/napkin";
-import { createSearchIndex, search } from "@shiftlabs/napkin-sdk";
+import { createSearchIndex, search } from "@shiftlabs/napkin-engine";
 
 const n = new Napkin("/path/to/vault");
 const snapshot = n.snapshot(); // same as new FileSource(n.vault).snapshot()
@@ -119,7 +119,7 @@ n.configSet("overview.depth", "1"); // throws: the source owns this
 The object is copied and frozen at construction. Without the option nothing
 changes: the vault's config.json is read as before.
 
-All SDK methods return typed data and throw errors on failure. No `console.log`, no `process.exit`.
+All library methods return typed data and throw errors on failure. No `console.log`, no `process.exit`.
 
 ---
 
@@ -311,19 +311,19 @@ Files can be referenced two ways:
 
 ```
 src/
-  index.ts       # SDK exports: Napkin class + all types
-  sdk.ts         # Napkin class wrapping core modules
+  index.ts       # Library exports: Napkin class + all types
+  napkin.ts      # Napkin class wrapping core modules
   main.ts        # CLI entry (Commander) - thin wrapper
   core/          # Pure logic, returns data, no stdout
-  commands/      # CLI wrappers: parse args → sdk → format + print
+  commands/      # CLI wrappers: parse args → Napkin → format + print
   utils/         # Shared utilities; file-source.ts maps the vault onto the engine
 ```
 
-The map and search algorithms live in `@shiftlabs/napkin-sdk`; this package
+The map and search algorithms live in `@shiftlabs/napkin-engine`; this package
 supplies the vault (`FileSource`), caches their results under `.napkin/`, and
 adds authoring, templates and the CLI.
 
-Core modules never call `console.log`, `process.exit`, or import output utilities. They return typed data and throw errors. The CLI commands are thin wrappers that instantiate the SDK, call methods, and format the output.
+Core modules never call `console.log`, `process.exit`, or import output utilities. They return typed data and throw errors. The CLI commands are thin wrappers that instantiate `Napkin`, call methods, and format the output.
 
 ---
 
@@ -343,7 +343,7 @@ From the [repository](https://github.com/shift-labs-ai/napkin) root:
 
 ```bash
 bun install
-bun run build                            # the SDK first: napkin resolves its built types
+bun run build                            # the engine first: napkin resolves its built types
 bun run test
 cd packages/napkin && bun run dev -- vault --json
 ```

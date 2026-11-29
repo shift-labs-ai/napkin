@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import { DEFAULT_CONFIG, type NapkinConfig } from "./config.js";
 import { DEFAULT_IGNORE } from "./ignore.js";
 import { createTempVault } from "./test-helpers.js";

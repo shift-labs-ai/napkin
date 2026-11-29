@@ -1,6 +1,6 @@
 # napkin
 
-Local-first progressive-disclosure engine for markdown knowledge vaults: `@shiftlabs/napkin-sdk` (the engine, no filesystem) and `@shiftlabs/napkin` (napkin KB: the engine over vaults on disk, plus authoring and the CLI). Operates directly on markdown files; notes stay Obsidian-compatible (frontmatter, wikilinks) without napkin emulating Obsidian. Designed as a memory system for AI agents.
+Local-first progressive-disclosure engine for markdown knowledge vaults: `@shiftlabs/napkin-engine` (the engine, no filesystem) and `@shiftlabs/napkin` (napkin: the CLI and `Napkin` library over vaults on disk, built on the engine). Operates directly on markdown files; notes stay Obsidian-compatible (frontmatter, wikilinks) without napkin emulating Obsidian. Designed as a memory system for AI agents.
 
 ## Commands
 
@@ -8,7 +8,7 @@ A Bun workspace; packages live in `packages/`. From the repo root:
 
 ```bash
 bun install
-bun run build                # SDK first: napkin resolves @shiftlabs/napkin-sdk through its built types
+bun run build                # engine first: napkin resolves @shiftlabs/napkin-engine through its built types
 bun run typecheck            # sources and tests, every package
 bun run test
 bun run check                # Biome lint + format
@@ -18,7 +18,7 @@ Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
 
 ## Architecture
 
-`packages/napkin-sdk/src/` — the engine; imports no `node:` builtin (a test enforces it):
+`packages/napkin-engine/src/` — the engine; imports no `node:` builtin (a test enforces it):
 
 - `types.ts` — Ref, Note, Group, Snapshot, Source
 - `map.ts` — Level 2: per-group keyword selection, probed against search
@@ -27,7 +27,7 @@ Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
 - `tokenizer.ts`, `markdown.ts`, `frontmatter.ts` — text parsing the map reads with
 - `memory.ts` — `memorySource()`, a Source with no disk
 
-`packages/napkin/src/` — napkin KB:
+`packages/napkin/src/` — napkin:
 
 - `src/main.ts` — Commander entry point, global --json/--quiet/--vault/--copy flags
 - `src/commands/` — One file per command group
@@ -40,7 +40,7 @@ Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
 - `src/utils/vault-internals.ts` — Owner of napkin-internal file names (`.napkin/`, config, caches)
 - `src/utils/ignore.ts` — The content filter every walker asks: `DEFAULT_IGNORE` + the config's `ignore` patterns (gitignore syntax)
 - `src/utils/files.ts` — File listing, resolution (wikilink-style name or exact path)
-- `src/utils/frontmatter.ts` — set/remove frontmatter properties (parsing is the SDK's)
+- `src/utils/frontmatter.ts` — set/remove frontmatter properties (parsing is the engine's)
 - `src/utils/config.ts` — Unified config (load/save/update)
 - `src/utils/fingerprint.ts` — Whole-vault mtime fingerprint (keys both caches)
 - `src/utils/search-cache.ts` — Search index cache
@@ -70,7 +70,7 @@ root/
 - **`.napkin/` holds config + caches**: `config.json` and the auto-managed search/overview caches; never content
 - **One content filter**: `ignoreFilter(vault)` decides what is not content for listing, the map, search, resolution, the fingerprint and size; core functions take the `VaultInfo`, never a bare path, so none can bypass it
 - **Fingerprint caching**: search and overview cache their results keyed by vault file mtimes — any file change invalidates; caches are safe to delete
-- **Search engine**: `@shift-labs/ferrosearch`, used by the SDK — native, MiniSearch-compatible (index format included); `minisearch` remains a devDependency of napkin KB as the cache-migration test oracle
+- **Search engine**: `@shift-labs/ferrosearch`, used by the engine — native, MiniSearch-compatible (index format included); `minisearch` remains a devDependency of napkin as the cache-migration test oracle
 - **File resolution**: positional `<file>` or `--file` resolves by name (like wikilinks), `--path` requires exact path from vault root
 - **No Obsidian dependency**: Pure file-system operations on markdown files
 - **Progressive disclosure**: About → Map → Search → Read (L1-L4)
@@ -79,7 +79,7 @@ root/
 
 ## Progressive Disclosure
 
-| Level | Name | napkin KB | What it does |
+| Level | Name | napkin | What it does |
 |-------|------|-----------|-------------|
 | L1 | About | `NAPKIN.md` | Always-loaded context (rendered in overview) |
 | L2 | Map | `napkin overview` | One row per folder with search-validated keywords |

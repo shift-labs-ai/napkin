@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { extractLinks } from "@shiftlabs/napkin-sdk";
+import { extractLinks } from "@shiftlabs/napkin-engine";
 import { buildLinkResolver, listFiles, requireFile } from "../utils/files.js";
 import type { VaultInfo } from "../utils/vault.js";
 

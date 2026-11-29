@@ -1,4 +1,4 @@
-import { type MapOptions, type MapRow, map } from "@shiftlabs/napkin-sdk";
+import { type MapOptions, type MapRow, map } from "@shiftlabs/napkin-engine";
 import { effectiveConfig } from "../utils/config.js";
 import { FileSource } from "../utils/file-source.js";
 import {

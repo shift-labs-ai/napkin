@@ -1,4 +1,4 @@
-import type { Heading, Snapshot } from "@shiftlabs/napkin-sdk";
+import type { Heading, Snapshot } from "@shiftlabs/napkin-engine";
 import { type AliasEntry, collectAliases } from "./core/aliases.js";
 import { getConfigValue, setConfigValue } from "./core/config.js";
 import {
@@ -112,7 +112,7 @@ export class Napkin {
 
   /**
    * The vault as a progressive-disclosure snapshot, for building on
-   * @shiftlabs/napkin-sdk directly.
+   * @shiftlabs/napkin-engine directly.
    */
   snapshot(): Snapshot {
     return new FileSource(this.vault).snapshot();

@@ -6,7 +6,7 @@ import {
   type SerializedIndex,
   type Snapshot,
   search,
-} from "@shiftlabs/napkin-sdk";
+} from "@shiftlabs/napkin-engine";
 import { effectiveConfig } from "../utils/config.js";
 import { FileSource } from "../utils/file-source.js";
 import { fingerprintOf } from "../utils/fingerprint.js";

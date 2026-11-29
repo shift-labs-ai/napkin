@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { parseFrontmatter } from "@shiftlabs/napkin-sdk";
+import { parseFrontmatter } from "@shiftlabs/napkin-engine";
 import { requireFile, selectNotes } from "../utils/files.js";
 import {
   removeProperty as removeProp,

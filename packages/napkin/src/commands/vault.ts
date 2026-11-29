@@ -1,5 +1,5 @@
 import { formatSize } from "../core/vault.js";
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import { bold, dim, type OutputOptions, output } from "../utils/output.js";
 import { cliRoot } from "../utils/vault.js";
 

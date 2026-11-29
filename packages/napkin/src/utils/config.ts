@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { MAP_DEFAULTS, SEARCH_DEFAULTS } from "@shiftlabs/napkin-sdk";
+import { MAP_DEFAULTS, SEARCH_DEFAULTS } from "@shiftlabs/napkin-engine";
 import type { VaultInfo } from "./vault.js";
 import { CONFIG_FILE } from "./vault-internals.js";
 

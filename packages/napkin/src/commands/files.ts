@@ -1,5 +1,5 @@
 import type { FolderInfo } from "../core/files.js";
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import { EXIT_NOT_FOUND, EXIT_USER_ERROR } from "../utils/exit-codes.js";
 import {
   bold,

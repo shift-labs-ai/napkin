@@ -1,5 +1,5 @@
 import type { OverviewFolder } from "../core/overview.js";
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import {
   bold,
   dim,

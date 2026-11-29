@@ -8,7 +8,7 @@ import {
   type OverviewOptions,
   type SearchOptions,
 } from "./index.js";
-import { Napkin } from "./sdk.js";
+import { Napkin } from "./napkin.js";
 import { createTempVault } from "./utils/test-helpers.js";
 
 let v: ReturnType<typeof createTempVault>;
@@ -294,7 +294,7 @@ describe("public config exports", () => {
     expect(n.search("vault", opts).length).toBeGreaterThan(0);
   });
 
-  test("the SDK hands back the config as NapkinConfig", () => {
+  test("Napkin hands back the config as NapkinConfig", () => {
     const cfg: NapkinConfig = n.config();
     expect(typeof cfg.overview.keywords).toBe("number");
 
@@ -316,7 +316,7 @@ describe("static", () => {
   });
 
   test("scaffold creates a vault", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-sdk-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-scaffold-"));
     try {
       const result = Napkin.scaffold(tmpDir);
       expect(result.created).toBe(true);
@@ -328,7 +328,7 @@ describe("static", () => {
   });
 
   test("scaffold with template creates dirs and files", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-sdk-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-scaffold-"));
     try {
       const result = Napkin.scaffold(tmpDir, { template: "coding" });
       expect(result.created).toBe(true);
@@ -341,7 +341,7 @@ describe("static", () => {
   });
 
   test("scaffold is idempotent", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-sdk-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-scaffold-"));
     try {
       const first = Napkin.scaffold(tmpDir);
       const second = Napkin.scaffold(tmpDir);
@@ -353,7 +353,7 @@ describe("static", () => {
   });
 
   test("constructor auto-creates vault", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-sdk-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-scaffold-"));
     try {
       const n = new Napkin(tmpDir);
       expect(fs.existsSync(path.join(tmpDir, ".napkin"))).toBe(true);

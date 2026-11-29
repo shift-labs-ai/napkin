@@ -99,22 +99,22 @@ the root it is given.
 
 ```
                  ┌──────────────────────────────┐
-  agents, CLI ──▶│  @shiftlabs/napkin           │  napkin KB
-  your app    ──▶│  Napkin class · napkin CLI   │  the engine over a folder:
-                 │  FileSource · caches         │  conventions, authoring, CLI
+  agents, CLI ──▶│  @shiftlabs/napkin           │  napkin: the CLI and library
+  your app    ──▶│  Napkin class · napkin CLI   │  over a folder: conventions,
+                 │  FileSource · caches         │  authoring, caches
                  └──────────────┬───────────────┘
                                 │ exact version pin
                                 ▼
                  ┌──────────────────────────────┐
-  your source ──▶│  @shiftlabs/napkin-sdk       │  the engine
+  your source ──▶│  @shiftlabs/napkin-engine    │  the napkin engine
                  │  about · map · search · read │  no filesystem, no node:
                  └──────────────────────────────┘
 ```
 
 | Package | What it is |
 |---|---|
-| [`@shiftlabs/napkin`](packages/napkin) | napkin KB: the engine over markdown vaults on disk, plus authoring, vault templates, mtime-keyed caches and the `napkin` CLI. Most people want this one. |
-| [`@shiftlabs/napkin-sdk`](packages/napkin-sdk) | The progressive-disclosure engine on its own. It reads a `Snapshot` (notes, the groups they sit in, an about) from any `Source` and never asks where the notes came from. |
+| [`@shiftlabs/napkin`](packages/napkin) | napkin: the `napkin` CLI and the `Napkin` library over markdown vaults on disk, with authoring, vault templates and mtime-keyed caches. Most people want this one. |
+| [`@shiftlabs/napkin-engine`](packages/napkin-engine) | The progressive-disclosure engine on its own. It reads a `Snapshot` (notes, the groups they sit in, an about) from any `Source` and never asks where the notes came from. |
 
 ### From code, over a folder
 
@@ -134,14 +134,14 @@ code passes them instead, and the file is then never read:
 
 ### From code, over anything
 
-The SDK runs the same four levels over notes from anywhere: a database, an
+The engine runs the same four levels over notes from anywhere: a database, an
 API, a bundle shipped with your app. Build a `Source`, or hand notes to
 `memorySource`:
 
 ```typescript
 import {
   about, createSearchIndex, map, memorySource, read, search,
-} from "@shiftlabs/napkin-sdk";
+} from "@shiftlabs/napkin-engine";
 
 const snapshot = memorySource({
   about: "Support playbooks for the Acme helpdesk.",
@@ -162,7 +162,7 @@ search(index, "chargeback");            // [{ ref: "kb/refunds", snippets: [{ li
 read(snapshot, "kb/refunds");           // the note
 ```
 
-A file on disk is one kind of source. `FileSource`, which napkin KB is built
+A file on disk is one kind of source. `FileSource`, which napkin is built
 on, is about a hundred lines, and a vault answers the same through files or
 memory (a test holds it to that).
 
@@ -187,7 +187,7 @@ memory (a test holds it to that).
    [[links]]   → resolved refs
                            │
                            ▼
- napkin-sdk  about · map (picks handles, probes them with search) · search · read
+ napkin-engine  about · map (picks handles, probes them with search) · search · read
 ```
 
 - **Search** is BM25 over titles and text ([ferrosearch](https://www.npmjs.com/package/@shift-labs/ferrosearch)),
@@ -214,7 +214,7 @@ The npm package ships two skills for agents that write to a vault:
 ```
 napkin/
 ├── packages/
-│   ├── napkin-sdk/      @shiftlabs/napkin-sdk
+│   ├── napkin-engine/   @shiftlabs/napkin-engine
 │   └── napkin/          @shiftlabs/napkin  (src/, skills/, templates)
 ├── docs/                configuration, overview keyword extraction
 ├── bench/               overview exposure benchmark
@@ -225,7 +225,7 @@ A Bun workspace with one lockfile:
 
 ```bash
 bun install
-bun run build       # the SDK first: napkin resolves its built types
+bun run build       # the engine first: napkin resolves its built types
 bun run typecheck   # sources and tests, every package
 bun run test
 bun run check       # Biome lint + format
@@ -235,9 +235,9 @@ Inside `packages/napkin`, `bun run dev -- <command>` runs the CLI from source.
 
 ### Releasing
 
-Both packages share one version, and napkin pins the SDK to exactly that
+Both packages share one version, and napkin pins the engine to exactly that
 version. Push a `vX.Y.Z` tag that matches every `packages/*/package.json`;
-`release.yml` tests, verifies the versions and the pin, publishes the SDK,
+`release.yml` tests, verifies the versions and the pin, publishes the engine,
 waits until npm serves it, publishes napkin, and creates the GitHub release.
 
 ## License

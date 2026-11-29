@@ -13,7 +13,7 @@
  * Usage: bun bench/overview-exposure.ts <vault-path>
  */
 import { loadSearchCorpus } from "../packages/napkin/src/core/search.js";
-import { Napkin } from "../packages/napkin/src/sdk.js";
+import { Napkin } from "../packages/napkin/src/napkin.js";
 
 const vaultPath = process.argv[2] || process.cwd();
 

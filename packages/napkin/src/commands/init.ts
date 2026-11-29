@@ -1,4 +1,4 @@
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import { EXIT_ERROR } from "../utils/exit-codes.js";
 import { CONTEXT_FILE } from "../utils/file-source.js";
 import {

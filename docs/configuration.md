@@ -67,7 +67,7 @@ size all skip them. `.napkin/` is always ignored.
 
 CLI flags > `config.json` > hardcoded defaults
 
-For an SDK instance built with `new Napkin(root, { config })`, the injected
+For a `Napkin` instance built with `new Napkin(root, { config })`, the injected
 config replaces `config.json` outright:
 
 per-call options > injected config
@@ -76,7 +76,7 @@ Nothing on that instance reads the file — not the templates folder, not the
 search limit — and `configSet` throws rather than writing a file the
 instance would ignore. This is for callers that own their tuning in code and
 need it to stay that way: a stored value cannot win on some path they did not
-think to check. See the SDK section of the README.
+think to check. See the Library section of the napkin README.
 
 ## File location
 
