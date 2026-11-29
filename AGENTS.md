@@ -4,13 +4,21 @@ Local-first progressive-disclosure engine for markdown knowledge vaults, shipped
 
 ## Commands
 
+A Bun workspace; packages live in `packages/`. From the repo root:
+
 ```bash
-bun run dev -- <command>     # Dev
-bun test                     # Tests
+bun install
+bun run test                 # Tests, every package
+bun run typecheck
 bun run check                # Biome lint + format
+bun run build
 ```
 
+Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
+
 ## Architecture
+
+Paths below are relative to `packages/napkin/`.
 
 - `src/main.ts` — Commander entry point, global --json/--quiet/--vault/--copy flags
 - `src/commands/` — One file per command group

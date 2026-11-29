@@ -1,70 +1,19 @@
 {
-  "name": "@shiftlabs/napkin",
-  "version": "0.12.0",
-  "description": "🧻 Knowledge system for agents. Local-first, file-based, progressively disclosed.",
+  "name": "napkin-monorepo",
+  "private": true,
   "type": "module",
-  "main": "dist/index.js",
-  "exports": {
-    ".": "./dist/index.js",
-    "./cli": "./dist/main.js"
-  },
-  "bin": {
-    "napkin": "./dist/main.js"
-  },
-  "files": [
-    "dist",
-    "skills"
+  "workspaces": [
+    "packages/*"
   ],
   "scripts": {
-    "build": "tsc",
-    "prepare": "npm run build",
-    "prepublishOnly": "npm run build",
-    "dev": "bun run src/main.ts",
-    "build:bun": "bun build --compile src/main.ts --outfile napkin",
-    "build:bun-linux": "bun build --compile --target=bun-linux-x64 src/main.ts --outfile napkin-linux-x64",
-    "build:bun-mac-arm": "bun build --compile --target=bun-darwin-arm64 src/main.ts --outfile napkin-darwin-arm64",
-    "build:bun-mac-x64": "bun build --compile --target=bun-darwin-x64 src/main.ts --outfile napkin-darwin-x64",
-    "test": "bun test",
-    "format": "bunx biome format --write src/",
-    "lint": "bunx biome lint src/",
-    "check": "bunx biome check src/"
+    "build": "bun run --filter '*' build",
+    "test": "bun run --filter '*' test",
+    "typecheck": "bun run --filter '*' typecheck",
+    "check": "bunx @biomejs/biome check packages",
+    "format": "bunx @biomejs/biome format --write packages"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/shift-labs-ai/napkin.git"
-  },
-  "homepage": "https://github.com/shift-labs-ai/napkin#readme",
-  "bugs": {
-    "url": "https://github.com/shift-labs-ai/napkin/issues"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
-  "keywords": [
-    "agents",
-    "progressive-disclosure",
-    "knowledge-base",
-    "cli",
-    "markdown",
-    "vault",
-    "notes",
-    "tags",
-    "search",
-    "local-first"
-  ],
-  "license": "MIT",
   "devDependencies": {
     "@biomejs/biome": "^2.3.14",
-    "@types/bun": "latest",
-    "@types/js-yaml": "^4.0.9",
-    "@types/node": "^25.6.0",
-    "minisearch": "^7.2.0",
     "typescript": "^5.8.0"
-  },
-  "dependencies": {
-    "@shift-labs/ferrosearch": "^0.1.1",
-    "chalk": "^5.6.2",
-    "commander": "^14.0.3",
-    "gray-matter": "^4.0.3"
   }
 }

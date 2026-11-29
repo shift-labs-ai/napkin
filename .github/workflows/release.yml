@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
 
+concurrency:
+  # Serialize releases so two tags can't race on the same npm package.
+  group: release
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -21,14 +26,33 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - uses: oven-sh/setup-bun@v2
-      - run: bun install
+      - run: bun install --frozen-lockfile
+      - name: Lint
+        run: bun run check
       - name: Build
-        run: npm run build
+        run: bun run build
       - name: Run tests
-        run: bun test
+        run: bun run test
+
+  verify-versions:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches package versions
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          for PKG in packages/*/package.json; do
+            VERSION=$(node -p "require('./$PKG').version")
+            echo "$PKG=$VERSION tag=$TAG"
+            if [ "$VERSION" != "$TAG" ]; then
+              echo "::error::$PKG version ($VERSION) does not match tag ($TAG)"
+              exit 1
+            fi
+          done
 
   release:
-    needs: test
+    needs: verify-versions
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,19 +62,20 @@ jobs:
           generate_release_notes: true
 
   publish-npm:
-    needs: test
+    needs: verify-versions
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-      - run: bun install
+      - run: bun install --frozen-lockfile
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
       - name: Build
-        run: npm run build
+        run: bun run build
       - name: Publish to npm
+        working-directory: packages/napkin
         run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

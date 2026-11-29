@@ -27,7 +27,7 @@ The whole pipeline runs behind an mtime-fingerprint cache (see
 
 ### 1. Term Sources & Weighting
 
-Tokenization lives in `src/core/tokenizer.ts` (lowercase alpha tokens of 3+
+Tokenization lives in `packages/napkin/src/core/tokenizer.ts` (lowercase alpha tokens of 3+
 chars, stopword-filtered, unigrams + bigrams, noise stripped first — URLs,
 emails, code, HTML residue, GUID/hex/digit-blob shrapnel from converted
 documents).
@@ -133,7 +133,7 @@ curated beats derived wherever a human or agent has written one.
 ## Caching
 
 The final result is cached in `.napkin/overview-cache.json`, keyed by a
-whole-vault fingerprint (file paths + mtimes, `src/utils/fingerprint.ts`)
+whole-vault fingerprint (file paths + mtimes, `packages/napkin/src/utils/fingerprint.ts`)
 plus the resolved options and an algorithm version. Any file add, remove, or
 touch — including `NAPKIN.md` — invalidates it; so does changing `depth`,
 `keywords`, or `collapse`. The search-probe corpus shares the search cache,

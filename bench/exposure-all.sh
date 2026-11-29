@@ -10,7 +10,7 @@ for kb in data-kbs/*/; do
   echo "════════════════════════════════════════════════════════"
   if [ ! -d "$kb/.napkin" ]; then
     echo "  (no .napkin/ — initializing)"
-    bun src/main.ts init --path "$kb" || {
+    bun packages/napkin/src/main.ts init --path "$kb" || {
       echo "  init failed, skipping"
       continue
     }
