@@ -126,7 +126,10 @@ Docs: https://github.com/shift-labs-ai/napkin`);
 program
   .command("init")
   .description("Initialize a new vault")
-  .option("--path <path>", "Directory to initialize (default: cwd)")
+  .option(
+    "--path <path>",
+    "Directory to initialize (default: --vault, else cwd)",
+  )
   .option("--template <name>", "Scaffold with template (see init --list)")
   .option("--list", "List available vault templates")
   .action(async (opts, cmd) => {

@@ -42,6 +42,14 @@ describe("init command", () => {
     );
   });
 
+  test("initializes the global --vault when --path is absent", async () => {
+    const data = await captureJson(() => init({ json: true, vault: tmpDir }));
+    expect(data.created).toBe(true);
+    expect(fs.existsSync(path.join(tmpDir, ".napkin", "config.json"))).toBe(
+      true,
+    );
+  });
+
   test("reports not created when already initialized", async () => {
     await init({ quiet: true, path: tmpDir });
 

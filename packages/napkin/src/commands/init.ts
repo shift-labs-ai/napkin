@@ -11,14 +11,16 @@ import {
 } from "../utils/output.js";
 
 export interface InitOptions extends OutputOptions {
+  /** Where to initialize; falls back to the global --vault, then cwd. */
   path?: string;
+  vault?: string;
   template?: string;
 }
 
 export async function init(opts: InitOptions) {
   let result: ReturnType<typeof Napkin.scaffold>;
   try {
-    result = Napkin.scaffold(opts.path || process.cwd(), {
+    result = Napkin.scaffold(opts.path || opts.vault || process.cwd(), {
       template: opts.template,
     });
   } catch (e: unknown) {
