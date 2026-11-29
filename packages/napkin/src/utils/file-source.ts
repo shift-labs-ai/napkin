@@ -8,7 +8,7 @@ import {
   ROOT_GROUP,
   type Snapshot,
   type Source,
-} from "@shiftlabs/napkin-sdk";
+} from "@shiftlabs/napkin-engine";
 import { effectiveConfig } from "./config.js";
 import { buildLinkResolver, listFiles } from "./files.js";
 import {
@@ -24,7 +24,7 @@ export const CONTEXT_FILE = "NAPKIN.md";
 export const ABOUT_FILE = "_about.md";
 
 /**
- * napkin KB's conventions for what a vault file is:
+ * napkin's conventions for what a vault file is:
  *  - `NAPKIN.md` at the root is the vault's about, and `_about.md` in any
  *    folder is that folder's about;
  *  - notes under the top-level templates folder are templates.
@@ -53,13 +53,13 @@ export class FileSource implements Source {
 
   /** The current revision, from file stamps alone; reads no content. */
   revision(): string {
-    return computeFingerprint(this.vault.contentPath);
+    return computeFingerprint(this.vault);
   }
 
   snapshot(): Snapshot {
-    const { contentPath } = this.vault;
+    const { root } = this.vault;
     const templatesFolder = effectiveConfig(this.vault).templates.folder;
-    const files = listFiles(contentPath, { ext: "md" });
+    const files = listFiles(this.vault, { ext: "md" });
     const resolve = buildLinkResolver(files);
 
     const stamps: FileStamp[] = [];
@@ -68,7 +68,7 @@ export class FileSource implements Source {
     let about: string | undefined;
 
     for (const file of files) {
-      const fullPath = path.join(contentPath, file);
+      const fullPath = path.join(root, file);
       const text = fs.readFileSync(fullPath, "utf-8");
       const mtime = fs.statSync(fullPath).mtimeMs;
       stamps.push({ file, mtime });

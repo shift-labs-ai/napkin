@@ -1,4 +1,4 @@
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import { EXIT_USER_ERROR } from "../utils/exit-codes.js";
 import {
   error,
@@ -8,6 +8,7 @@ import {
   sortedCounts,
   success,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 export async function properties(
   opts: OutputOptions & {
@@ -18,7 +19,7 @@ export async function properties(
     sort?: string;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const entries = sortedCounts(n.properties(opts.file), opts.sort);
 
   output(opts, {
@@ -47,7 +48,6 @@ export async function propertySet(
     value?: string;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
   if (!opts.name || opts.value === undefined) {
     error(
       "Usage: napkin property set --name <name> --value <value> --file <file>",
@@ -61,7 +61,9 @@ export async function propertySet(
 
   const name = opts.name;
   const value = opts.value;
-  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+
+  const n = new Napkin(cliRoot(opts.vault));
+  const result = orFileNotFound(n.vault, opts.file, (ref) =>
     n.propertySet(ref, name, value),
   );
 
@@ -75,7 +77,6 @@ export async function propertySet(
 export async function propertyRemove(
   opts: OutputOptions & { vault?: string; file?: string; name?: string },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
   if (!opts.name) {
     error("No property name specified. Use --name <name>");
     process.exit(EXIT_USER_ERROR);
@@ -86,7 +87,9 @@ export async function propertyRemove(
   }
 
   const name = opts.name;
-  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+
+  const n = new Napkin(cliRoot(opts.vault));
+  const result = orFileNotFound(n.vault, opts.file, (ref) =>
     n.propertyRemove(ref, name),
   );
 
@@ -99,7 +102,6 @@ export async function propertyRemove(
 export async function propertyRead(
   opts: OutputOptions & { vault?: string; file?: string; name?: string },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
   if (!opts.name) {
     error("No property name specified. Use --name <name>");
     process.exit(EXIT_USER_ERROR);
@@ -110,7 +112,9 @@ export async function propertyRead(
   }
 
   const name = opts.name;
-  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+
+  const n = new Napkin(cliRoot(opts.vault));
+  const result = orFileNotFound(n.vault, opts.file, (ref) =>
     n.propertyGet(ref, name),
   );
 

@@ -54,5 +54,5 @@ export function setConfigValue(
   }
   current[parts[parts.length - 1]] = parsed;
 
-  return { config: updateConfig(vault.configPath, obj), parsed };
+  return { config: updateConfig(vault.napkinDir, obj), parsed };
 }

@@ -21,16 +21,9 @@ async function run(
   stdin?: string,
 ): Promise<{ stdout: string; stderr: string; exitCode: number }> {
   const proc = Bun.spawn(
-    [
-      "bun",
-      "run",
-      path.resolve("src/main.ts"),
-      "--vault",
-      v.projectPath,
-      ...args,
-    ],
+    ["bun", "run", path.resolve("src/main.ts"), "--vault", v.root, ...args],
     {
-      cwd: v.projectPath,
+      cwd: v.root,
       stdout: "pipe",
       stderr: "pipe",
       stdin: stdin ? "pipe" : undefined,
@@ -49,14 +42,14 @@ async function run(
 }
 
 function readFile(rel: string): string {
-  return fs.readFileSync(path.join(v.contentPath, rel), "utf-8");
+  return fs.readFileSync(path.join(v.root, rel), "utf-8");
 }
 
 describe("positional args", () => {
   test("create <name>", async () => {
     const { exitCode } = await run(["create", "Test Note", "--json"]);
     expect(exitCode).toBe(0);
-    expect(fs.existsSync(path.join(v.contentPath, "Test Note.md"))).toBe(true);
+    expect(fs.existsSync(path.join(v.root, "Test Note.md"))).toBe(true);
   });
 
   test("create <name> [content]", async () => {
@@ -119,17 +112,15 @@ describe("positional args", () => {
   test("move <file> <to>", async () => {
     const { exitCode } = await run(["move", "README", "Projects", "--json"]);
     expect(exitCode).toBe(0);
-    expect(fs.existsSync(path.join(v.contentPath, "README.md"))).toBe(false);
-    expect(fs.existsSync(path.join(v.contentPath, "Projects/README.md"))).toBe(
-      true,
-    );
+    expect(fs.existsSync(path.join(v.root, "README.md"))).toBe(false);
+    expect(fs.existsSync(path.join(v.root, "Projects/README.md"))).toBe(true);
   });
 
   test("rename <file> <name>", async () => {
     const { exitCode } = await run(["rename", "README", "INDEX", "--json"]);
     expect(exitCode).toBe(0);
-    expect(fs.existsSync(path.join(v.contentPath, "README.md"))).toBe(false);
-    expect(fs.existsSync(path.join(v.contentPath, "INDEX.md"))).toBe(true);
+    expect(fs.existsSync(path.join(v.root, "README.md"))).toBe(false);
+    expect(fs.existsSync(path.join(v.root, "INDEX.md"))).toBe(true);
   });
 
   test("delete <file>", async () => {
@@ -140,7 +131,7 @@ describe("positional args", () => {
       "--json",
     ]);
     expect(exitCode).toBe(0);
-    expect(fs.existsSync(path.join(v.contentPath, "README.md"))).toBe(false);
+    expect(fs.existsSync(path.join(v.root, "README.md"))).toBe(false);
   });
 
   test("file outline <file>", async () => {

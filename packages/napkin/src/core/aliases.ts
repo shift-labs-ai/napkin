@@ -1,7 +1,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { parseFrontmatter } from "@shiftlabs/napkin-sdk";
+import { parseFrontmatter } from "@shiftlabs/napkin-engine";
 import { selectNotes } from "../utils/files.js";
+import type { VaultInfo } from "../utils/vault.js";
 
 export interface AliasEntry {
   alias: string;
@@ -9,14 +10,14 @@ export interface AliasEntry {
 }
 
 export function collectAliases(
-  vaultPath: string,
+  vault: VaultInfo,
   fileFilter?: string,
 ): AliasEntry[] {
-  const files = selectNotes(vaultPath, fileFilter);
+  const files = selectNotes(vault, fileFilter);
 
   const results: AliasEntry[] = [];
   for (const file of files) {
-    const content = fs.readFileSync(path.join(vaultPath, file), "utf-8");
+    const content = fs.readFileSync(path.join(vault.root, file), "utf-8");
     const { properties } = parseFrontmatter(content);
     const aliases = properties.aliases;
     if (Array.isArray(aliases)) {

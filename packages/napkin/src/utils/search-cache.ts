@@ -24,10 +24,10 @@ export interface SearchCacheData {
  * Returns null if no cache, fingerprint mismatch, or corrupted data.
  */
 export function loadSearchCache(
-  configPath: string,
+  napkinDir: string,
   currentFingerprint: string,
 ): SearchCacheData | null {
-  const cachePath = path.join(configPath, SEARCH_CACHE_FILE);
+  const cachePath = path.join(napkinDir, SEARCH_CACHE_FILE);
   try {
     const raw = fs.readFileSync(cachePath, "utf-8");
     const data: SearchCacheData = JSON.parse(raw);
@@ -45,11 +45,11 @@ export function loadSearchCache(
  * Save search index cache to disk.
  */
 export function saveSearchCache(
-  configPath: string,
+  napkinDir: string,
   data: SearchCacheData,
 ): void {
   fs.writeFileSync(
-    path.join(configPath, SEARCH_CACHE_FILE),
+    path.join(napkinDir, SEARCH_CACHE_FILE),
     JSON.stringify(data),
   );
 }

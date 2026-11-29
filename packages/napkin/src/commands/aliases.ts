@@ -1,5 +1,6 @@
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import { dim, type OutputOptions, output } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 export async function aliases(
   opts: OutputOptions & {
@@ -9,7 +10,7 @@ export async function aliases(
     verbose?: boolean;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const result = n.aliases(opts.file);
 
   output(opts, {

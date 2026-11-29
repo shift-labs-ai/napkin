@@ -1,5 +1,5 @@
 import type { FolderInfo } from "../core/files.js";
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import { EXIT_NOT_FOUND, EXIT_USER_ERROR } from "../utils/exit-codes.js";
 import {
   bold,
@@ -9,20 +9,19 @@ import {
   orFileNotFound,
   output,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 export async function file(
   fileRef: string | undefined,
   opts: OutputOptions & { vault?: string },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
   if (!fileRef) {
     error("No file specified. Usage: napkin file info <name>");
     process.exit(EXIT_USER_ERROR);
   }
 
-  const info = orFileNotFound(n.vault.contentPath, fileRef, (ref) =>
-    n.fileInfo(ref),
-  );
+  const n = new Napkin(cliRoot(opts.vault));
+  const info = orFileNotFound(n.vault, fileRef, (ref) => n.fileInfo(ref));
 
   output(opts, {
     json: () => info,
@@ -45,7 +44,7 @@ export async function files(
     total?: boolean;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const result = n.fileList({
     folder: opts.folder,
     ext: opts.ext,
@@ -66,7 +65,7 @@ export async function files(
 export async function folders(
   opts: OutputOptions & { vault?: string; folder?: string; total?: boolean },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const result = n.folders(opts.folder);
 
   output(opts, {
@@ -85,12 +84,12 @@ export async function folder(
   folderPath: string | undefined,
   opts: OutputOptions & { vault?: string; info?: string },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
   if (!folderPath) {
     error("No folder specified. Usage: napkin file folder <path>");
     process.exit(EXIT_USER_ERROR);
   }
 
+  const n = new Napkin(cliRoot(opts.vault));
   let fi: FolderInfo;
   try {
     fi = n.folderInfo(folderPath);

@@ -5,8 +5,8 @@ import {
   memorySource,
   type Snapshot,
   search,
-} from "@shiftlabs/napkin-sdk";
-import { Napkin } from "../sdk.js";
+} from "@shiftlabs/napkin-engine";
+import { Napkin } from "../napkin.js";
 import { FileSource } from "./file-source.js";
 import { computeFingerprint } from "./fingerprint.js";
 import { createTempVault } from "./test-helpers.js";
@@ -66,7 +66,7 @@ describe("FileSource maps a vault onto a snapshot", () => {
   });
 
   test("the revision is the vault fingerprint", () => {
-    expect(snapshot.revision).toBe(computeFingerprint(v.contentPath));
+    expect(snapshot.revision).toBe(computeFingerprint(v.vault));
     expect(new FileSource(v.vault).revision()).toBe(snapshot.revision);
   });
 });
@@ -81,7 +81,7 @@ describe("a vault answers the same through files or memory", () => {
     }).snapshot();
 
   test("map", () => {
-    const n = new Napkin(v.projectPath);
+    const n = new Napkin(v.root);
     const fromFiles = n.overview().overview;
     const fromMemory = map(inMemory()).rows.map(({ group, ...row }) => ({
       path: group,
@@ -91,7 +91,7 @@ describe("a vault answers the same through files or memory", () => {
   });
 
   test("search", () => {
-    const n = new Napkin(v.projectPath);
+    const n = new Napkin(v.root);
     const fromFiles = n.search("kubernetes").map((r) => [r.file, r.score]);
     const fromMemory = search(createSearchIndex(inMemory()), "kubernetes").map(
       (h) => [h.ref, h.score],

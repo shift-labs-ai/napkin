@@ -8,7 +8,7 @@ import { getOverview } from "./overview.js";
  * Characterization (golden) test for getOverview.
  *
  * The fixture vault deterministically exercises every code path of the
- * map behind getOverview (napkin-sdk map.ts, fed by FileSource): per-note
+ * map behind getOverview (napkin-engine map.ts, fed by FileSource): per-note
  * fingerprints (title handles boosted over body terms), the
  * outside-measured KB-common subtraction, probe validation and
  * shared-fingerprint crediting, roster titles and the digit-collapse
@@ -160,7 +160,7 @@ Object.keys(FIXTURE)
   .sort()
   .forEach((file, i) => {
     const t = new Date(BASE_TIME + i * 1000);
-    fs.utimesSync(path.join(vault.contentPath, file), t, t);
+    fs.utimesSync(path.join(vault.root, file), t, t);
   });
 afterAll(() => vault.cleanup());
 

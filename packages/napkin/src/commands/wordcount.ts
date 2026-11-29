@@ -1,4 +1,4 @@
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import { EXIT_USER_ERROR } from "../utils/exit-codes.js";
 import {
   dim,
@@ -7,6 +7,7 @@ import {
   orFileNotFound,
   output,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 export async function wordcount(
   opts: OutputOptions & {
@@ -16,15 +17,13 @@ export async function wordcount(
     characters?: boolean;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
   if (!opts.file) {
     error("No file specified. Use --file <name>");
     process.exit(EXIT_USER_ERROR);
   }
 
-  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
-    n.wordcount(ref),
-  );
+  const n = new Napkin(cliRoot(opts.vault));
+  const result = orFileNotFound(n.vault, opts.file, (ref) => n.wordcount(ref));
 
   const { words, characters } = result;
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { parseFrontmatter } from "@shiftlabs/napkin-sdk";
+import { parseFrontmatter } from "@shiftlabs/napkin-engine";
 import { removeProperty, setProperty } from "./frontmatter.js";
 
 describe("setProperty", () => {

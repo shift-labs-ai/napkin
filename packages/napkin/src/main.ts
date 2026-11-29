@@ -56,7 +56,10 @@ program
   .version(`napkin ${version}`, "-v, --version")
   .option("--json", "Output as JSON")
   .option("-q, --quiet", "Suppress output")
-  .option("--vault <path>", "Vault path (default: auto-detect from cwd)")
+  .option(
+    "--vault <path>",
+    "Vault root (default: nearest .napkin/ up, else cwd)",
+  )
   .option("--copy", "Copy output to clipboard")
   .showSuggestionAfterError(true)
   .helpCommand(false)
@@ -108,7 +111,7 @@ Subcommands:
 Options:
   --json               Output as JSON
   -q, --quiet          Suppress output
-  --vault <path>       Vault path (default: auto-detect from cwd)
+  --vault <path>       Vault root (default: nearest .napkin/ up, else cwd)
   --copy               Copy output to clipboard
   -v, --version        Show version
   -h, --help           Show this help
@@ -123,7 +126,10 @@ Docs: https://github.com/shift-labs-ai/napkin`);
 program
   .command("init")
   .description("Initialize a new vault")
-  .option("--path <path>", "Directory to initialize (default: cwd)")
+  .option(
+    "--path <path>",
+    "Directory to initialize (default: --vault, else cwd)",
+  )
   .option("--template <name>", "Scaffold with template (see init --list)")
   .option("--list", "List available vault templates")
   .action(async (opts, cmd) => {
@@ -443,7 +449,6 @@ linkCmd
   .command("back")
   .description("List backlinks to a file")
   .option("--file <name>", "Target file")
-  .option("--counts", "Include link counts")
   .option("--total", "Return backlink count")
   .action(async (opts, cmd) => {
     const root = { ...cmd.optsWithGlobals(), ...opts };

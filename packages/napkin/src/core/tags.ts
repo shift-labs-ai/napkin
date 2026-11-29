@@ -1,7 +1,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { extractTags, parseFrontmatter } from "@shiftlabs/napkin-sdk";
+import { extractTags, parseFrontmatter } from "@shiftlabs/napkin-engine";
 import { selectNotes } from "../utils/files.js";
+import type { VaultInfo } from "../utils/vault.js";
 
 export interface TagData {
   tagCounts: Map<string, number>;
@@ -14,14 +15,14 @@ export interface TagInfo {
   files: string[];
 }
 
-export function collectTags(vaultPath: string, fileFilter?: string): TagData {
+export function collectTags(vault: VaultInfo, fileFilter?: string): TagData {
   const tagCounts = new Map<string, number>();
   const tagFiles = new Map<string, string[]>();
 
-  const files = selectNotes(vaultPath, fileFilter);
+  const files = selectNotes(vault, fileFilter);
 
   for (const file of files) {
-    const content = fs.readFileSync(path.join(vaultPath, file), "utf-8");
+    const content = fs.readFileSync(path.join(vault.root, file), "utf-8");
     const { properties } = parseFrontmatter(content);
     const inlineTags = extractTags(content);
 
@@ -40,8 +41,8 @@ export function collectTags(vaultPath: string, fileFilter?: string): TagData {
   return { tagCounts, tagFiles };
 }
 
-export function getTagInfo(vaultPath: string, tagName: string): TagInfo {
-  const { tagCounts, tagFiles } = collectTags(vaultPath);
+export function getTagInfo(vault: VaultInfo, tagName: string): TagInfo {
+  const { tagCounts, tagFiles } = collectTags(vault);
   return {
     tag: tagName,
     count: tagCounts.get(tagName) || 0,

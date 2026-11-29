@@ -1,4 +1,4 @@
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import { EXIT_USER_ERROR } from "../utils/exit-codes.js";
 import {
   bold,
@@ -7,9 +7,10 @@ import {
   type OutputOptions,
   output,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 export async function configShow(opts: OutputOptions & { vault?: string }) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const config = n.config();
 
   output(opts, {
@@ -23,13 +24,12 @@ export async function configShow(opts: OutputOptions & { vault?: string }) {
 export async function configSet(
   opts: OutputOptions & { vault?: string; key?: string; value?: string },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
-
   if (!opts.key || opts.value === undefined) {
     error("Usage: napkin config set --key <path> --value <value>");
     process.exit(EXIT_USER_ERROR);
   }
 
+  const n = new Napkin(cliRoot(opts.vault));
   const { config: updated, parsed } = n.configSet(opts.key, opts.value);
 
   output(opts, {
@@ -45,13 +45,12 @@ export async function configSet(
 export async function configGet(
   opts: OutputOptions & { vault?: string; key?: string },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
-
   if (!opts.key) {
     error("Usage: napkin config get --key <path>");
     process.exit(EXIT_USER_ERROR);
   }
 
+  const n = new Napkin(cliRoot(opts.vault));
   const value = n.configGet(opts.key);
 
   output(opts, {

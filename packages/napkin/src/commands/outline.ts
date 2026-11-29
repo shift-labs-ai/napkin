@@ -1,4 +1,4 @@
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import { EXIT_USER_ERROR } from "../utils/exit-codes.js";
 import {
   error,
@@ -6,6 +6,7 @@ import {
   orFileNotFound,
   output,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 export async function outline(
   opts: OutputOptions & {
@@ -15,15 +16,13 @@ export async function outline(
     total?: boolean;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
   if (!opts.file) {
     error("No file specified. Use --file <name>");
     process.exit(EXIT_USER_ERROR);
   }
 
-  const headings = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
-    n.outline(ref),
-  );
+  const n = new Napkin(cliRoot(opts.vault));
+  const headings = orFileNotFound(n.vault, opts.file, (ref) => n.outline(ref));
 
   output(opts, {
     json: () => (opts.total ? { total: headings.length } : { headings }),

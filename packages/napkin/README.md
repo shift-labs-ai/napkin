@@ -40,7 +40,7 @@ napkin append "Decision" "We chose Postgres."
 
 ---
 
-## SDK
+## Library
 
 napkin is also a library. No CLI, no stdout - just data:
 
@@ -48,7 +48,7 @@ napkin is also a library. No CLI, no stdout - just data:
 import { Napkin } from "@shiftlabs/napkin";
 
 // Always works - creates bare vault if needed
-const n = new Napkin("/path/to/project");
+const n = new Napkin("/path/to/vault");
 
 // Progressive disclosure
 const overview = n.overview();
@@ -70,31 +70,31 @@ n.config();
 Scaffold with a template:
 
 ```typescript
-Napkin.scaffold("/path/to/project", { template: "coding" });
+Napkin.scaffold("/path/to/vault", { template: "coding" });
 Napkin.vaultTemplates(); // list available templates
 ```
 
 ### Building on the engine
 
 The progressive-disclosure engine itself is
-[`@shiftlabs/napkin-sdk`](https://github.com/shift-labs-ai/napkin/tree/main/packages/napkin-sdk):
-About, Map, Search and Read over any source of notes. napkin KB is that engine
+[`@shiftlabs/napkin-engine`](https://github.com/shift-labs-ai/napkin/tree/main/packages/napkin-engine):
+About, Map, Search and Read over any source of notes. napkin is that engine
 plus a filesystem source. Hand a vault to the engine directly, or write your
 own source:
 
 ```typescript
 import { Napkin } from "@shiftlabs/napkin";
-import { createSearchIndex, search } from "@shiftlabs/napkin-sdk";
+import { createSearchIndex, search } from "@shiftlabs/napkin-engine";
 
-const n = new Napkin("/path/to/project");
+const n = new Napkin("/path/to/vault");
 const snapshot = n.snapshot(); // same as new FileSource(n.vault).snapshot()
 search(createSearchIndex(snapshot), "authentication");
 ```
 
 ### Config in code
 
-Pass a config and the instance takes every setting from it — including the
-vault layout. `.napkin/config.json` is never read on any of its code paths, so
+Pass a config and the instance takes every setting from it.
+`.napkin/config.json` is never read on any of its code paths, so
 a value stored in a vault years ago cannot outrank the one your source says
 today:
 
@@ -102,17 +102,15 @@ today:
 import {
   Napkin,
   DEFAULT_CONFIG,
-  SIBLING_VAULT_LAYOUT,
   type NapkinConfig,
 } from "@shiftlabs/napkin";
 
 const CONFIG: NapkinConfig = {
   ...DEFAULT_CONFIG,
   overview: { depth: 3, keywords: 0, collapse: true },
-  vault: SIBLING_VAULT_LAYOUT,
 };
 
-const n = new Napkin("/path/to/project", { config: CONFIG });
+const n = new Napkin("/path/to/vault", { config: CONFIG });
 n.overview();                  // uses CONFIG
 n.overview({ depth: 1 });      // per-call options still win, per field
 n.configSet("overview.depth", "1"); // throws: the source owns this
@@ -121,7 +119,7 @@ n.configSet("overview.depth", "1"); // throws: the source owns this
 The object is copied and frozen at construction. Without the option nothing
 changes: the vault's config.json is read as before.
 
-All SDK methods return typed data and throw errors on failure. No `console.log`, no `process.exit`.
+All library methods return typed data and throw errors on failure. No `console.log`, no `process.exit`.
 
 ---
 
@@ -154,10 +152,12 @@ See [`bench/README.md`](https://github.com/shift-labs-ai/napkin/blob/main/bench/
 
 ## Vault Structure
 
-`.napkin/` holds config. Content lives in the project directory:
+The vault is the root you point napkin at: every markdown file under it is a
+note unless the ignore list says otherwise, and `<root>/.napkin/` holds config
+and caches.
 
 ```
-my-project/
+my-vault/
   .napkin/                  # napkin config + caches
     config.json             # napkin config
     *-cache.json            # Search/overview caches (auto-managed)
@@ -165,8 +165,16 @@ my-project/
   decisions/                # Template-defined directories
   architecture/
   Templates/                # Note templates
-  src/                      # Your project (not in vault)
 ```
+
+What is not content is one list, in gitignore syntax: hidden entries and
+dependency folders (`node_modules/`, `venv/`, …) by default, plus the vault's
+own `ignore` patterns from config — `["/build/", "drafts/", "!.github/"]`. See
+[configuration](../../docs/configuration.md#ignore).
+
+`new Napkin(root)` takes the root as given. The CLI, without `--vault`, uses
+the nearest directory at or above the current one that holds `.napkin/`, so
+it works from any subfolder, the way git finds `.git/`.
 
 ## Templates
 
@@ -209,7 +217,7 @@ Point your agent's skill loader at them or copy them into its skills directory.
 |---|---|
 | `--json` | Output as JSON |
 | `-q, --quiet` | Suppress output |
-| `--vault <path>` | Vault path (default: auto-detect from cwd) |
+| `--vault <path>` | Vault root (default: the nearest directory with `.napkin/` at or above cwd, else cwd) |
 | `--copy` | Copy output to clipboard |
 
 ### Core
@@ -303,19 +311,19 @@ Files can be referenced two ways:
 
 ```
 src/
-  index.ts       # SDK exports: Napkin class + all types
-  sdk.ts         # Napkin class wrapping core modules
+  index.ts       # Library exports: Napkin class + all types
+  napkin.ts      # Napkin class wrapping core modules
   main.ts        # CLI entry (Commander) - thin wrapper
   core/          # Pure logic, returns data, no stdout
-  commands/      # CLI wrappers: parse args → sdk → format + print
+  commands/      # CLI wrappers: parse args → Napkin → format + print
   utils/         # Shared utilities; file-source.ts maps the vault onto the engine
 ```
 
-The map and search algorithms live in `@shiftlabs/napkin-sdk`; this package
+The map and search algorithms live in `@shiftlabs/napkin-engine`; this package
 supplies the vault (`FileSource`), caches their results under `.napkin/`, and
 adds authoring, templates and the CLI.
 
-Core modules never call `console.log`, `process.exit`, or import output utilities. They return typed data and throw errors. The CLI commands are thin wrappers that instantiate the SDK, call methods, and format the output.
+Core modules never call `console.log`, `process.exit`, or import output utilities. They return typed data and throw errors. The CLI commands are thin wrappers that instantiate `Napkin`, call methods, and format the output.
 
 ---
 
@@ -335,7 +343,7 @@ From the [repository](https://github.com/shift-labs-ai/napkin) root:
 
 ```bash
 bun install
-bun run build                            # the SDK first: napkin resolves its built types
+bun run build                            # the engine first: napkin resolves its built types
 bun run test
 cd packages/napkin && bun run dev -- vault --json
 ```

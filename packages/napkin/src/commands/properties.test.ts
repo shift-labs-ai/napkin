@@ -26,7 +26,7 @@ afterEach(() => {
 describe("properties", () => {
   test("lists all properties", async () => {
     const data = await captureJson(() =>
-      properties({ json: true, vault: v.projectPath }),
+      properties({ json: true, vault: v.root }),
     );
     expect(data.properties).toContain("title");
     expect(data.properties).toContain("status");
@@ -34,7 +34,7 @@ describe("properties", () => {
 
   test("returns counts", async () => {
     const data = await captureJson(() =>
-      properties({ json: true, vault: v.projectPath, counts: true }),
+      properties({ json: true, vault: v.root, counts: true }),
     );
     const p = data.properties as Record<string, number>;
     expect(p.title).toBe(2);
@@ -43,19 +43,19 @@ describe("properties", () => {
 
   test("returns total", async () => {
     const data = await captureJson(() =>
-      properties({ json: true, vault: v.projectPath, total: true }),
+      properties({ json: true, vault: v.root, total: true }),
     );
     expect(data.total).toBe(2);
   });
 
   test("sorts by name, or by count with --sort count", async () => {
     const byName = await captureJson(() =>
-      properties({ json: true, vault: v.projectPath }),
+      properties({ json: true, vault: v.root }),
     );
     expect(byName.properties).toEqual(["status", "title"]);
 
     const byCount = await captureJson(() =>
-      properties({ json: true, vault: v.projectPath, sort: "count" }),
+      properties({ json: true, vault: v.root, sort: "count" }),
     );
     expect(byCount.properties).toEqual(["title", "status"]);
   });
@@ -66,7 +66,7 @@ describe("propertyRead", () => {
     const data = await captureJson(() =>
       propertyRead({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         file: "note1",
         name: "title",
       }),
@@ -80,16 +80,13 @@ describe("propertySet", () => {
     await captureJson(() =>
       propertySet({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         file: "note1",
         name: "priority",
         value: "high",
       }),
     );
-    const content = fs.readFileSync(
-      path.join(v.contentPath, "note1.md"),
-      "utf-8",
-    );
+    const content = fs.readFileSync(path.join(v.root, "note1.md"), "utf-8");
     expect(content).toContain("priority: high");
   });
 });
@@ -99,15 +96,12 @@ describe("propertyRemove", () => {
     await captureJson(() =>
       propertyRemove({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         file: "note1",
         name: "status",
       }),
     );
-    const content = fs.readFileSync(
-      path.join(v.contentPath, "note1.md"),
-      "utf-8",
-    );
+    const content = fs.readFileSync(path.join(v.root, "note1.md"), "utf-8");
     expect(content).not.toContain("status");
     expect(content).toContain("title: Alpha");
   });

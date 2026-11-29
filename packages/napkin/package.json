@@ -61,9 +61,10 @@
     "typescript": "^5.8.0"
   },
   "dependencies": {
-    "@shiftlabs/napkin-sdk": "0.12.0",
+    "@shiftlabs/napkin-engine": "0.12.0",
     "chalk": "^5.6.2",
     "commander": "^14.0.3",
-    "gray-matter": "^4.0.3"
+    "gray-matter": "^4.0.3",
+    "ignore": "^7.0.5"
   }
 }

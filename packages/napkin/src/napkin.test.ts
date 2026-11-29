@@ -7,10 +7,8 @@ import {
   type NapkinConfig,
   type OverviewOptions,
   type SearchOptions,
-  SIBLING_VAULT_LAYOUT,
-  type VaultLayout,
 } from "./index.js";
-import { Napkin } from "./sdk.js";
+import { Napkin } from "./napkin.js";
 import { createTempVault } from "./utils/test-helpers.js";
 
 let v: ReturnType<typeof createTempVault>;
@@ -24,7 +22,7 @@ beforeEach(() => {
       "---\ntitle: Note\ntags:\n  - project\naliases:\n  - my-note\n---\n# Project Note\n\nBody content\n\n[[README]]",
     "Templates/Daily Note.md": "# {{date}}\n\n## Tasks\n",
   });
-  n = new Napkin(v.projectPath);
+  n = new Napkin(v.root);
 });
 
 afterEach(() => {
@@ -279,11 +277,7 @@ describe("public config exports", () => {
     expect(typeof config.search.limit).toBe("number");
     expect(typeof config.search.snippetLines).toBe("number");
     expect(typeof config.templates.folder).toBe("string");
-  });
-
-  test("SIBLING_VAULT_LAYOUT satisfies VaultLayout", () => {
-    const layout: VaultLayout = SIBLING_VAULT_LAYOUT;
-    expect(layout).toEqual({ root: ".." });
+    expect(Array.isArray(config.ignore)).toBe(true);
   });
 
   test("OverviewOptions types the overview call", () => {
@@ -300,7 +294,7 @@ describe("public config exports", () => {
     expect(n.search("vault", opts).length).toBeGreaterThan(0);
   });
 
-  test("the SDK hands back the config as NapkinConfig", () => {
+  test("Napkin hands back the config as NapkinConfig", () => {
     const cfg: NapkinConfig = n.config();
     expect(typeof cfg.overview.keywords).toBe("number");
 
@@ -322,10 +316,11 @@ describe("static", () => {
   });
 
   test("scaffold creates a vault", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-sdk-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-scaffold-"));
     try {
       const result = Napkin.scaffold(tmpDir);
       expect(result.created).toBe(true);
+      expect(result.path).toBe(path.resolve(tmpDir));
       expect(fs.existsSync(path.join(tmpDir, ".napkin"))).toBe(true);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -333,7 +328,7 @@ describe("static", () => {
   });
 
   test("scaffold with template creates dirs and files", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-sdk-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-scaffold-"));
     try {
       const result = Napkin.scaffold(tmpDir, { template: "coding" });
       expect(result.created).toBe(true);
@@ -346,7 +341,7 @@ describe("static", () => {
   });
 
   test("scaffold is idempotent", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-sdk-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-scaffold-"));
     try {
       const first = Napkin.scaffold(tmpDir);
       const second = Napkin.scaffold(tmpDir);
@@ -358,11 +353,11 @@ describe("static", () => {
   });
 
   test("constructor auto-creates vault", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-sdk-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-scaffold-"));
     try {
       const n = new Napkin(tmpDir);
       expect(fs.existsSync(path.join(tmpDir, ".napkin"))).toBe(true);
-      expect(n.vault.contentPath).toBe(tmpDir);
+      expect(n.vault.root).toBe(tmpDir);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

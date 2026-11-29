@@ -23,7 +23,7 @@ afterEach(() => {
 describe("search", () => {
   test("finds files matching query with scores", async () => {
     const data = await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "alpha" }),
+      search({ json: true, vault: v.root, query: "alpha" }),
     );
     const results = data.results as { file: string; score?: number }[];
     const files = results.map((r) => r.file);
@@ -34,7 +34,7 @@ describe("search", () => {
 
     // Score shown with --score flag
     const withScore = await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "alpha", score: true }),
+      search({ json: true, vault: v.root, query: "alpha", score: true }),
     );
     const scored = withScore.results as { score: number }[];
     expect(scored[0].score).toBeGreaterThan(0);
@@ -42,7 +42,7 @@ describe("search", () => {
 
   test("results include snippets by default", async () => {
     const data = await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "TODO" }),
+      search({ json: true, vault: v.root, query: "TODO" }),
     );
     const results = data.results as {
       file: string;
@@ -59,7 +59,7 @@ describe("search", () => {
     const data = await captureJson(() =>
       search({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         query: "alpha",
         snippets: false,
       }),
@@ -72,7 +72,7 @@ describe("search", () => {
     const data = await captureJson(() =>
       search({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         query: "alpha",
         path: "Projects",
       }),
@@ -84,14 +84,14 @@ describe("search", () => {
 
   test("returns total", async () => {
     const data = await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "alpha", total: true }),
+      search({ json: true, vault: v.root, query: "alpha", total: true }),
     );
     expect(data.total).toBe(2);
   });
 
   test("limits results", async () => {
     const data = await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "the", limit: "1" }),
+      search({ json: true, vault: v.root, query: "the", limit: "1" }),
     );
     const results = data.results as { file: string }[];
     expect(results.length).toBe(1);
@@ -99,7 +99,7 @@ describe("search", () => {
 
   test("results include backlink count", async () => {
     const data = await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "alpha" }),
+      search({ json: true, vault: v.root, query: "alpha" }),
     );
     const results = data.results as { file: string; links: number }[];
     const alpha = results.find((r) => r.file === "Projects/alpha.md");
@@ -110,7 +110,7 @@ describe("search", () => {
 
   test("results include modified time", async () => {
     const data = await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "alpha" }),
+      search({ json: true, vault: v.root, query: "alpha" }),
     );
     const results = data.results as { file: string; modified: string }[];
     expect(results[0].modified).toMatch(/ago$/);
@@ -120,7 +120,7 @@ describe("search", () => {
     const data = await captureJson(() =>
       search({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         query: "TODO",
         snippetLines: "1",
       }),
@@ -137,14 +137,14 @@ describe("search", () => {
 
   test("does not index the .gitignore file itself", async () => {
     fs.writeFileSync(
-      path.join(v.contentPath, ".gitignore"),
+      path.join(v.root, ".gitignore"),
       "gitignore-only-marker\n",
     );
 
     const data = await captureJson(() =>
       search({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         query: "gitignore-only-marker",
       }),
     );
@@ -152,18 +152,18 @@ describe("search", () => {
     expect(results).toEqual([]);
   });
 
-  test("currently indexes Markdown files matched by .gitignore", async () => {
-    fs.writeFileSync(path.join(v.contentPath, ".gitignore"), "generated/\n");
-    fs.mkdirSync(path.join(v.contentPath, "generated"), { recursive: true });
+  test(".gitignore does not decide content; the ignore list does", async () => {
+    fs.writeFileSync(path.join(v.root, ".gitignore"), "generated/\n");
+    fs.mkdirSync(path.join(v.root, "generated"), { recursive: true });
     fs.writeFileSync(
-      path.join(v.contentPath, "generated", "ignored.md"),
+      path.join(v.root, "generated", "ignored.md"),
       "# Generated\nignored-markdown-marker\n",
     );
 
     const data = await captureJson(() =>
       search({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         query: "ignored-markdown-marker",
       }),
     );
@@ -177,7 +177,7 @@ describe("search", () => {
     const data = await captureJson(() =>
       search({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         query: "xyznonexistent999",
       }),
     );
@@ -189,7 +189,7 @@ describe("search", () => {
     const data = await captureJson(() =>
       search({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         query: "alpha",
         score: true,
       }),
@@ -201,18 +201,18 @@ describe("search", () => {
 
   test("score hidden by default in json output", async () => {
     const data = await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "alpha" }),
+      search({ json: true, vault: v.root, query: "alpha" }),
     );
     const results = data.results as { score?: number }[];
     expect(results[0].score).toBeUndefined();
   });
 
   test("creates cache file after first search", async () => {
-    const cachePath = path.join(v.contentPath, SEARCH_CACHE_FILE);
+    const cachePath = path.join(v.vault.napkinDir, SEARCH_CACHE_FILE);
     expect(fs.existsSync(cachePath)).toBe(false);
 
     await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "alpha" }),
+      search({ json: true, vault: v.root, query: "alpha" }),
     );
 
     expect(fs.existsSync(cachePath)).toBe(true);
@@ -221,12 +221,12 @@ describe("search", () => {
   test("second search uses cache and returns same results", async () => {
     // First search — builds and caches
     const data1 = await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "alpha", score: true }),
+      search({ json: true, vault: v.root, query: "alpha", score: true }),
     );
 
     // Second search — should use cache
     const data2 = await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "alpha", score: true }),
+      search({ json: true, vault: v.root, query: "alpha", score: true }),
     );
 
     const results1 = data1.results as { file: string; score: number }[];
@@ -238,17 +238,17 @@ describe("search", () => {
   test("cache invalidated when file changes", async () => {
     // First search — builds cache
     await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "alpha" }),
+      search({ json: true, vault: v.root, query: "alpha" }),
     );
 
     // Modify a file
-    const filePath = path.join(v.contentPath, "Projects/alpha.md");
+    const filePath = path.join(v.root, "Projects/alpha.md");
     const futureTime = Date.now() + 2000;
     fs.utimesSync(filePath, futureTime / 1000, futureTime / 1000);
 
     // Second search — cache should be invalidated, still returns results
     const data = await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "alpha" }),
+      search({ json: true, vault: v.root, query: "alpha" }),
     );
     const results = data.results as { file: string }[];
     expect(results.map((r) => r.file)).toContain("Projects/alpha.md");
@@ -263,7 +263,7 @@ describe("search", () => {
     });
 
     const data = await captureJson(() =>
-      search({ json: true, vault: vault.projectPath, query: "decisions" }),
+      search({ json: true, vault: vault.root, query: "decisions" }),
     );
     const results = data.results as { file: string; links: number }[];
     expect(results.length).toBeGreaterThan(0);
@@ -273,7 +273,7 @@ describe("search", () => {
     const withLinks = await captureJson(() =>
       search({
         json: true,
-        vault: vault.projectPath,
+        vault: vault.root,
         query: "napkin",
         score: true,
       }),
@@ -300,7 +300,7 @@ describe("search", () => {
     const vault = createTempVault(files);
 
     const data = await captureJson(() =>
-      search({ json: true, vault: vault.projectPath, query: "allergen" }),
+      search({ json: true, vault: vault.root, query: "allergen" }),
     );
     const results = data.results as { file: string }[];
     expect(results[0].file).toBe("entities/Allergen Matrix.md");
@@ -311,13 +311,13 @@ describe("search", () => {
   test("cache not used when searching a subfolder", async () => {
     // Cache is folder-specific — searching with --path shouldn't use full-vault cache
     await captureJson(() =>
-      search({ json: true, vault: v.projectPath, query: "alpha" }),
+      search({ json: true, vault: v.root, query: "alpha" }),
     );
 
     const data = await captureJson(() =>
       search({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         query: "alpha",
         path: "Projects",
       }),

@@ -1,4 +1,4 @@
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import { EXIT_USER_ERROR } from "../utils/exit-codes.js";
 import {
   bold,
@@ -7,6 +7,7 @@ import {
   type OutputOptions,
   output,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 interface SearchOpts extends OutputOptions {
   vault?: string;
@@ -20,12 +21,12 @@ interface SearchOpts extends OutputOptions {
 }
 
 export async function search(opts: SearchOpts) {
-  const n = new Napkin(opts.vault || process.cwd());
   if (!opts.query) {
     error("No query specified. Use --query <text>");
     process.exit(EXIT_USER_ERROR);
   }
 
+  const n = new Napkin(cliRoot(opts.vault));
   const top = n.search(opts.query, {
     path: opts.path,
     limit: opts.limit ? Number.parseInt(opts.limit, 10) : undefined,

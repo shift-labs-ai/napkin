@@ -19,7 +19,7 @@ afterEach(() => {
 describe("aliases", () => {
   test("lists all aliases", async () => {
     const data = await captureJson(() =>
-      aliases({ json: true, vault: v.projectPath }),
+      aliases({ json: true, vault: v.root }),
     );
     const a = data.aliases as string[];
     expect(a).toContain("Alpha");
@@ -30,14 +30,14 @@ describe("aliases", () => {
 
   test("returns total", async () => {
     const data = await captureJson(() =>
-      aliases({ json: true, vault: v.projectPath, total: true }),
+      aliases({ json: true, vault: v.root, total: true }),
     );
     expect(data.total).toBe(3);
   });
 
   test("filters by file", async () => {
     const data = await captureJson(() =>
-      aliases({ json: true, vault: v.projectPath, file: "note1" }),
+      aliases({ json: true, vault: v.root, file: "note1" }),
     );
     const a = data.aliases as string[];
     expect(a).toEqual(["Alpha", "A1"]);
@@ -45,7 +45,7 @@ describe("aliases", () => {
 
   test("verbose includes file paths", async () => {
     const data = await captureJson(() =>
-      aliases({ json: true, vault: v.projectPath, verbose: true }),
+      aliases({ json: true, vault: v.root, verbose: true }),
     );
     const a = data.aliases as { alias: string; file: string }[];
     expect(a[0].file).toBeTruthy();

@@ -1,4 +1,4 @@
-import { Napkin } from "../sdk.js";
+import { Napkin } from "../napkin.js";
 import { EXIT_USER_ERROR } from "../utils/exit-codes.js";
 import {
   dim,
@@ -7,24 +7,18 @@ import {
   orFileNotFound,
   output,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 export async function backlinks(
-  opts: OutputOptions & {
-    vault?: string;
-    file?: string;
-    counts?: boolean;
-    total?: boolean;
-  },
+  opts: OutputOptions & { vault?: string; file?: string; total?: boolean },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
   if (!opts.file) {
     error("No file specified. Use --file <name>");
     process.exit(EXIT_USER_ERROR);
   }
 
-  const links = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
-    n.linksBack(ref),
-  );
+  const n = new Napkin(cliRoot(opts.vault));
+  const links = orFileNotFound(n.vault, opts.file, (ref) => n.linksBack(ref));
 
   output(opts, {
     json: () => (opts.total ? { total: links.length } : { backlinks: links }),
@@ -38,15 +32,13 @@ export async function backlinks(
 export async function links(
   opts: OutputOptions & { vault?: string; file?: string; total?: boolean },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
   if (!opts.file) {
     error("No file specified. Use --file <name>");
     process.exit(EXIT_USER_ERROR);
   }
 
-  const outgoing = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
-    n.linksOut(ref),
-  );
+  const n = new Napkin(cliRoot(opts.vault));
+  const outgoing = orFileNotFound(n.vault, opts.file, (ref) => n.linksOut(ref));
 
   output(opts, {
     json: () => (opts.total ? { total: outgoing.length } : { links: outgoing }),
@@ -77,7 +69,7 @@ export async function unresolvedLinks(
     verbose?: boolean;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const entries = n.linksUnresolved();
 
   output(opts, {
@@ -101,7 +93,7 @@ export async function unresolvedLinks(
 export async function orphans(
   opts: OutputOptions & { vault?: string; total?: boolean },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const result = n.orphans();
 
   output(opts, {
@@ -116,7 +108,7 @@ export async function orphans(
 export async function deadends(
   opts: OutputOptions & { vault?: string; total?: boolean },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const result = n.deadends();
 
   output(opts, {

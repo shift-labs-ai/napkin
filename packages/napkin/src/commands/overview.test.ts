@@ -45,7 +45,7 @@ describe("overview", () => {
       "readme.md": "# Welcome\nThis is the vault root",
     });
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{ path: string; notes: number; tags: string[] }>;
     };
     expect(result.overview).toBeArray();
@@ -65,7 +65,7 @@ describe("overview", () => {
       "top.md": "# Top",
     });
 
-    const result = (await runOverviewJson(vault.projectPath, {
+    const result = (await runOverviewJson(vault.root, {
       depth: "1",
     })) as {
       overview: Array<{ path: string }>;
@@ -84,9 +84,7 @@ describe("overview", () => {
       "notes/also-good.md": "# No frontmatter\nJust content",
     });
 
-    const { result: raw, warnings } = await runOverviewCapturing(
-      vault.projectPath,
-    );
+    const { result: raw, warnings } = await runOverviewCapturing(vault.root);
 
     const result = raw as {
       overview: Array<{ path: string; notes: number }>;
@@ -112,9 +110,7 @@ describe("overview", () => {
       "b/bad.md": badContent,
     });
 
-    const { result: raw, warnings } = await runOverviewCapturing(
-      vault.projectPath,
-    );
+    const { result: raw, warnings } = await runOverviewCapturing(vault.root);
 
     expect(warnings.length).toBe(2);
     expect(warnings.join("\n")).toContain("a/bad.md");
@@ -135,7 +131,7 @@ describe("overview", () => {
   test("empty vault", async () => {
     const vault = createTempVault({});
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: unknown[];
     };
     expect(result.overview).toEqual([]);
@@ -152,7 +148,7 @@ describe("overview", () => {
         "# Use PostgreSQL\nPostgreSQL stores ledger entries and merchant balances.",
     });
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{
         path: string;
         notes: number;
@@ -183,7 +179,7 @@ describe("overview", () => {
       "described/note.md": "# Note\npayroll withholding ledger invoices",
     });
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{ path: string; about?: string }>;
     };
     const plain = result.overview.find((f) => f.path === "plain");
@@ -203,7 +199,7 @@ describe("overview", () => {
       "ops/note.md": "# Note\nrollback ledger replay checkpoint",
     });
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{ path: string; about?: string }>;
     };
     const ops = result.overview.find((f) => f.path === "ops");
@@ -239,7 +235,7 @@ Migrate merchants to Adyen.
 Two merchants need migration plans.`,
     });
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{ path: string; keywords: string[] }>;
     };
     const decisionsFolder = result.overview.find((f) => f.path === "decisions");
@@ -266,7 +262,7 @@ DocuSign Envelope ID: CCCC3333-4444-4555-FADE-CAB456789012
 Reserved parking slots on level B2. Guarantee covers parking fees.`,
     });
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{ path: string; keywords: string[] }>;
     };
     const folder = result.overview.find((f) => f.path === "contracts");
@@ -305,7 +301,7 @@ Reserved parking slots on level B2. Guarantee covers parking fees.`,
     }
     const vault = createTempVault(files);
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{
         path: string;
         notes: number;
@@ -330,7 +326,7 @@ Reserved parking slots on level B2. Guarantee covers parking fees.`,
     expect(paths).not.toContain("/");
 
     // --no-collapse restores the full listing
-    const flat = (await runOverviewJson(vault.projectPath, {
+    const flat = (await runOverviewJson(vault.root, {
       collapse: false,
     })) as {
       overview: Array<{ path: string }>;
@@ -355,7 +351,7 @@ Reserved parking slots on level B2. Guarantee covers parking fees.`,
     }
     const vault = createTempVault(files);
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{ path: string }>;
     };
     const paths = result.overview.map((f) => f.path);
@@ -380,7 +376,7 @@ Reserved parking slots on level B2. Guarantee covers parking fees.`,
       "# Payroll Export\npayroll ledger salary withholding export";
     const vault = createTempVault(files);
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{
         path: string;
         keywords: string[];
@@ -414,7 +410,7 @@ Reserved parking slots on level B2. Guarantee covers parking fees.`,
         "# Context\nkubernetes ingress routing policies cluster",
     });
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{ path: string; keywords: string[] }>;
     };
     const people = result.overview.find((f) => f.path === "people");
@@ -439,7 +435,7 @@ Reserved parking slots on level B2. Guarantee covers parking fees.`,
         "# Context\nkubernetes ingress routing policies cluster",
     });
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{ path: string; keywords: string[] }>;
     };
     const releases = result.overview.find((f) => f.path === "releases");
@@ -463,7 +459,7 @@ Reserved parking slots on level B2. Guarantee covers parking fees.`,
     }
     const vault = createTempVault(files);
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{ path: string; keywords: string[] }>;
     };
     for (const row of result.overview) {
@@ -514,7 +510,7 @@ Reserved parking slots on level B2. Guarantee covers parking fees.`,
     }
     const vault = createTempVault(files);
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{ path: string; keywords: string[] }>;
     };
     const accounts = result.overview.find((f) => f.path === "accounts");
@@ -542,7 +538,7 @@ Reserved parking slots on level B2. Guarantee covers parking fees.`,
     }
     const vault = createTempVault(files);
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{ path: string; keywords: string[] }>;
     };
     const dominant = result.overview.find((f) => f.path === "dominant");
@@ -559,7 +555,7 @@ Reserved parking slots on level B2. Guarantee covers parking fees.`,
         "---\nrole: Staff Engineer\nlocation: Berlin\n---\n# Lukas Weber\nOwns fleet dispatch.",
     });
 
-    const result = (await runOverviewJson(vault.projectPath)) as {
+    const result = (await runOverviewJson(vault.root)) as {
       overview: Array<{ path: string; keywords: string[] }>;
     };
     const peopleFolder = result.overview.find((f) => f.path === "people");

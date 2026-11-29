@@ -6,7 +6,7 @@ import {
   type SerializedIndex,
   type Snapshot,
   search,
-} from "@shiftlabs/napkin-sdk";
+} from "@shiftlabs/napkin-engine";
 import { effectiveConfig } from "../utils/config.js";
 import { FileSource } from "../utils/file-source.js";
 import { fingerprintOf } from "../utils/fingerprint.js";
@@ -103,13 +103,13 @@ export function vaultSearchIndex(
           .map((n) => ({ file: n.ref, mtime: n.modified ?? 0 })),
       )
     : snapshot.revision;
-  const cached = loadSearchCache(vault.configPath, fingerprint);
+  const cached = loadSearchCache(vault.napkinDir, fingerprint);
   const index = createSearchIndex(snapshot, {
     group,
     ...(cached ? { from: fromCache(cached) } : {}),
   });
   if (!cached) {
-    saveSearchCache(vault.configPath, toCache(fingerprint, index, snapshot));
+    saveSearchCache(vault.napkinDir, toCache(fingerprint, index, snapshot));
   }
   return index;
 }

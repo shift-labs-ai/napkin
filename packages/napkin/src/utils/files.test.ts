@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
-import * as os from "node:os";
 import * as path from "node:path";
 import { getFileInfo, listFiles, listFolders, resolveFile } from "./files.js";
 import { createTempVault } from "./test-helpers.js";
@@ -28,12 +27,12 @@ afterEach(() => {
 
 describe("listFiles", () => {
   test("lists all files", () => {
-    const files = listFiles(vault.contentPath);
+    const files = listFiles(vault.vault);
     expect(files.length).toBe(8);
   });
 
   test("filters by extension", () => {
-    const files = listFiles(vault.contentPath, { ext: "md" });
+    const files = listFiles(vault.vault, { ext: "md" });
     expect(files.length).toBe(7);
     for (const f of files) {
       expect(f).toEndWith(".md");
@@ -41,7 +40,7 @@ describe("listFiles", () => {
   });
 
   test("filters by folder", () => {
-    const files = listFiles(vault.contentPath, { folder: "Projects" });
+    const files = listFiles(vault.vault, { folder: "Projects" });
     expect(files.length).toBe(2);
     for (const f of files) {
       expect(f).toMatch(/^Projects\//);
@@ -49,92 +48,62 @@ describe("listFiles", () => {
   });
 
   test("returns empty for nonexistent folder", () => {
-    const files = listFiles(vault.contentPath, { folder: "Nope" });
+    const files = listFiles(vault.vault, { folder: "Nope" });
     expect(files).toEqual([]);
   });
 });
 
 describe("listFolders", () => {
   test("lists folders", () => {
-    const folders = listFolders(vault.contentPath);
+    const folders = listFolders(vault.vault);
     expect(folders).toContain("Projects");
     expect(folders).toContain("Resources");
     expect(folders).toContain("Templates");
   });
 
   test("filters by parent folder", () => {
-    const folders = listFolders(vault.contentPath, "Resources");
+    const folders = listFolders(vault.vault, "Resources");
     expect(folders).toEqual(["Resources/Runbooks"]);
   });
 });
 
 describe("resolveFile", () => {
   test("resolves by exact path", () => {
-    const result = resolveFile(vault.contentPath, "README.md");
+    const result = resolveFile(vault.vault, "README.md");
     expect(result).toBe("README.md");
   });
 
   test("resolves by wikilink name", () => {
-    const result = resolveFile(vault.contentPath, "Active Projects");
+    const result = resolveFile(vault.vault, "Active Projects");
     expect(result).toBe("Projects/Active Projects.md");
   });
 
   test("resolves case-insensitively", () => {
-    const result = resolveFile(vault.contentPath, "active projects");
+    const result = resolveFile(vault.vault, "active projects");
     expect(result).toBe("Projects/Active Projects.md");
   });
 
   test("returns null for missing file", () => {
-    const result = resolveFile(vault.contentPath, "nonexistent-file");
+    const result = resolveFile(vault.vault, "nonexistent-file");
     expect(result).toBeNull();
   });
 });
 
-describe("sibling layout", () => {
-  let siblingVault: { path: string; cleanup: () => void };
-
-  beforeEach(() => {
-    const tmpDir = fs.mkdtempSync(
-      path.join(os.tmpdir(), "napkin-sibling-files-"),
+describe(".napkin/ beside the notes", () => {
+  test("listFiles and listFolders never enter it", () => {
+    expect(fs.existsSync(path.join(vault.root, ".napkin", "config.json"))).toBe(
+      true,
     );
-    // Content at root level
-    fs.writeFileSync(path.join(tmpDir, "note.md"), "# Note");
-    fs.mkdirSync(path.join(tmpDir, "folder"), { recursive: true });
-    fs.writeFileSync(path.join(tmpDir, "folder", "deep.md"), "# Deep");
-    // .napkin/ and .obsidian/ as siblings
-    fs.mkdirSync(path.join(tmpDir, ".napkin"), { recursive: true });
-    fs.mkdirSync(path.join(tmpDir, ".obsidian"), { recursive: true });
-    fs.writeFileSync(path.join(tmpDir, ".napkin", "config.json"), "{}");
-    siblingVault = {
-      path: tmpDir,
-      cleanup: () => fs.rmSync(tmpDir, { recursive: true, force: true }),
-    };
-  });
-
-  afterEach(() => {
-    siblingVault.cleanup();
-  });
-
-  test("listFiles skips .napkin/ when content root is parent", () => {
-    const files = listFiles(siblingVault.path);
-    expect(files).toContain("note.md");
-    expect(files).toContain("folder/deep.md");
-    // Should NOT include .napkin/ contents
-    for (const f of files) {
-      expect(f).not.toMatch(/^\.napkin\//);
-    }
-  });
-
-  test("listFolders skips .napkin/ when content root is parent", () => {
-    const folders = listFolders(siblingVault.path);
-    expect(folders).toContain("folder");
-    expect(folders).not.toContain(".napkin");
+    expect(listFiles(vault.vault).some((f) => f.startsWith(".napkin"))).toBe(
+      false,
+    );
+    expect(listFolders(vault.vault)).not.toContain(".napkin");
   });
 });
 
 describe("getFileInfo", () => {
   test("returns file info", () => {
-    const info = getFileInfo(vault.contentPath, "README.md");
+    const info = getFileInfo(vault.vault, "README.md");
     expect(info.name).toBe("README");
     expect(info.extension).toBe("md");
     expect(info.size).toBeGreaterThan(0);

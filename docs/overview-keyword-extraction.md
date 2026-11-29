@@ -29,7 +29,7 @@ The whole pipeline runs behind an mtime-fingerprint cache (see
 
 ### 1. Term Sources & Weighting
 
-Tokenization lives in `packages/napkin-sdk/src/tokenizer.ts` (lowercase
+Tokenization lives in `packages/napkin-engine/src/tokenizer.ts` (lowercase
 alpha tokens of 3+ chars, stopword-filtered, unigrams + bigrams, noise
 stripped first — URLs, emails, code, HTML residue, GUID/hex/digit-blob
 shrapnel from converted documents).
@@ -79,7 +79,7 @@ the boost, a rare body unigram ("dip") outbids the note's own title bigram
 
 **Fingerprint proposes, probe disposes**: candidates are fired at the
 shared search index (the exact ranking `napkin search` uses, built by the
-SDK's `createSearchIndex`), and the first whose top-3 hits include the note
+engine's `createSearchIndex`), and the first whose top-3 hits include the note
 itself becomes the handle. When none validates, the best fingerprint still
 represents the note — an unroutable handle beats invisibility.
 

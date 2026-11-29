@@ -1,6 +1,6 @@
 # napkin
 
-Local-first progressive-disclosure engine for markdown knowledge vaults: `@shiftlabs/napkin-sdk` (the engine, no filesystem) and `@shiftlabs/napkin` (napkin KB: the engine over vaults on disk, plus authoring and the CLI). Operates directly on markdown files; notes stay Obsidian-compatible (frontmatter, wikilinks) without napkin emulating Obsidian. Designed as a memory system for AI agents.
+Local-first progressive-disclosure engine for markdown knowledge vaults: `@shiftlabs/napkin-engine` (the engine, no filesystem) and `@shiftlabs/napkin` (napkin: the CLI and `Napkin` library over vaults on disk, built on the engine). Operates directly on markdown files; notes stay Obsidian-compatible (frontmatter, wikilinks) without napkin emulating Obsidian. Designed as a memory system for AI agents.
 
 ## Commands
 
@@ -8,7 +8,7 @@ A Bun workspace; packages live in `packages/`. From the repo root:
 
 ```bash
 bun install
-bun run build                # SDK first: napkin resolves @shiftlabs/napkin-sdk through its built types
+bun run build                # engine first: napkin resolves @shiftlabs/napkin-engine through its built types
 bun run typecheck            # sources and tests, every package
 bun run test
 bun run check                # Biome lint + format
@@ -18,7 +18,7 @@ Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
 
 ## Architecture
 
-`packages/napkin-sdk/src/` — the engine; imports no `node:` builtin (a test enforces it):
+`packages/napkin-engine/src/` — the engine; imports no `node:` builtin (a test enforces it):
 
 - `types.ts` — Ref, Note, Group, Snapshot, Source
 - `map.ts` — Level 2: per-group keyword selection, probed against search
@@ -27,7 +27,7 @@ Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
 - `tokenizer.ts`, `markdown.ts`, `frontmatter.ts` — text parsing the map reads with
 - `memory.ts` — `memorySource()`, a Source with no disk
 
-`packages/napkin/src/` — napkin KB:
+`packages/napkin/src/` — napkin:
 
 - `src/main.ts` — Commander entry point, global --json/--quiet/--vault/--copy flags
 - `src/commands/` — One file per command group
@@ -36,10 +36,11 @@ Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
 - `src/templates/` — Vault template definitions (coding, personal, research, company, product)
 - `src/utils/output.ts` — Chalk output helpers, triple output (json/quiet/human)
 - `src/utils/exit-codes.ts` — Standardized exit codes
-- `src/utils/vault.ts` — Vault discovery (walks up from cwd looking for .napkin/)
-- `src/utils/vault-internals.ts` — Owner of napkin-internal files + skip directories
+- `src/utils/vault.ts` — `openVault(root)` (root is root, `.napkin/` inside it) and `cliRoot` (the CLI's nearest-`.napkin/` lookup)
+- `src/utils/vault-internals.ts` — Owner of napkin-internal file names (`.napkin/`, config, caches)
+- `src/utils/ignore.ts` — The content filter every walker asks: `DEFAULT_IGNORE` + the config's `ignore` patterns (gitignore syntax)
 - `src/utils/files.ts` — File listing, resolution (wikilink-style name or exact path)
-- `src/utils/frontmatter.ts` — set/remove frontmatter properties (parsing is the SDK's)
+- `src/utils/frontmatter.ts` — set/remove frontmatter properties (parsing is the engine's)
 - `src/utils/config.ts` — Unified config (load/save/update)
 - `src/utils/fingerprint.ts` — Whole-vault mtime fingerprint (keys both caches)
 - `src/utils/search-cache.ts` — Search index cache
@@ -48,10 +49,10 @@ Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
 
 ## Vault Structure
 
-`.napkin/` holds config. Content lives in the project directory:
+The vault is the root you point at. Notes live under it; `<root>/.napkin/` holds config and caches:
 
 ```
-project/
+root/
   .napkin/                  # napkin config + caches
     config.json             # Unified config
     search-cache.json       # Auto-managed, safe to delete
@@ -60,16 +61,16 @@ project/
   decisions/                # Template-defined dirs
   architecture/
   Templates/                # Note templates
-  src/                      # Project source (not in vault)
 ```
 
 ## Key Patterns
 
 - **Output triple**: Every command supports `--json`, `--quiet`, and human-readable output
-- **Vault auto-detect**: Walks up from cwd looking for `.napkin/` directory
-- **`.napkin/` holds config + caches**: Vault content lives in the project root; `.napkin/` holds `config.json` and the auto-managed search/overview caches
+- **Root is root**: `new Napkin(root)` takes the root as given, no walking up and no layouts; only the CLI, without `--vault`, looks up from cwd for the nearest `.napkin/` (as git finds `.git/`)
+- **`.napkin/` holds config + caches**: `config.json` and the auto-managed search/overview caches; never content
+- **One content filter**: `ignoreFilter(vault)` decides what is not content for listing, the map, search, resolution, the fingerprint and size; core functions take the `VaultInfo`, never a bare path, so none can bypass it
 - **Fingerprint caching**: search and overview cache their results keyed by vault file mtimes — any file change invalidates; caches are safe to delete
-- **Search engine**: `@shift-labs/ferrosearch`, used by the SDK — native, MiniSearch-compatible (index format included); `minisearch` remains a devDependency of napkin KB as the cache-migration test oracle
+- **Search engine**: `@shift-labs/ferrosearch`, used by the engine — native, MiniSearch-compatible (index format included); `minisearch` remains a devDependency of napkin as the cache-migration test oracle
 - **File resolution**: positional `<file>` or `--file` resolves by name (like wikilinks), `--path` requires exact path from vault root
 - **No Obsidian dependency**: Pure file-system operations on markdown files
 - **Progressive disclosure**: About → Map → Search → Read (L1-L4)
@@ -78,7 +79,7 @@ project/
 
 ## Progressive Disclosure
 
-| Level | Name | napkin KB | What it does |
+| Level | Name | napkin | What it does |
 |-------|------|-----------|-------------|
 | L1 | About | `NAPKIN.md` | Always-loaded context (rendered in overview) |
 | L2 | Map | `napkin overview` | One row per folder with search-validated keywords |

@@ -18,16 +18,14 @@ afterEach(() => {
 
 describe("tags", () => {
   test("lists all tags", async () => {
-    const data = await captureJson(() =>
-      tags({ json: true, vault: v.projectPath }),
-    );
+    const data = await captureJson(() => tags({ json: true, vault: v.root }));
     expect(data.tags).toContain("project");
     expect(data.tags).toContain("urgent");
   });
 
   test("returns counts", async () => {
     const data = await captureJson(() =>
-      tags({ json: true, vault: v.projectPath, counts: true }),
+      tags({ json: true, vault: v.root, counts: true }),
     );
     const t = data.tags as Record<string, number>;
     expect(t.project).toBe(2);
@@ -36,14 +34,14 @@ describe("tags", () => {
 
   test("returns total", async () => {
     const data = await captureJson(() =>
-      tags({ json: true, vault: v.projectPath, total: true }),
+      tags({ json: true, vault: v.root, total: true }),
     );
     expect(data.total).toBe(2);
   });
 
   test("filters by file", async () => {
     const data = await captureJson(() =>
-      tags({ json: true, vault: v.projectPath, file: "note3" }),
+      tags({ json: true, vault: v.root, file: "note3" }),
     );
     expect((data.tags as string[]).length).toBe(0);
   });
@@ -52,14 +50,14 @@ describe("tags", () => {
 describe("tag", () => {
   test("shows tag info", async () => {
     const data = await captureJson(() =>
-      tag({ json: true, vault: v.projectPath, name: "project" }),
+      tag({ json: true, vault: v.root, name: "project" }),
     );
     expect(data.count).toBe(2);
   });
 
   test("shows verbose with files", async () => {
     const data = await captureJson(() =>
-      tag({ json: true, vault: v.projectPath, name: "urgent", verbose: true }),
+      tag({ json: true, vault: v.root, name: "urgent", verbose: true }),
     );
     expect(data.count).toBe(2);
     expect((data.files as string[]).length).toBe(2);

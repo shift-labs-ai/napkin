@@ -72,7 +72,7 @@ const source = memorySource({
 const snapshot = source.snapshot();
 
 describe("the engine needs no filesystem", () => {
-  test("no SDK module imports a node: builtin", () => {
+  test("no engine module imports a node: builtin", () => {
     const dir = import.meta.dir;
     const modules = fs
       .readdirSync(dir)

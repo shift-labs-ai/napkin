@@ -20,7 +20,7 @@ afterEach(() => {
 describe("file command", () => {
   test("shows file info as json", async () => {
     const data = await captureJson(() =>
-      file("README", { json: true, vault: v.projectPath }),
+      file("README", { json: true, vault: v.root }),
     );
     expect(data.name).toBe("README");
     expect(data.extension).toBe("md");
@@ -30,22 +30,20 @@ describe("file command", () => {
 
 describe("files command", () => {
   test("lists all files", async () => {
-    const data = await captureJson(() =>
-      files({ json: true, vault: v.projectPath }),
-    );
+    const data = await captureJson(() => files({ json: true, vault: v.root }));
     expect((data.files as string[]).length).toBe(4);
   });
 
   test("filters by extension", async () => {
     const data = await captureJson(() =>
-      files({ json: true, vault: v.projectPath, ext: "md" }),
+      files({ json: true, vault: v.root, ext: "md" }),
     );
     expect((data.files as string[]).length).toBe(3);
   });
 
   test("returns total", async () => {
     const data = await captureJson(() =>
-      files({ json: true, vault: v.projectPath, total: true }),
+      files({ json: true, vault: v.root, total: true }),
     );
     expect(data.total).toBe(4);
   });
@@ -54,7 +52,7 @@ describe("files command", () => {
 describe("folders command", () => {
   test("lists folders", async () => {
     const data = await captureJson(() =>
-      folders({ json: true, vault: v.projectPath }),
+      folders({ json: true, vault: v.root }),
     );
     expect(data.folders).toContain("Projects");
     expect(data.folders).toContain("Resources");
@@ -62,7 +60,7 @@ describe("folders command", () => {
 
   test("returns total", async () => {
     const data = await captureJson(() =>
-      folders({ json: true, vault: v.projectPath, total: true }),
+      folders({ json: true, vault: v.root, total: true }),
     );
     expect(data.total).toBe(2);
   });

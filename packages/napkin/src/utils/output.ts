@@ -1,6 +1,7 @@
 import chalk from "chalk";
 import { EXIT_NOT_FOUND } from "./exit-codes.js";
 import { suggestFile } from "./files.js";
+import type { VaultInfo } from "./vault.js";
 
 export interface OutputOptions {
   json?: boolean;
@@ -27,7 +28,7 @@ export function fileNotFound(ref: string, suggestions?: string[]): void {
  * `ref` and exits with EXIT_NOT_FOUND; any other error propagates.
  */
 export function orFileNotFound<T>(
-  vaultPath: string,
+  vault: VaultInfo,
   ref: string,
   fn: (ref: string) => T,
 ): T {
@@ -35,7 +36,7 @@ export function orFileNotFound<T>(
     return fn(ref);
   } catch (e: unknown) {
     if ((e as Error).message.startsWith("File not found:")) {
-      fileNotFound(ref, suggestFile(vaultPath, ref));
+      fileNotFound(ref, suggestFile(vault, ref));
       process.exit(EXIT_NOT_FOUND);
     }
     throw e;

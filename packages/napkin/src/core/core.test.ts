@@ -3,7 +3,6 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { createTempVault } from "../utils/test-helpers.js";
-import { findVault } from "../utils/vault.js";
 import {
   appendFile,
   createFile,
@@ -37,79 +36,79 @@ afterEach(() => {
 
 describe("core throws on file not found", () => {
   test("readFile throws with prefix", () => {
-    expect(() => readFile(v.contentPath, "nonexistent")).toThrow(
+    expect(() => readFile(v.vault, "nonexistent")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("appendFile throws with prefix", () => {
-    expect(() => appendFile(v.contentPath, "nonexistent", "text")).toThrow(
+    expect(() => appendFile(v.vault, "nonexistent", "text")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("prependFile throws with prefix", () => {
-    expect(() => prependFile(v.contentPath, "nonexistent", "text")).toThrow(
+    expect(() => prependFile(v.vault, "nonexistent", "text")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("moveFile throws with prefix", () => {
-    expect(() => moveFile(v.contentPath, "nonexistent", "dest")).toThrow(
+    expect(() => moveFile(v.vault, "nonexistent", "dest")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("renameFile throws with prefix", () => {
-    expect(() => renameFile(v.contentPath, "nonexistent", "new")).toThrow(
+    expect(() => renameFile(v.vault, "nonexistent", "new")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("deleteFile throws with prefix", () => {
-    expect(() => deleteFile(v.contentPath, "nonexistent")).toThrow(
+    expect(() => deleteFile(v.vault, "nonexistent")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("getFileInfoResolved throws with prefix", () => {
-    expect(() => getFileInfoResolved(v.contentPath, "nonexistent")).toThrow(
+    expect(() => getFileInfoResolved(v.vault, "nonexistent")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("getFolderInfo throws with prefix", () => {
-    expect(() => getFolderInfo(v.contentPath, "nonexistent")).toThrow(
+    expect(() => getFolderInfo(v.vault, "nonexistent")).toThrow(
       "Folder not found: nonexistent",
     );
   });
 
   test("getOutline throws with prefix", () => {
-    expect(() => getOutline(v.contentPath, "nonexistent")).toThrow(
+    expect(() => getOutline(v.vault, "nonexistent")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("getWordCount throws with prefix", () => {
-    expect(() => getWordCount(v.contentPath, "nonexistent")).toThrow(
+    expect(() => getWordCount(v.vault, "nonexistent")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("setProperty throws with prefix", () => {
-    expect(() =>
-      setProperty(v.contentPath, "nonexistent", "key", "val"),
-    ).toThrow("File not found: nonexistent");
+    expect(() => setProperty(v.vault, "nonexistent", "key", "val")).toThrow(
+      "File not found: nonexistent",
+    );
   });
 
   test("removeProperty throws with prefix", () => {
-    expect(() => removeProperty(v.contentPath, "nonexistent", "key")).toThrow(
+    expect(() => removeProperty(v.vault, "nonexistent", "key")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("readProperty throws with prefix", () => {
-    expect(() => readProperty(v.contentPath, "nonexistent", "key")).toThrow(
+    expect(() => readProperty(v.vault, "nonexistent", "key")).toThrow(
       "File not found: nonexistent",
     );
   });
@@ -147,17 +146,61 @@ describe("core module purity", () => {
 
 describe("createFile", () => {
   test("throws on existing file without overwrite", () => {
-    const vault = findVault(v.projectPath);
-    expect(() => createFile(vault, { name: "README" })).toThrow(
+    expect(() => createFile(v.vault, { name: "README" })).toThrow(
       "File already exists",
     );
   });
 
   test("throws on invalid template", () => {
-    const vault = findVault(v.projectPath);
     expect(() =>
-      createFile(vault, { name: "Test", template: "nonexistent" }),
+      createFile(v.vault, { name: "Test", template: "nonexistent" }),
     ).toThrow("Template not found: nonexistent");
+  });
+});
+
+// ─── Paths stay inside the vault ─────────────────────────────────
+
+describe("paths stay inside the vault", () => {
+  const outside = () => fs.readdirSync(path.dirname(v.root));
+
+  test("writes that would leave the root are refused", () => {
+    const before = outside();
+    expect(() =>
+      createFile(v.vault, { path: "../escaped", content: "x" }),
+    ).toThrow("Outside the vault");
+    expect(() => moveFile(v.vault, "README", "../moved.md")).toThrow(
+      "Outside the vault",
+    );
+    expect(() => renameFile(v.vault, "README", "../renamed")).toThrow(
+      "Outside the vault",
+    );
+    expect(() =>
+      createFile(v.vault, { path: "/tmp/absolute", content: "x" }),
+    ).toThrow("Outside the vault");
+    expect(outside()).toEqual(before);
+    expect(fs.existsSync(path.join(v.root, "README.md"))).toBe(true);
+  });
+
+  test("notes are never written into .napkin/ or an ignored path", () => {
+    expect(() =>
+      createFile(v.vault, { path: ".napkin/config", content: "x" }),
+    ).toThrow("Ignored by the vault");
+    expect(() =>
+      createFile(v.vault, { path: "node_modules/x", content: "x" }),
+    ).toThrow("Ignored by the vault");
+    expect(fs.readdirSync(v.vault.napkinDir)).toEqual(["config.json"]);
+  });
+
+  test("reads that would leave the root are refused", () => {
+    fs.writeFileSync(path.join(path.dirname(v.root), "secret.md"), "s");
+    try {
+      expect(() => readFile(v.vault, "../secret.md")).toThrow(
+        "Outside the vault",
+      );
+      expect(() => getFolderInfo(v.vault, "..")).toThrow("Outside the vault");
+    } finally {
+      fs.rmSync(path.join(path.dirname(v.root), "secret.md"));
+    }
   });
 });
 
@@ -186,39 +229,25 @@ describe("scaffoldVault", () => {
 
 describe("property operations", () => {
   test("setProperty parses boolean values", () => {
-    const result = setProperty(
-      v.contentPath,
-      "Projects/note.md",
-      "draft",
-      "true",
-    );
+    const result = setProperty(v.vault, "Projects/note.md", "draft", "true");
     expect(result.value).toBe(true);
   });
 
   test("setProperty parses number values", () => {
-    const result = setProperty(
-      v.contentPath,
-      "Projects/note.md",
-      "priority",
-      "42",
-    );
+    const result = setProperty(v.vault, "Projects/note.md", "priority", "42");
     expect(result.value).toBe(42);
   });
 
   test("readProperty returns null for missing property", () => {
-    const result = readProperty(
-      v.contentPath,
-      "Projects/note.md",
-      "nonexistent",
-    );
+    const result = readProperty(v.vault, "Projects/note.md", "nonexistent");
     expect(result.value).toBeNull();
   });
 
   test("removeProperty returns removed key", () => {
-    const result = removeProperty(v.contentPath, "Projects/note.md", "title");
+    const result = removeProperty(v.vault, "Projects/note.md", "title");
     expect(result.removed).toBe("title");
 
-    const check = readProperty(v.contentPath, "Projects/note.md", "title");
+    const check = readProperty(v.vault, "Projects/note.md", "title");
     expect(check.value).toBeNull();
   });
 });

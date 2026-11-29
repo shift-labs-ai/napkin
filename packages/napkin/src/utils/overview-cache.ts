@@ -19,13 +19,13 @@ export interface OverviewCacheData<T> {
  * overview` with default options between reads) hits one variant.
  */
 export function loadOverviewCache<T>(
-  configPath: string,
+  napkinDir: string,
   fingerprint: string,
   optionsKey: string,
 ): T | null {
   try {
     const raw = fs.readFileSync(
-      path.join(configPath, OVERVIEW_CACHE_FILE),
+      path.join(napkinDir, OVERVIEW_CACHE_FILE),
       "utf-8",
     );
     const data: OverviewCacheData<T> = JSON.parse(raw);
@@ -38,11 +38,11 @@ export function loadOverviewCache<T>(
 }
 
 export function saveOverviewCache<T>(
-  configPath: string,
+  napkinDir: string,
   data: OverviewCacheData<T>,
 ): void {
   fs.writeFileSync(
-    path.join(configPath, OVERVIEW_CACHE_FILE),
+    path.join(napkinDir, OVERVIEW_CACHE_FILE),
     JSON.stringify(data),
   );
 }

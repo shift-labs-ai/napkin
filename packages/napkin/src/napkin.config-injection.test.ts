@@ -6,7 +6,6 @@ import {
   Napkin,
   type NapkinConfig,
   type NapkinOptions,
-  SIBLING_VAULT_LAYOUT,
 } from "./index.js";
 import { createTempVault } from "./utils/test-helpers.js";
 import { CONFIG_FILE } from "./utils/vault-internals.js";
@@ -25,12 +24,14 @@ const POISON: NapkinConfig = {
   overview: { depth: 1, keywords: 2, collapse: true },
   search: { limit: 1, snippetLines: 0 },
   templates: { folder: "PoisonTemplates" },
+  ignore: ["scratch.md"],
 };
 
 const INJECTED: NapkinConfig = {
   overview: { depth: 2, keywords: 5, collapse: true },
   search: { limit: 7, snippetLines: 0 },
   templates: { folder: "Blueprints" },
+  ignore: [],
 };
 
 const FILES: Record<string, string> = {
@@ -40,6 +41,7 @@ const FILES: Record<string, string> = {
   "notes/deep/deeper/delta.md": "# Delta\nalpha sourdough levain hydration",
   "Blueprints/Code.md": "# {{title}}\ncode template",
   "PoisonTemplates/Poison.md": "# {{title}}\npoison template",
+  "scratch.md": "# Scratch\nscratch pad",
 };
 
 let v: ReturnType<typeof createTempVault>;
@@ -48,8 +50,8 @@ let bare: Napkin;
 
 beforeEach(() => {
   v = createTempVault(FILES, POISON);
-  injected = new Napkin(v.projectPath, { config: INJECTED });
-  bare = new Napkin(v.projectPath);
+  injected = new Napkin(v.root, { config: INJECTED });
+  bare = new Napkin(v.root);
 });
 
 afterEach(() => {
@@ -88,6 +90,11 @@ describe("injected config beats the vault file", () => {
     ).not.toContain("notes/deep");
   });
 
+  test("ignore", () => {
+    expect(injected.fileList()).toContain("scratch.md");
+    expect(bare.fileList()).not.toContain("scratch.md");
+  });
+
   test("configGet reads the injected config", () => {
     expect(injected.configGet("search.limit")).toBe(7);
     expect(bare.configGet("search.limit")).toBe(1);
@@ -96,10 +103,10 @@ describe("injected config beats the vault file", () => {
   test("instances with different configs never share a cached overview", () => {
     // One vault, one overview-cache file, three configurations: the cache
     // key carries the resolved options, so each gets its own entry.
-    const shallow = new Napkin(v.projectPath, {
+    const shallow = new Napkin(v.root, {
       config: { ...INJECTED, overview: { ...INJECTED.overview, depth: 1 } },
     });
-    const deep = new Napkin(v.projectPath, {
+    const deep = new Napkin(v.root, {
       config: { ...INJECTED, overview: { ...INJECTED.overview, depth: 3 } },
     });
 
@@ -118,37 +125,6 @@ describe("injected config beats the vault file", () => {
   });
 });
 
-describe("the vault layout comes from the injected config", () => {
-  test("injected layout overrides the file's", () => {
-    // The file says embedded (no vault key) — .napkin/ is the content root.
-    const sibling = new Napkin(v.projectPath, {
-      config: { ...INJECTED, vault: SIBLING_VAULT_LAYOUT },
-    });
-    expect(sibling.vault.contentPath).toBe(v.projectPath);
-    expect(bare.vault.contentPath).toBe(v.contentPath);
-  });
-
-  test("a file layout does not leak into an injected instance", () => {
-    const siblingVault = createTempVault(FILES, {
-      ...POISON,
-      vault: SIBLING_VAULT_LAYOUT,
-    });
-    try {
-      const embedded = new Napkin(siblingVault.projectPath, {
-        config: INJECTED,
-      });
-      expect(embedded.vault.contentPath).toBe(siblingVault.contentPath);
-      expect(embedded.fileList()).toContain("notes/alpha.md");
-
-      const followsFile = new Napkin(siblingVault.projectPath);
-      expect(followsFile.vault.contentPath).toBe(siblingVault.projectPath);
-      expect(followsFile.fileList()).not.toContain("notes/alpha.md");
-    } finally {
-      siblingVault.cleanup();
-    }
-  });
-});
-
 describe("config.json is never read", () => {
   test("deleting it changes nothing an injected instance does", () => {
     const before = {
@@ -160,7 +136,7 @@ describe("config.json is never read", () => {
 
     // Any surviving read would now either throw or fall back to
     // DEFAULT_CONFIG, whose values differ from every field above.
-    fs.rmSync(path.join(v.contentPath, CONFIG_FILE));
+    fs.rmSync(path.join(v.vault.napkinDir, CONFIG_FILE));
 
     expect(injected.search("alpha").length).toBe(before.search);
     expect(injected.templates()).toEqual(before.templates);
@@ -174,7 +150,7 @@ describe("config.json is never read", () => {
   test("a bare instance on the same vault does read it", () => {
     expect(bare.configGet("templates.folder")).toBe("PoisonTemplates");
     fs.writeFileSync(
-      path.join(v.contentPath, CONFIG_FILE),
+      path.join(v.vault.napkinDir, CONFIG_FILE),
       JSON.stringify({ ...POISON, templates: { folder: "Rewritten" } }),
     );
     expect(bare.configGet("templates.folder")).toBe("Rewritten");
@@ -195,14 +171,14 @@ describe("the injected config is the instance's own", () => {
 
   test("the caller's object is copied, not captured", () => {
     const mutable: NapkinConfig = structuredClone(INJECTED);
-    const n = new Napkin(v.projectPath, { config: mutable });
+    const n = new Napkin(v.root, { config: mutable });
     mutable.search.limit = 99;
     expect(n.config().search.limit).toBe(7);
     expect(Object.isFrozen(mutable)).toBe(false);
   });
 
   test("configSet refuses, and leaves the file untouched", () => {
-    const configFile = path.join(v.contentPath, CONFIG_FILE);
+    const configFile = path.join(v.vault.napkinDir, CONFIG_FILE);
     const before = fs.readFileSync(configFile, "utf-8");
 
     expect(() => injected.configSet("search.limit", "50")).toThrow(
@@ -217,7 +193,7 @@ describe("the injected config is the instance's own", () => {
 
   test("the options parameter is typed by the exported NapkinConfig", () => {
     const options: NapkinOptions = { config: DEFAULT_CONFIG };
-    const n = new Napkin(v.projectPath, options);
+    const n = new Napkin(v.root, options);
     expect(n.config()).toEqual(DEFAULT_CONFIG);
   });
 });

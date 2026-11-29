@@ -1,4 +1,4 @@
-import { parseFrontmatter } from "@shiftlabs/napkin-sdk";
+import { parseFrontmatter } from "@shiftlabs/napkin-engine";
 import matter from "gray-matter";
 
 /**

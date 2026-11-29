@@ -1,5 +1,5 @@
 {
-  "name": "@shiftlabs/napkin-sdk",
+  "name": "@shiftlabs/napkin-engine",
   "version": "0.12.0",
   "description": "Progressive-disclosure engine for agent knowledge: about, map, search and read over any source of notes.",
   "type": "module",
@@ -28,9 +28,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/shift-labs-ai/napkin.git",
-    "directory": "packages/napkin-sdk"
+    "directory": "packages/napkin-engine"
   },
-  "homepage": "https://github.com/shift-labs-ai/napkin/tree/main/packages/napkin-sdk#readme",
+  "homepage": "https://github.com/shift-labs-ai/napkin/tree/main/packages/napkin-engine#readme",
   "bugs": {
     "url": "https://github.com/shift-labs-ai/napkin/issues"
   },

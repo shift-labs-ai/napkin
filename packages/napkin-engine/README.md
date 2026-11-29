@@ -1,4 +1,4 @@
-# @shiftlabs/napkin-sdk
+# @shiftlabs/napkin-engine
 
 The progressive-disclosure engine behind [napkin](https://github.com/shift-labs-ai/napkin).
 It reveals knowledge to an agent in four levels, over any source of notes:
@@ -17,7 +17,7 @@ The engine never touches a filesystem. A **Source** hands it a **Snapshot**;
 where the notes live is the source's business.
 
 ```bash
-npm install @shiftlabs/napkin-sdk
+npm install @shiftlabs/napkin-engine
 ```
 
 ## Usage
@@ -30,7 +30,7 @@ import {
   memorySource,
   read,
   search,
-} from "@shiftlabs/napkin-sdk";
+} from "@shiftlabs/napkin-engine";
 
 const source = memorySource({
   about: "# Team KB\nHow the team ships.",

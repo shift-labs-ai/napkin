@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { parseFrontmatter } from "@shiftlabs/napkin-sdk";
-import { requireFile } from "../utils/files.js";
+import { parseFrontmatter } from "@shiftlabs/napkin-engine";
+import { notePath, requireFile } from "../utils/files.js";
 import type { VaultInfo } from "../utils/vault.js";
 import { readTemplate } from "./templates.js";
 
@@ -34,22 +34,20 @@ export interface DeleteResult {
   permanent: boolean;
 }
 
-export function readFile(vaultPath: string, fileRef: string): ReadResult {
-  const resolved = requireFile(vaultPath, fileRef);
-  const content = fs.readFileSync(path.join(vaultPath, resolved), "utf-8");
+export function readFile(vault: VaultInfo, fileRef: string): ReadResult {
+  const resolved = requireFile(vault, fileRef);
+  const content = fs.readFileSync(path.join(vault.root, resolved), "utf-8");
   return { path: resolved, content };
 }
 
 export function createFile(v: VaultInfo, opts: CreateOptions): CreateResult {
-  let targetPath: string;
-  if (opts.path) {
-    targetPath = opts.path.endsWith(".md") ? opts.path : `${opts.path}.md`;
-  } else {
-    const name = opts.name || "Untitled";
-    targetPath = `${name}.md`;
-  }
+  const requested = opts.path || opts.name || "Untitled";
+  const targetPath = notePath(
+    v,
+    requested.endsWith(".md") ? requested : `${requested}.md`,
+  );
 
-  const fullPath = path.join(v.contentPath, targetPath);
+  const fullPath = path.join(v.root, targetPath);
 
   if (fs.existsSync(fullPath) && !opts.overwrite) {
     throw new Error(
@@ -68,14 +66,14 @@ export function createFile(v: VaultInfo, opts: CreateOptions): CreateResult {
 }
 
 export function appendFile(
-  vaultPath: string,
+  vault: VaultInfo,
   fileRef: string,
   content: string,
   inline?: boolean,
 ): string {
-  const resolved = requireFile(vaultPath, fileRef);
+  const resolved = requireFile(vault, fileRef);
 
-  const fullPath = path.join(vaultPath, resolved);
+  const fullPath = path.join(vault.root, resolved);
   const existing = fs.readFileSync(fullPath, "utf-8");
   const separator = inline ? "" : "\n";
   fs.writeFileSync(fullPath, existing + separator + content);
@@ -84,14 +82,14 @@ export function appendFile(
 }
 
 export function prependFile(
-  vaultPath: string,
+  vault: VaultInfo,
   fileRef: string,
   content: string,
   inline?: boolean,
 ): string {
-  const resolved = requireFile(vaultPath, fileRef);
+  const resolved = requireFile(vault, fileRef);
 
-  const fullPath = path.join(vaultPath, resolved);
+  const fullPath = path.join(vault.root, resolved);
   const existing = fs.readFileSync(fullPath, "utf-8");
   const separator = inline ? "" : "\n";
 
@@ -107,19 +105,21 @@ export function prependFile(
 }
 
 export function moveFile(
-  vaultPath: string,
+  vault: VaultInfo,
   fileRef: string,
   destination: string,
 ): MoveResult {
-  const resolved = requireFile(vaultPath, fileRef);
+  const resolved = requireFile(vault, fileRef);
 
-  let destPath = destination;
-  if (!destPath.endsWith(".md")) {
-    destPath = path.join(destPath, path.basename(resolved));
-  }
+  const destPath = notePath(
+    vault,
+    destination.endsWith(".md")
+      ? destination
+      : path.join(destination, path.basename(resolved)),
+  );
 
-  const srcFull = path.join(vaultPath, resolved);
-  const destFull = path.join(vaultPath, destPath);
+  const srcFull = path.join(vault.root, resolved);
+  const destFull = path.join(vault.root, destPath);
   fs.mkdirSync(path.dirname(destFull), { recursive: true });
   fs.renameSync(srcFull, destFull);
 
@@ -127,34 +127,34 @@ export function moveFile(
 }
 
 export function renameFile(
-  vaultPath: string,
+  vault: VaultInfo,
   fileRef: string,
   newName: string,
 ): MoveResult {
-  const resolved = requireFile(vaultPath, fileRef);
+  const resolved = requireFile(vault, fileRef);
 
   const name = newName.endsWith(".md") ? newName : `${newName}.md`;
-  const destPath = path.join(path.dirname(resolved), name);
-  const srcFull = path.join(vaultPath, resolved);
-  const destFull = path.join(vaultPath, destPath);
+  const destPath = notePath(vault, path.join(path.dirname(resolved), name));
+  const srcFull = path.join(vault.root, resolved);
+  const destFull = path.join(vault.root, destPath);
   fs.renameSync(srcFull, destFull);
 
   return { from: resolved, to: destPath };
 }
 
 export function deleteFile(
-  vaultPath: string,
+  vault: VaultInfo,
   fileRef: string,
   permanent?: boolean,
 ): DeleteResult {
-  const resolved = requireFile(vaultPath, fileRef);
+  const resolved = requireFile(vault, fileRef);
 
-  const fullPath = path.join(vaultPath, resolved);
+  const fullPath = path.join(vault.root, resolved);
 
   if (permanent) {
     fs.unlinkSync(fullPath);
   } else {
-    const trashDir = path.join(vaultPath, ".trash");
+    const trashDir = path.join(vault.root, ".trash");
     fs.mkdirSync(trashDir, { recursive: true });
     const trashPath = path.join(trashDir, path.basename(resolved));
     fs.renameSync(fullPath, trashPath);

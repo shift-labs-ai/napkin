@@ -3,8 +3,9 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { addTemplate } from "../core/init.js";
+import { DEFAULT_CONFIG } from "../utils/config.js";
 import { EXIT_ERROR } from "../utils/exit-codes.js";
-import { captureJson } from "../utils/test-helpers.js";
+import { captureExit, captureJson } from "../utils/test-helpers.js";
 import { init } from "./init.js";
 
 let tmpDir: string;
@@ -18,7 +19,7 @@ afterEach(() => {
 });
 
 describe("init command", () => {
-  test("creates .napkin/ with a sibling-layout config and no .obsidian/", async () => {
+  test("creates .napkin/ with the default config and no .obsidian/", async () => {
     const data = await captureJson(() => init({ json: true, path: tmpDir }));
     expect(data.created).toBe(true);
 
@@ -28,16 +29,24 @@ describe("init command", () => {
       true,
     );
 
-    // Config has vault.root pointing to parent
+    // The defaults, and nothing about where content lives: root is root
     const config = JSON.parse(
       fs.readFileSync(path.join(tmpDir, ".napkin", "config.json"), "utf-8"),
     );
-    expect(config.vault).toEqual({ root: ".." });
+    expect(config).toEqual(DEFAULT_CONFIG);
 
     // napkin writes no Obsidian configuration, beside or inside .napkin/
     expect(fs.existsSync(path.join(tmpDir, ".obsidian"))).toBe(false);
     expect(fs.existsSync(path.join(tmpDir, ".napkin", ".obsidian"))).toBe(
       false,
+    );
+  });
+
+  test("initializes the global --vault when --path is absent", async () => {
+    const data = await captureJson(() => init({ json: true, vault: tmpDir }));
+    expect(data.created).toBe(true);
+    expect(fs.existsSync(path.join(tmpDir, ".napkin", "config.json"))).toBe(
+      true,
     );
   });
 
@@ -139,7 +148,7 @@ describe("init command", () => {
     const config = JSON.parse(
       fs.readFileSync(path.join(tmpDir, ".napkin", "config.json"), "utf-8"),
     );
-    expect(config.vault).toEqual({ root: ".." });
+    expect(config).toEqual(DEFAULT_CONFIG);
 
     // Existing .obsidian/ is left exactly as it was
     expect(fs.readdirSync(path.join(tmpDir, ".obsidian"))).toEqual([
@@ -157,18 +166,9 @@ describe("init command", () => {
   });
 
   test("rejects invalid template name", async () => {
-    const orig = process.exit;
-    let exitCode: number | undefined;
-    (process as unknown as Record<string, unknown>).exit = (code: number) => {
-      exitCode = code;
-      throw new Error("exit");
-    };
-    try {
-      await init({ json: true, path: tmpDir, template: "doesnotexist" });
-    } catch {
-      // expected
-    }
-    (process as unknown as Record<string, unknown>).exit = orig;
+    const exitCode = await captureExit(() =>
+      init({ json: true, path: tmpDir, template: "doesnotexist" }),
+    );
     expect(exitCode).toBe(EXIT_ERROR);
   });
 
@@ -214,7 +214,7 @@ describe("init command", () => {
     );
   });
 
-  test("sibling layout is default", async () => {
+  test("content lives at the root; .napkin/ holds config only", async () => {
     await init({ quiet: true, path: tmpDir, template: "coding" });
 
     // .napkin/ holds config only
