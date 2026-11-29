@@ -1,6 +1,6 @@
 {
   "name": "@shiftlabs/napkin-engine",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Progressive-disclosure engine for agent knowledge: about, map, search and read over any source of notes.",
   "type": "module",
   "main": "dist/index.js",
