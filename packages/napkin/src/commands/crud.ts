@@ -20,7 +20,7 @@ export async function read(
 
   const n = new Napkin(cliRoot(opts.vault));
 
-  const result = orFileNotFound(n.vault.root, fileRef, (ref) => n.read(ref));
+  const result = orFileNotFound(n.vault, fileRef, (ref) => n.read(ref));
 
   output(opts, {
     json: () => result,
@@ -93,7 +93,7 @@ export async function append(
   const content = opts.content;
 
   const n = new Napkin(cliRoot(opts.vault));
-  const resolved = orFileNotFound(n.vault.root, opts.file, (ref) =>
+  const resolved = orFileNotFound(n.vault, opts.file, (ref) =>
     n.append(ref, content, opts.inline),
   );
 
@@ -126,7 +126,7 @@ export async function prepend(
   const content = opts.content;
 
   const n = new Napkin(cliRoot(opts.vault));
-  const resolved = orFileNotFound(n.vault.root, opts.file, (ref) =>
+  const resolved = orFileNotFound(n.vault, opts.file, (ref) =>
     n.prepend(ref, content, opts.inline),
   );
 
@@ -151,9 +151,7 @@ export async function move(
   const to = opts.to;
 
   const n = new Napkin(cliRoot(opts.vault));
-  const result = orFileNotFound(n.vault.root, opts.file, (ref) =>
-    n.move(ref, to),
-  );
+  const result = orFileNotFound(n.vault, opts.file, (ref) => n.move(ref, to));
 
   output(opts, {
     json: () => result,
@@ -176,7 +174,7 @@ export async function rename(
   const name = opts.name;
 
   const n = new Napkin(cliRoot(opts.vault));
-  const result = orFileNotFound(n.vault.root, opts.file, (ref) =>
+  const result = orFileNotFound(n.vault, opts.file, (ref) =>
     n.rename(ref, name),
   );
 
@@ -196,7 +194,7 @@ export async function del(
 
   const n = new Napkin(cliRoot(opts.vault));
 
-  const result = orFileNotFound(n.vault.root, opts.file, (ref) =>
+  const result = orFileNotFound(n.vault, opts.file, (ref) =>
     n.delete(ref, opts.permanent),
   );
 

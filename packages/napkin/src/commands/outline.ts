@@ -23,9 +23,7 @@ export async function outline(
 
   const n = new Napkin(cliRoot(opts.vault));
 
-  const headings = orFileNotFound(n.vault.root, opts.file, (ref) =>
-    n.outline(ref),
-  );
+  const headings = orFileNotFound(n.vault, opts.file, (ref) => n.outline(ref));
 
   output(opts, {
     json: () => (opts.total ? { total: headings.length } : { headings }),

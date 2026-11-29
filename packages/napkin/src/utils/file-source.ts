@@ -53,13 +53,13 @@ export class FileSource implements Source {
 
   /** The current revision, from file stamps alone; reads no content. */
   revision(): string {
-    return computeFingerprint(this.vault.root);
+    return computeFingerprint(this.vault);
   }
 
   snapshot(): Snapshot {
     const { root } = this.vault;
     const templatesFolder = effectiveConfig(this.vault).templates.folder;
-    const files = listFiles(root, { ext: "md" });
+    const files = listFiles(this.vault, { ext: "md" });
     const resolve = buildLinkResolver(files);
 
     const stamps: FileStamp[] = [];

@@ -24,7 +24,7 @@ afterEach(() => {
 
 describe("saveSearchCache / loadSearchCache", () => {
   test("round-trips cache data", () => {
-    const fingerprint = computeFingerprint(vault.root);
+    const fingerprint = computeFingerprint(vault.vault);
     const data = {
       fingerprint,
       index: '{"serialized":"index"}',
@@ -108,7 +108,7 @@ describe("minisearch cache migration", () => {
     );
 
     saveSearchCache(vault.vault.napkinDir, {
-      fingerprint: computeFingerprint(vault.root),
+      fingerprint: computeFingerprint(vault.vault),
       index: JSON.stringify(legacy), // the old serialization call
       docs: files.map((file, id) => ({
         id,

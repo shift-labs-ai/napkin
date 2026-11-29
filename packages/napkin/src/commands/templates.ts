@@ -82,7 +82,7 @@ export async function templateInsert(
     result = n.templateInsert(templateName, targetFile);
   } catch (e: unknown) {
     if ((e as Error).message.includes("File not found")) {
-      fileNotFound(targetFile, suggestFile(n.vault.root, targetFile));
+      fileNotFound(targetFile, suggestFile(n.vault, targetFile));
     } else {
       error((e as Error).message);
     }

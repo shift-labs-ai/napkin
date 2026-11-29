@@ -6,17 +6,18 @@ import {
   removeProperty as removeProp,
   setProperty as setProp,
 } from "../utils/frontmatter.js";
+import type { VaultInfo } from "../utils/vault.js";
 
 export function collectProperties(
-  vaultPath: string,
+  vault: VaultInfo,
   fileFilter?: string,
 ): Map<string, number> {
   const propCounts = new Map<string, number>();
 
-  const files = selectNotes(vaultPath, fileFilter);
+  const files = selectNotes(vault, fileFilter);
 
   for (const file of files) {
-    const content = fs.readFileSync(path.join(vaultPath, file), "utf-8");
+    const content = fs.readFileSync(path.join(vault.root, file), "utf-8");
     const { properties } = parseFrontmatter(content);
     for (const key of Object.keys(properties)) {
       propCounts.set(key, (propCounts.get(key) || 0) + 1);
@@ -27,14 +28,14 @@ export function collectProperties(
 }
 
 export function setProperty(
-  vaultPath: string,
+  vault: VaultInfo,
   fileRef: string,
   name: string,
   value: string,
 ): { path: string; property: string; value: unknown } {
-  const resolved = requireFile(vaultPath, fileRef);
+  const resolved = requireFile(vault, fileRef);
 
-  const fullPath = path.join(vaultPath, resolved);
+  const fullPath = path.join(vault.root, resolved);
   const content = fs.readFileSync(fullPath, "utf-8");
 
   let parsedValue: unknown = value;
@@ -50,13 +51,13 @@ export function setProperty(
 }
 
 export function removeProperty(
-  vaultPath: string,
+  vault: VaultInfo,
   fileRef: string,
   name: string,
 ): { path: string; removed: string } {
-  const resolved = requireFile(vaultPath, fileRef);
+  const resolved = requireFile(vault, fileRef);
 
-  const fullPath = path.join(vaultPath, resolved);
+  const fullPath = path.join(vault.root, resolved);
   const content = fs.readFileSync(fullPath, "utf-8");
   const updated = removeProp(content, name);
   fs.writeFileSync(fullPath, updated);
@@ -65,13 +66,13 @@ export function removeProperty(
 }
 
 export function readProperty(
-  vaultPath: string,
+  vault: VaultInfo,
   fileRef: string,
   name: string,
 ): { property: string; value: unknown } {
-  const resolved = requireFile(vaultPath, fileRef);
+  const resolved = requireFile(vault, fileRef);
 
-  const fullPath = path.join(vaultPath, resolved);
+  const fullPath = path.join(vault.root, resolved);
   const content = fs.readFileSync(fullPath, "utf-8");
   const { properties: props } = parseFrontmatter(content);
 

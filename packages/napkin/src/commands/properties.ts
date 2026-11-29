@@ -63,7 +63,7 @@ export async function propertySet(
   const value = opts.value;
 
   const n = new Napkin(cliRoot(opts.vault));
-  const result = orFileNotFound(n.vault.root, opts.file, (ref) =>
+  const result = orFileNotFound(n.vault, opts.file, (ref) =>
     n.propertySet(ref, name, value),
   );
 
@@ -89,7 +89,7 @@ export async function propertyRemove(
   const name = opts.name;
 
   const n = new Napkin(cliRoot(opts.vault));
-  const result = orFileNotFound(n.vault.root, opts.file, (ref) =>
+  const result = orFileNotFound(n.vault, opts.file, (ref) =>
     n.propertyRemove(ref, name),
   );
 
@@ -114,7 +114,7 @@ export async function propertyRead(
   const name = opts.name;
 
   const n = new Napkin(cliRoot(opts.vault));
-  const result = orFileNotFound(n.vault.root, opts.file, (ref) =>
+  const result = orFileNotFound(n.vault, opts.file, (ref) =>
     n.propertyGet(ref, name),
   );
 

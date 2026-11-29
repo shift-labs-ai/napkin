@@ -37,7 +37,8 @@ Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
 - `src/utils/output.ts` — Chalk output helpers, triple output (json/quiet/human)
 - `src/utils/exit-codes.ts` — Standardized exit codes
 - `src/utils/vault.ts` — `openVault(root)` (root is root, `.napkin/` inside it) and `cliRoot` (the CLI's nearest-`.napkin/` lookup)
-- `src/utils/vault-internals.ts` — Owner of napkin-internal files + skip directories
+- `src/utils/vault-internals.ts` — Owner of napkin-internal file names (`.napkin/`, config, caches)
+- `src/utils/ignore.ts` — The content filter every walker asks: `DEFAULT_IGNORE` + the config's `ignore` patterns (gitignore syntax)
 - `src/utils/files.ts` — File listing, resolution (wikilink-style name or exact path)
 - `src/utils/frontmatter.ts` — set/remove frontmatter properties (parsing is the SDK's)
 - `src/utils/config.ts` — Unified config (load/save/update)
@@ -66,7 +67,8 @@ root/
 
 - **Output triple**: Every command supports `--json`, `--quiet`, and human-readable output
 - **Root is root**: `new Napkin(root)` takes the root as given, no walking up and no layouts; only the CLI, without `--vault`, looks up from cwd for the nearest `.napkin/` (as git finds `.git/`)
-- **`.napkin/` holds config + caches**: `config.json` and the auto-managed search/overview caches; never content, skipped by every walker
+- **`.napkin/` holds config + caches**: `config.json` and the auto-managed search/overview caches; never content
+- **One content filter**: `ignoreFilter(vault)` decides what is not content for listing, the map, search, resolution, the fingerprint and size; core functions take the `VaultInfo`, never a bare path, so none can bypass it
 - **Fingerprint caching**: search and overview cache their results keyed by vault file mtimes — any file change invalidates; caches are safe to delete
 - **Search engine**: `@shift-labs/ferrosearch`, used by the SDK — native, MiniSearch-compatible (index format included); `minisearch` remains a devDependency of napkin KB as the cache-migration test oracle
 - **File resolution**: positional `<file>` or `--file` resolves by name (like wikilinks), `--path` requires exact path from vault root

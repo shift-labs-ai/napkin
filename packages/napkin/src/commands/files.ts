@@ -22,7 +22,7 @@ export async function file(
 
   const n = new Napkin(cliRoot(opts.vault));
 
-  const info = orFileNotFound(n.vault.root, fileRef, (ref) => n.fileInfo(ref));
+  const info = orFileNotFound(n.vault, fileRef, (ref) => n.fileInfo(ref));
 
   output(opts, {
     json: () => info,

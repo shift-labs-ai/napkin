@@ -67,8 +67,8 @@ see the [CLI reference](packages/napkin/README.md).
 ## A vault is a folder
 
 Point napkin at a directory, and that directory is the vault. Every markdown
-file under it is a note, and `.napkin/` inside it holds napkin's config and
-caches. Nothing else decides where content lives.
+file under it is a note unless the vault's ignore list says otherwise, and
+`.napkin/` inside it holds napkin's config and caches.
 
 ```
 acme-kb/                 ← the root: new Napkin("acme-kb"), napkin --vault acme-kb
@@ -83,6 +83,11 @@ acme-kb/                 ← the root: new Napkin("acme-kb"), napkin --vault acm
 │   └── rollback.md
 └── Templates/           ← note shapes: searchable, kept off the map
 ```
+
+Hidden entries and dependency folders (`node_modules/`, `venv/`, …) are
+ignored by default, and a vault adds its own exclusions, or re-includes a
+default with `!`, through `ignore` patterns in gitignore syntax
+([configuration](docs/configuration.md#ignore)).
 
 The notes stay plain markdown, with frontmatter, `#tags` and `[[wikilinks]]`,
 so the folder still opens in Obsidian or any editor. Without `--vault`, the CLI

@@ -20,32 +20,32 @@ afterEach(() => {
 
 describe("computeFingerprint", () => {
   test("returns consistent fingerprint for same files", () => {
-    const fp1 = computeFingerprint(vault.root);
-    const fp2 = computeFingerprint(vault.root);
+    const fp1 = computeFingerprint(vault.vault);
+    const fp2 = computeFingerprint(vault.vault);
     expect(fp1).toBe(fp2);
   });
 
   test("changes when a file is added", () => {
-    const fp1 = computeFingerprint(vault.root);
+    const fp1 = computeFingerprint(vault.vault);
     fs.writeFileSync(path.join(vault.root, "new.md"), "# New");
-    const fp2 = computeFingerprint(vault.root);
+    const fp2 = computeFingerprint(vault.vault);
     expect(fp1).not.toBe(fp2);
   });
 
   test("changes when a file is modified", () => {
-    const fp1 = computeFingerprint(vault.root);
+    const fp1 = computeFingerprint(vault.vault);
     // Ensure mtime changes (some filesystems have 1s resolution)
     const filePath = path.join(vault.root, "README.md");
     const futureTime = Date.now() + 2000;
     fs.utimesSync(filePath, futureTime / 1000, futureTime / 1000);
-    const fp2 = computeFingerprint(vault.root);
+    const fp2 = computeFingerprint(vault.vault);
     expect(fp1).not.toBe(fp2);
   });
 
   test("changes when a file is deleted", () => {
-    const fp1 = computeFingerprint(vault.root);
+    const fp1 = computeFingerprint(vault.vault);
     fs.unlinkSync(path.join(vault.root, "README.md"));
-    const fp2 = computeFingerprint(vault.root);
+    const fp2 = computeFingerprint(vault.vault);
     expect(fp1).not.toBe(fp2);
   });
 });

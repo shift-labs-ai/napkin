@@ -19,15 +19,21 @@ export interface NapkinConfig {
   templates: {
     folder: string;
   };
+  /**
+   * gitignore-style patterns for what under the root is not content,
+   * applied after DEFAULT_IGNORE: they add to it, and `!` re-includes.
+   */
+  ignore: string[];
 }
 
-/** The engine's own defaults, plus the vault's templates folder. */
+/** The engine's own defaults, plus the vault's templates folder and ignore list. */
 export const DEFAULT_CONFIG: NapkinConfig = {
   overview: { ...MAP_DEFAULTS },
   search: { ...SEARCH_DEFAULTS },
   templates: {
     folder: "Templates",
   },
+  ignore: [],
 };
 
 /**

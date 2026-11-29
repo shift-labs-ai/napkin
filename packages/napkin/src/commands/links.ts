@@ -24,9 +24,7 @@ export async function backlinks(
 
   const n = new Napkin(cliRoot(opts.vault));
 
-  const links = orFileNotFound(n.vault.root, opts.file, (ref) =>
-    n.linksBack(ref),
-  );
+  const links = orFileNotFound(n.vault, opts.file, (ref) => n.linksBack(ref));
 
   output(opts, {
     json: () => (opts.total ? { total: links.length } : { backlinks: links }),
@@ -47,9 +45,7 @@ export async function links(
 
   const n = new Napkin(cliRoot(opts.vault));
 
-  const outgoing = orFileNotFound(n.vault.root, opts.file, (ref) =>
-    n.linksOut(ref),
-  );
+  const outgoing = orFileNotFound(n.vault, opts.file, (ref) => n.linksOut(ref));
 
   output(opts, {
     json: () => (opts.total ? { total: outgoing.length } : { links: outgoing }),

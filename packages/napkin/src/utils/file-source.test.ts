@@ -66,7 +66,7 @@ describe("FileSource maps a vault onto a snapshot", () => {
   });
 
   test("the revision is the vault fingerprint", () => {
-    expect(snapshot.revision).toBe(computeFingerprint(v.root));
+    expect(snapshot.revision).toBe(computeFingerprint(v.vault));
     expect(new FileSource(v.vault).revision()).toBe(snapshot.revision);
   });
 });

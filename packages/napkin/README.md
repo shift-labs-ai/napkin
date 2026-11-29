@@ -153,8 +153,8 @@ See [`bench/README.md`](https://github.com/shift-labs-ai/napkin/blob/main/bench/
 ## Vault Structure
 
 The vault is the root you point napkin at: every markdown file under it is a
-note, and `<root>/.napkin/` holds config and caches. There is nothing else to
-configure about where content lives.
+note unless the ignore list says otherwise, and `<root>/.napkin/` holds config
+and caches.
 
 ```
 my-vault/
@@ -166,6 +166,11 @@ my-vault/
   architecture/
   Templates/                # Note templates
 ```
+
+What is not content is one list, in gitignore syntax: hidden entries and
+dependency folders (`node_modules/`, `venv/`, …) by default, plus the vault's
+own `ignore` patterns from config — `["/build/", "drafts/", "!.github/"]`. See
+[configuration](../../docs/configuration.md#ignore).
 
 `new Napkin(root)` takes the root as given. The CLI, without `--vault`, uses
 the nearest directory at or above the current one that holds `.napkin/`, so

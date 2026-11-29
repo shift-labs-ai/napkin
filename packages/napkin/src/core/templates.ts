@@ -10,7 +10,7 @@ function getTemplateFolder(vault: VaultInfo): string {
 
 export function listTemplates(v: VaultInfo): string[] {
   const folder = getTemplateFolder(v);
-  return listFiles(v.root, { folder, ext: "md" }).map((f) =>
+  return listFiles(v, { folder, ext: "md" }).map((f) =>
     path.basename(f, ".md"),
   );
 }
@@ -21,8 +21,7 @@ export function listTemplates(v: VaultInfo): string[] {
  */
 function resolveTemplate(v: VaultInfo, name: string): string {
   const folder = getTemplateFolder(v);
-  const resolved =
-    resolveFile(v.root, `${folder}/${name}`) || resolveFile(v.root, name);
+  const resolved = resolveFile(v, `${folder}/${name}`) || resolveFile(v, name);
   if (resolved) return resolved;
   throw new Error(
     `Template not found: ${name}. Available: ${listTemplates(v).slice(0, 3).join(", ")}`,
@@ -61,7 +60,7 @@ export function insertTemplate(
 ): { file: string; template: string; inserted: boolean } {
   const templateResolved = resolveTemplate(v, templateName);
 
-  const targetResolved = requireFile(v.root, fileRef);
+  const targetResolved = requireFile(v, fileRef);
 
   const title = path.basename(targetResolved, ".md");
   let templateContent = fs.readFileSync(

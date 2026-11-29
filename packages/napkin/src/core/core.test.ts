@@ -36,79 +36,79 @@ afterEach(() => {
 
 describe("core throws on file not found", () => {
   test("readFile throws with prefix", () => {
-    expect(() => readFile(v.root, "nonexistent")).toThrow(
+    expect(() => readFile(v.vault, "nonexistent")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("appendFile throws with prefix", () => {
-    expect(() => appendFile(v.root, "nonexistent", "text")).toThrow(
+    expect(() => appendFile(v.vault, "nonexistent", "text")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("prependFile throws with prefix", () => {
-    expect(() => prependFile(v.root, "nonexistent", "text")).toThrow(
+    expect(() => prependFile(v.vault, "nonexistent", "text")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("moveFile throws with prefix", () => {
-    expect(() => moveFile(v.root, "nonexistent", "dest")).toThrow(
+    expect(() => moveFile(v.vault, "nonexistent", "dest")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("renameFile throws with prefix", () => {
-    expect(() => renameFile(v.root, "nonexistent", "new")).toThrow(
+    expect(() => renameFile(v.vault, "nonexistent", "new")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("deleteFile throws with prefix", () => {
-    expect(() => deleteFile(v.root, "nonexistent")).toThrow(
+    expect(() => deleteFile(v.vault, "nonexistent")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("getFileInfoResolved throws with prefix", () => {
-    expect(() => getFileInfoResolved(v.root, "nonexistent")).toThrow(
+    expect(() => getFileInfoResolved(v.vault, "nonexistent")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("getFolderInfo throws with prefix", () => {
-    expect(() => getFolderInfo(v.root, "nonexistent")).toThrow(
+    expect(() => getFolderInfo(v.vault, "nonexistent")).toThrow(
       "Folder not found: nonexistent",
     );
   });
 
   test("getOutline throws with prefix", () => {
-    expect(() => getOutline(v.root, "nonexistent")).toThrow(
+    expect(() => getOutline(v.vault, "nonexistent")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("getWordCount throws with prefix", () => {
-    expect(() => getWordCount(v.root, "nonexistent")).toThrow(
+    expect(() => getWordCount(v.vault, "nonexistent")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("setProperty throws with prefix", () => {
-    expect(() => setProperty(v.root, "nonexistent", "key", "val")).toThrow(
+    expect(() => setProperty(v.vault, "nonexistent", "key", "val")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("removeProperty throws with prefix", () => {
-    expect(() => removeProperty(v.root, "nonexistent", "key")).toThrow(
+    expect(() => removeProperty(v.vault, "nonexistent", "key")).toThrow(
       "File not found: nonexistent",
     );
   });
 
   test("readProperty throws with prefix", () => {
-    expect(() => readProperty(v.root, "nonexistent", "key")).toThrow(
+    expect(() => readProperty(v.vault, "nonexistent", "key")).toThrow(
       "File not found: nonexistent",
     );
   });
@@ -183,25 +183,25 @@ describe("scaffoldVault", () => {
 
 describe("property operations", () => {
   test("setProperty parses boolean values", () => {
-    const result = setProperty(v.root, "Projects/note.md", "draft", "true");
+    const result = setProperty(v.vault, "Projects/note.md", "draft", "true");
     expect(result.value).toBe(true);
   });
 
   test("setProperty parses number values", () => {
-    const result = setProperty(v.root, "Projects/note.md", "priority", "42");
+    const result = setProperty(v.vault, "Projects/note.md", "priority", "42");
     expect(result.value).toBe(42);
   });
 
   test("readProperty returns null for missing property", () => {
-    const result = readProperty(v.root, "Projects/note.md", "nonexistent");
+    const result = readProperty(v.vault, "Projects/note.md", "nonexistent");
     expect(result.value).toBeNull();
   });
 
   test("removeProperty returns removed key", () => {
-    const result = removeProperty(v.root, "Projects/note.md", "title");
+    const result = removeProperty(v.vault, "Projects/note.md", "title");
     expect(result.removed).toBe("title");
 
-    const check = readProperty(v.root, "Projects/note.md", "title");
+    const check = readProperty(v.vault, "Projects/note.md", "title");
     expect(check.value).toBeNull();
   });
 });

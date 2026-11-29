@@ -24,12 +24,14 @@ const POISON: NapkinConfig = {
   overview: { depth: 1, keywords: 2, collapse: true },
   search: { limit: 1, snippetLines: 0 },
   templates: { folder: "PoisonTemplates" },
+  ignore: ["scratch.md"],
 };
 
 const INJECTED: NapkinConfig = {
   overview: { depth: 2, keywords: 5, collapse: true },
   search: { limit: 7, snippetLines: 0 },
   templates: { folder: "Blueprints" },
+  ignore: [],
 };
 
 const FILES: Record<string, string> = {
@@ -39,6 +41,7 @@ const FILES: Record<string, string> = {
   "notes/deep/deeper/delta.md": "# Delta\nalpha sourdough levain hydration",
   "Blueprints/Code.md": "# {{title}}\ncode template",
   "PoisonTemplates/Poison.md": "# {{title}}\npoison template",
+  "scratch.md": "# Scratch\nscratch pad",
 };
 
 let v: ReturnType<typeof createTempVault>;
@@ -85,6 +88,11 @@ describe("injected config beats the vault file", () => {
     expect(
       injected.overview({ depth: 1 }).overview.map((f) => f.path),
     ).not.toContain("notes/deep");
+  });
+
+  test("ignore", () => {
+    expect(injected.fileList()).toContain("scratch.md");
+    expect(bare.fileList()).not.toContain("scratch.md");
   });
 
   test("configGet reads the injected config", () => {

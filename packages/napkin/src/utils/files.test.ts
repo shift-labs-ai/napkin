@@ -27,12 +27,12 @@ afterEach(() => {
 
 describe("listFiles", () => {
   test("lists all files", () => {
-    const files = listFiles(vault.root);
+    const files = listFiles(vault.vault);
     expect(files.length).toBe(8);
   });
 
   test("filters by extension", () => {
-    const files = listFiles(vault.root, { ext: "md" });
+    const files = listFiles(vault.vault, { ext: "md" });
     expect(files.length).toBe(7);
     for (const f of files) {
       expect(f).toEndWith(".md");
@@ -40,7 +40,7 @@ describe("listFiles", () => {
   });
 
   test("filters by folder", () => {
-    const files = listFiles(vault.root, { folder: "Projects" });
+    const files = listFiles(vault.vault, { folder: "Projects" });
     expect(files.length).toBe(2);
     for (const f of files) {
       expect(f).toMatch(/^Projects\//);
@@ -48,43 +48,43 @@ describe("listFiles", () => {
   });
 
   test("returns empty for nonexistent folder", () => {
-    const files = listFiles(vault.root, { folder: "Nope" });
+    const files = listFiles(vault.vault, { folder: "Nope" });
     expect(files).toEqual([]);
   });
 });
 
 describe("listFolders", () => {
   test("lists folders", () => {
-    const folders = listFolders(vault.root);
+    const folders = listFolders(vault.vault);
     expect(folders).toContain("Projects");
     expect(folders).toContain("Resources");
     expect(folders).toContain("Templates");
   });
 
   test("filters by parent folder", () => {
-    const folders = listFolders(vault.root, "Resources");
+    const folders = listFolders(vault.vault, "Resources");
     expect(folders).toEqual(["Resources/Runbooks"]);
   });
 });
 
 describe("resolveFile", () => {
   test("resolves by exact path", () => {
-    const result = resolveFile(vault.root, "README.md");
+    const result = resolveFile(vault.vault, "README.md");
     expect(result).toBe("README.md");
   });
 
   test("resolves by wikilink name", () => {
-    const result = resolveFile(vault.root, "Active Projects");
+    const result = resolveFile(vault.vault, "Active Projects");
     expect(result).toBe("Projects/Active Projects.md");
   });
 
   test("resolves case-insensitively", () => {
-    const result = resolveFile(vault.root, "active projects");
+    const result = resolveFile(vault.vault, "active projects");
     expect(result).toBe("Projects/Active Projects.md");
   });
 
   test("returns null for missing file", () => {
-    const result = resolveFile(vault.root, "nonexistent-file");
+    const result = resolveFile(vault.vault, "nonexistent-file");
     expect(result).toBeNull();
   });
 });
@@ -94,16 +94,16 @@ describe(".napkin/ beside the notes", () => {
     expect(fs.existsSync(path.join(vault.root, ".napkin", "config.json"))).toBe(
       true,
     );
-    expect(listFiles(vault.root).some((f) => f.startsWith(".napkin"))).toBe(
+    expect(listFiles(vault.vault).some((f) => f.startsWith(".napkin"))).toBe(
       false,
     );
-    expect(listFolders(vault.root)).not.toContain(".napkin");
+    expect(listFolders(vault.vault)).not.toContain(".napkin");
   });
 });
 
 describe("getFileInfo", () => {
   test("returns file info", () => {
-    const info = getFileInfo(vault.root, "README.md");
+    const info = getFileInfo(vault.vault, "README.md");
     expect(info.name).toBe("README");
     expect(info.extension).toBe("md");
     expect(info.size).toBeGreaterThan(0);

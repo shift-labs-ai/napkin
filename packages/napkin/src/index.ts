@@ -30,4 +30,5 @@ export type { VaultTemplate } from "./templates/types.js";
 export type { NapkinConfig } from "./utils/config.js";
 export { DEFAULT_CONFIG } from "./utils/config.js";
 export { FileSource } from "./utils/file-source.js";
+export { DEFAULT_IGNORE } from "./utils/ignore.js";
 export type { VaultInfo } from "./utils/vault.js";

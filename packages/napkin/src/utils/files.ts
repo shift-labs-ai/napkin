@@ -1,6 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { isSkipped } from "./vault-internals.js";
+import { ignoreFilter } from "./ignore.js";
+import type { VaultInfo } from "./vault.js";
 
 export interface FileInfo {
   path: string;
@@ -16,81 +17,73 @@ export interface ListFilesOptions {
   ext?: string;
 }
 
-/** Recursively list the files in a vault, passing over what `isSkipped` names. */
-export function listFiles(
-  vaultPath: string,
-  opts?: ListFilesOptions,
-): string[] {
-  const results: string[] = [];
+/**
+ * Every entry under `folder` (or the root) that the vault's ignore filter
+ * keeps, as root-relative paths; ignored directories are not entered.
+ */
+function walk(
+  vault: VaultInfo,
+  folder: string | undefined,
+  visit: (rel: string, entry: fs.Dirent) => void,
+): void {
+  const ignored = ignoreFilter(vault);
+  if (folder && ignored(folder, true)) return;
+  const start = folder ? path.join(vault.root, folder) : vault.root;
+  if (!fs.existsSync(start)) return;
 
-  const baseDir = opts?.folder ? path.join(vaultPath, opts.folder) : vaultPath;
-  if (!fs.existsSync(baseDir)) return results;
-
-  const collectFile = (name: string, fullPath: string) => {
-    if (opts?.ext && path.extname(name).slice(1) !== opts.ext) return;
-    results.push(path.relative(vaultPath, fullPath));
-  };
-
-  const visit = (dir: string, entry: fs.Dirent) => {
-    if (isSkipped(entry.name)) return;
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      walk(fullPath);
-    } else if (entry.isFile()) {
-      collectFile(entry.name, fullPath);
-    }
-  };
-
-  function walk(dir: string) {
+  const descend = (dir: string) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      visit(dir, entry);
+      const full = path.join(dir, entry.name);
+      const rel = path.relative(vault.root, full);
+      if (ignored(rel, entry.isDirectory())) continue;
+      visit(rel, entry);
+      if (entry.isDirectory()) descend(full);
     }
-  }
+  };
+  descend(start);
+}
 
-  walk(baseDir);
+/** The vault's files under `opts.folder`, optionally of one extension, sorted. */
+export function listFiles(vault: VaultInfo, opts?: ListFilesOptions): string[] {
+  const results: string[] = [];
+  walk(vault, opts?.folder, (rel, entry) => {
+    if (!entry.isFile()) return;
+    if (opts?.ext && path.extname(entry.name).slice(1) !== opts.ext) return;
+    results.push(rel);
+  });
   return results.sort();
 }
 
-/** Recursively list the folders in a vault, passing over what `isSkipped` names. */
-export function listFolders(
-  vaultPath: string,
-  parentFolder?: string,
-): string[] {
+/** The vault's folders under `parentFolder`, sorted. */
+export function listFolders(vault: VaultInfo, parentFolder?: string): string[] {
   const results: string[] = [];
-
-  const baseDir = parentFolder ? path.join(vaultPath, parentFolder) : vaultPath;
-  if (!fs.existsSync(baseDir)) return results;
-
-  function walk(dir: string) {
-    const entries = fs.readdirSync(dir, { withFileTypes: true });
-    for (const entry of entries) {
-      if (isSkipped(entry.name)) continue;
-      const fullPath = path.join(dir, entry.name);
-      if (entry.isDirectory()) {
-        results.push(path.relative(vaultPath, fullPath));
-        walk(fullPath);
-      }
-    }
-  }
-
-  walk(baseDir);
+  walk(vault, parentFolder, (rel, entry) => {
+    if (entry.isDirectory()) results.push(rel);
+  });
   return results.sort();
+}
+
+/** The total size in bytes of `files`, root-relative paths in the vault. */
+export function totalSize(vault: VaultInfo, files: string[]): number {
+  let size = 0;
+  for (const f of files) size += fs.statSync(path.join(vault.root, f)).size;
+  return size;
 }
 
 /**
  * Find all .md files matching a wikilink-style name or exact path.
  */
-function findMatches(vaultPath: string, fileRef: string): string[] {
+function findMatches(vault: VaultInfo, fileRef: string): string[] {
   // Exact path
   if (fileRef.includes("/") || fileRef.endsWith(".md")) {
     const ref = fileRef.endsWith(".md") ? fileRef : `${fileRef}.md`;
-    const fullPath = path.join(vaultPath, ref);
-    return fs.existsSync(fullPath) ? [ref] : [];
+    const exists = fs.existsSync(path.join(vault.root, ref));
+    return exists && !ignoreFilter(vault)(ref, false) ? [ref] : [];
   }
 
   // Wikilink-style: search by basename
   const target = fileRef.toLowerCase();
-  const allFiles = listFiles(vaultPath, { ext: "md" });
+  const allFiles = listFiles(vault, { ext: "md" });
   return allFiles.filter(
     (file) => path.basename(file, ".md").toLowerCase() === target,
   );
@@ -100,8 +93,8 @@ function findMatches(vaultPath: string, fileRef: string): string[] {
  * Resolve a file reference (wikilink-style name or exact path) to a relative path in the vault.
  * Throws on ambiguous matches so the user can disambiguate.
  */
-export function resolveFile(vaultPath: string, fileRef: string): string | null {
-  const matches = findMatches(vaultPath, fileRef);
+export function resolveFile(vault: VaultInfo, fileRef: string): string | null {
+  const matches = findMatches(vault, fileRef);
   if (matches.length > 1) {
     throw new Error(
       `Ambiguous file reference "${fileRef}" matches ${matches.length} files: ${matches.join(", ")}. Use the full path to disambiguate.`,
@@ -114,16 +107,16 @@ export function resolveFile(vaultPath: string, fileRef: string): string | null {
  * `fileRef` resolved like resolveFile, or a "File not found: <ref>" error —
  * the message the CLI turns into suggestions and EXIT_NOT_FOUND.
  */
-export function requireFile(vaultPath: string, fileRef: string): string {
-  const resolved = resolveFile(vaultPath, fileRef);
+export function requireFile(vault: VaultInfo, fileRef: string): string {
+  const resolved = resolveFile(vault, fileRef);
   if (!resolved) throw new Error(`File not found: ${fileRef}`);
   return resolved;
 }
 
 /** The notes a command covers: the one `fileFilter` names, or every note. */
-export function selectNotes(vaultPath: string, fileFilter?: string): string[] {
-  if (!fileFilter) return listFiles(vaultPath, { ext: "md" });
-  const resolved = resolveFile(vaultPath, fileFilter);
+export function selectNotes(vault: VaultInfo, fileFilter?: string): string[] {
+  if (!fileFilter) return listFiles(vault, { ext: "md" });
+  const resolved = resolveFile(vault, fileFilter);
   return resolved ? [resolved] : [];
 }
 
@@ -159,9 +152,9 @@ export function buildLinkResolver(
  * Suggest similar filenames when a file isn't found.
  * Returns up to 3 suggestions sorted by similarity.
  */
-export function suggestFile(vaultPath: string, fileRef: string): string[] {
+export function suggestFile(vault: VaultInfo, fileRef: string): string[] {
   const target = fileRef.toLowerCase();
-  const allFiles = listFiles(vaultPath, { ext: "md" });
+  const allFiles = listFiles(vault, { ext: "md" });
   const scored = allFiles
     .map((f) => {
       const basename = path.basename(f, ".md").toLowerCase();
@@ -188,8 +181,8 @@ export function suggestFile(vaultPath: string, fileRef: string): string[] {
 /**
  * Get file info for a resolved file path.
  */
-export function getFileInfo(vaultPath: string, relativePath: string): FileInfo {
-  const fullPath = path.join(vaultPath, relativePath);
+export function getFileInfo(vault: VaultInfo, relativePath: string): FileInfo {
+  const fullPath = path.join(vault.root, relativePath);
   const stat = fs.statSync(fullPath);
   const ext = path.extname(relativePath);
   return {

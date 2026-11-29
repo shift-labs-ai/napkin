@@ -6,7 +6,9 @@ import {
   listFiles,
   listFolders,
   requireFile,
+  totalSize,
 } from "../utils/files.js";
+import type { VaultInfo } from "../utils/vault.js";
 
 export type { FileInfo };
 
@@ -18,46 +20,41 @@ export interface FolderInfo {
 }
 
 export function getFileInfoResolved(
-  vaultPath: string,
+  vault: VaultInfo,
   fileRef: string,
 ): FileInfo {
-  const resolved = requireFile(vaultPath, fileRef);
-  return getFileInfo(vaultPath, resolved);
+  const resolved = requireFile(vault, fileRef);
+  return getFileInfo(vault, resolved);
 }
 
 export function getFileList(
-  vaultPath: string,
+  vault: VaultInfo,
   opts?: { folder?: string; ext?: string },
 ): string[] {
-  return listFiles(vaultPath, opts);
+  return listFiles(vault, opts);
 }
 
 export function getFolderList(
-  vaultPath: string,
+  vault: VaultInfo,
   parentFolder?: string,
 ): string[] {
-  return listFolders(vaultPath, parentFolder);
+  return listFolders(vault, parentFolder);
 }
 
 export function getFolderInfo(
-  vaultPath: string,
+  vault: VaultInfo,
   folderPath: string,
 ): FolderInfo {
-  const fullPath = path.join(vaultPath, folderPath);
+  const fullPath = path.join(vault.root, folderPath);
   if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isDirectory()) {
     throw new Error(`Folder not found: ${folderPath}`);
   }
 
-  const files = listFiles(vaultPath, { folder: folderPath });
-  let size = 0;
-  for (const f of files) {
-    size += fs.statSync(path.join(vaultPath, f)).size;
-  }
-
+  const files = listFiles(vault, { folder: folderPath });
   return {
     path: folderPath,
     files: files.length,
-    folders: listFolders(vaultPath, folderPath).length,
-    size,
+    folders: listFolders(vault, folderPath).length,
+    size: totalSize(vault, files),
   };
 }

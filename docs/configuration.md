@@ -33,6 +33,26 @@ napkin config set --key search.limit --value 50
 |-----|---------|-------------|
 | `templates.folder` | `"Templates"` | Folder for note templates |
 
+### ignore
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `ignore` | `[]` | What under the root is not content, in gitignore syntax |
+
+Every vault first ignores `DEFAULT_IGNORE`: hidden entries (`.*`, which
+covers `.git`, `.obsidian`, `.trash`, `.venv`, …) and dependency folders
+(`node_modules/`, `bower_components/`, `jspm_packages/`, `__pycache__/`,
+`venv/`, `site-packages/`, `*.egg-info/`). The vault's `ignore` list applies
+after it, so it adds patterns and can re-include a default with `!`:
+
+```json
+{ "ignore": ["/build/", "drafts/", "*.private.md", "!.github/"] }
+```
+
+`drafts/` matches at any depth; `/build/` only at the root. Ignored files are
+not notes anywhere: listing, the map, search, resolution by name and vault
+size all skip them. `.napkin/` is always ignored.
+
 ### distill
 
 | Key | Default | Description |
