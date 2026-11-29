@@ -2,8 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { TEMPLATES, type VaultTemplate } from "../templates/index.js";
 import { CONTEXT_FILE } from "../utils/file-source.js";
-import { ensureNapkinDir } from "../utils/vault.js";
-import { NAPKIN_DIR } from "../utils/vault-internals.js";
+import { ensureNapkinDir, isVault } from "../utils/vault.js";
 
 export interface TemplateInfo {
   name: string;
@@ -87,7 +86,7 @@ export function addTemplate(
   template: string,
 ): AddTemplateResult {
   const root = path.resolve(targetPath);
-  if (!fs.existsSync(path.join(root, NAPKIN_DIR))) {
+  if (!isVault(root)) {
     throw new Error("Vault not initialized. Run scaffold first.");
   }
 

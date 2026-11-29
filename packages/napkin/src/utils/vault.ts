@@ -19,6 +19,15 @@ export interface VaultInfo {
   config?: NapkinConfig;
 }
 
+/** Whether `root` is a vault: it holds a .napkin/ directory. */
+export function isVault(root: string): boolean {
+  return (
+    fs
+      .statSync(path.join(root, NAPKIN_DIR), { throwIfNoEntry: false })
+      ?.isDirectory() ?? false
+  );
+}
+
 /**
  * `<root>/.napkin/`, created when missing, with a config.json holding the
  * defaults unless it has one or the configuration is injected (then the
@@ -28,7 +37,7 @@ export interface VaultInfo {
  */
 export function ensureNapkinDir(root: string, config?: NapkinConfig): boolean {
   const napkinDir = path.join(root, NAPKIN_DIR);
-  const created = !fs.existsSync(napkinDir);
+  const created = !isVault(root);
   if (created) fs.mkdirSync(napkinDir, { recursive: true });
   if (!config) ensureVaultConfig(napkinDir);
   return created;
@@ -62,11 +71,7 @@ export function openVault(root: string, config?: NapkinConfig): VaultInfo {
 export function cliRoot(vault?: string, cwd = process.cwd()): string {
   if (vault) return vault;
   for (let dir = path.resolve(cwd); ; dir = path.dirname(dir)) {
-    if (isDirectory(path.join(dir, NAPKIN_DIR))) return dir;
+    if (isVault(dir)) return dir;
     if (path.dirname(dir) === dir) return cwd;
   }
-}
-
-function isDirectory(p: string): boolean {
-  return fs.statSync(p, { throwIfNoEntry: false })?.isDirectory() ?? false;
 }

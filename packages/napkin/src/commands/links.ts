@@ -10,12 +10,7 @@ import {
 import { cliRoot } from "../utils/vault.js";
 
 export async function backlinks(
-  opts: OutputOptions & {
-    vault?: string;
-    file?: string;
-    counts?: boolean;
-    total?: boolean;
-  },
+  opts: OutputOptions & { vault?: string; file?: string; total?: boolean },
 ) {
   if (!opts.file) {
     error("No file specified. Use --file <name>");
@@ -23,7 +18,6 @@ export async function backlinks(
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   const links = orFileNotFound(n.vault, opts.file, (ref) => n.linksBack(ref));
 
   output(opts, {
@@ -44,7 +38,6 @@ export async function links(
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   const outgoing = orFileNotFound(n.vault, opts.file, (ref) => n.linksOut(ref));
 
   output(opts, {

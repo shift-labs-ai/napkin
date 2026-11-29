@@ -277,6 +277,7 @@ describe("public config exports", () => {
     expect(typeof config.search.limit).toBe("number");
     expect(typeof config.search.snippetLines).toBe("number");
     expect(typeof config.templates.folder).toBe("string");
+    expect(Array.isArray(config.ignore)).toBe(true);
   });
 
   test("OverviewOptions types the overview call", () => {

@@ -49,7 +49,6 @@ export async function tag(
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   const { tag: _tag, count, files } = n.tagInfo(opts.name);
 
   output(opts, {

@@ -27,7 +27,6 @@ export async function search(opts: SearchOpts) {
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   const top = n.search(opts.query, {
     path: opts.path,
     limit: opts.limit ? Number.parseInt(opts.limit, 10) : undefined,

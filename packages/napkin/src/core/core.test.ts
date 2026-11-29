@@ -158,6 +158,52 @@ describe("createFile", () => {
   });
 });
 
+// ─── Paths stay inside the vault ─────────────────────────────────
+
+describe("paths stay inside the vault", () => {
+  const outside = () => fs.readdirSync(path.dirname(v.root));
+
+  test("writes that would leave the root are refused", () => {
+    const before = outside();
+    expect(() =>
+      createFile(v.vault, { path: "../escaped", content: "x" }),
+    ).toThrow("Outside the vault");
+    expect(() => moveFile(v.vault, "README", "../moved.md")).toThrow(
+      "Outside the vault",
+    );
+    expect(() => renameFile(v.vault, "README", "../renamed")).toThrow(
+      "Outside the vault",
+    );
+    expect(() =>
+      createFile(v.vault, { path: "/tmp/absolute", content: "x" }),
+    ).toThrow("Outside the vault");
+    expect(outside()).toEqual(before);
+    expect(fs.existsSync(path.join(v.root, "README.md"))).toBe(true);
+  });
+
+  test("notes are never written into .napkin/ or an ignored path", () => {
+    expect(() =>
+      createFile(v.vault, { path: ".napkin/config", content: "x" }),
+    ).toThrow("Ignored by the vault");
+    expect(() =>
+      createFile(v.vault, { path: "node_modules/x", content: "x" }),
+    ).toThrow("Ignored by the vault");
+    expect(fs.readdirSync(v.vault.napkinDir)).toEqual(["config.json"]);
+  });
+
+  test("reads that would leave the root are refused", () => {
+    fs.writeFileSync(path.join(path.dirname(v.root), "secret.md"), "s");
+    try {
+      expect(() => readFile(v.vault, "../secret.md")).toThrow(
+        "Outside the vault",
+      );
+      expect(() => getFolderInfo(v.vault, "..")).toThrow("Outside the vault");
+    } finally {
+      fs.rmSync(path.join(path.dirname(v.root), "secret.md"));
+    }
+  });
+});
+
 // ─── scaffoldVault ──────────────────────────────────────────────────
 
 describe("scaffoldVault", () => {

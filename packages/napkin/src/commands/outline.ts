@@ -22,7 +22,6 @@ export async function outline(
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   const headings = orFileNotFound(n.vault, opts.file, (ref) => n.outline(ref));
 
   output(opts, {

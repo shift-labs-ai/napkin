@@ -5,7 +5,7 @@ import * as path from "node:path";
 import { addTemplate } from "../core/init.js";
 import { DEFAULT_CONFIG } from "../utils/config.js";
 import { EXIT_ERROR } from "../utils/exit-codes.js";
-import { captureJson } from "../utils/test-helpers.js";
+import { captureExit, captureJson } from "../utils/test-helpers.js";
 import { init } from "./init.js";
 
 let tmpDir: string;
@@ -166,18 +166,9 @@ describe("init command", () => {
   });
 
   test("rejects invalid template name", async () => {
-    const orig = process.exit;
-    let exitCode: number | undefined;
-    (process as unknown as Record<string, unknown>).exit = (code: number) => {
-      exitCode = code;
-      throw new Error("exit");
-    };
-    try {
-      await init({ json: true, path: tmpDir, template: "doesnotexist" });
-    } catch {
-      // expected
-    }
-    (process as unknown as Record<string, unknown>).exit = orig;
+    const exitCode = await captureExit(() =>
+      init({ json: true, path: tmpDir, template: "doesnotexist" }),
+    );
     expect(exitCode).toBe(EXIT_ERROR);
   });
 

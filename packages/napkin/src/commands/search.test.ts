@@ -152,7 +152,7 @@ describe("search", () => {
     expect(results).toEqual([]);
   });
 
-  test("currently indexes Markdown files matched by .gitignore", async () => {
+  test(".gitignore does not decide content; the ignore list does", async () => {
     fs.writeFileSync(path.join(v.root, ".gitignore"), "generated/\n");
     fs.mkdirSync(path.join(v.root, "generated"), { recursive: true });
     fs.writeFileSync(

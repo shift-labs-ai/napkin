@@ -21,6 +21,28 @@ export async function captureJson(
 }
 
 /**
+ * Run a command that ends in process.exit and return the code it exited
+ * with (-1 when it returns normally). process.exit is stubbed to throw, so
+ * the command stops where the real one would; any other error propagates.
+ */
+export async function captureExit(fn: () => Promise<void>): Promise<number> {
+  const originalExit = process.exit;
+  let exitCode = -1;
+  (process as unknown as Record<string, unknown>).exit = (code: number) => {
+    exitCode = code;
+    throw new Error("exit");
+  };
+  try {
+    await fn();
+  } catch (error) {
+    if (!(error instanceof Error) || error.message !== "exit") throw error;
+  } finally {
+    (process as unknown as Record<string, unknown>).exit = originalExit;
+  }
+  return exitCode;
+}
+
+/**
  * A temporary vault for a test: `files` written under the root, and
  * `<root>/.napkin/config.json` holding `config` (pass a contradicting one to
  * prove an injected instance never reads the file). Returns:

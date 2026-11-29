@@ -18,6 +18,35 @@ export interface ListFilesOptions {
 }
 
 /**
+ * `rel` normalized as a root-relative path ("" for the root itself), or an
+ * error when it leaves the root: absolute, or `..` past it. Every
+ * caller-supplied path goes through here before it touches the disk.
+ */
+export function insideRoot(rel: string): string {
+  const normalized = path.normalize(rel);
+  if (
+    path.isAbsolute(normalized) ||
+    normalized === ".." ||
+    normalized.startsWith(`..${path.sep}`)
+  ) {
+    throw new Error(`Outside the vault: ${rel}`);
+  }
+  return normalized === "." ? "" : normalized.replace(/[\\/]+$/, "");
+}
+
+/**
+ * Where a note may be written: inside the root and not ignored, so napkin
+ * never writes a note it would not list, or into .napkin/.
+ */
+export function notePath(vault: VaultInfo, rel: string): string {
+  const inside = insideRoot(rel);
+  if (ignoreFilter(vault)(inside, false)) {
+    throw new Error(`Ignored by the vault: ${rel}`);
+  }
+  return inside;
+}
+
+/**
  * Every entry under `folder` (or the root) that the vault's ignore filter
  * keeps, as root-relative paths; ignored directories are not entered.
  */
@@ -27,8 +56,9 @@ function walk(
   visit: (rel: string, entry: fs.Dirent) => void,
 ): void {
   const ignored = ignoreFilter(vault);
-  if (folder && ignored(folder, true)) return;
-  const start = folder ? path.join(vault.root, folder) : vault.root;
+  const base = folder ? insideRoot(folder) : "";
+  if (base && ignored(base, true)) return;
+  const start = path.join(vault.root, base);
   if (!fs.existsSync(start)) return;
 
   const descend = (dir: string) => {
@@ -76,7 +106,7 @@ export function totalSize(vault: VaultInfo, files: string[]): number {
 function findMatches(vault: VaultInfo, fileRef: string): string[] {
   // Exact path
   if (fileRef.includes("/") || fileRef.endsWith(".md")) {
-    const ref = fileRef.endsWith(".md") ? fileRef : `${fileRef}.md`;
+    const ref = insideRoot(fileRef.endsWith(".md") ? fileRef : `${fileRef}.md`);
     const exists = fs.existsSync(path.join(vault.root, ref));
     return exists && !ignoreFilter(vault)(ref, false) ? [ref] : [];
   }

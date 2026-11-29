@@ -21,7 +21,6 @@ export async function file(
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   const info = orFileNotFound(n.vault, fileRef, (ref) => n.fileInfo(ref));
 
   output(opts, {
@@ -91,7 +90,6 @@ export async function folder(
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   let fi: FolderInfo;
   try {
     fi = n.folderInfo(folderPath);

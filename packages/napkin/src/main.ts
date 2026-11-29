@@ -449,7 +449,6 @@ linkCmd
   .command("back")
   .description("List backlinks to a file")
   .option("--file <name>", "Target file")
-  .option("--counts", "Include link counts")
   .option("--total", "Return backlink count")
   .action(async (opts, cmd) => {
     const root = { ...cmd.optsWithGlobals(), ...opts };

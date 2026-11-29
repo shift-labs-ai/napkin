@@ -23,7 +23,6 @@ export async function wordcount(
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   const result = orFileNotFound(n.vault, opts.file, (ref) => n.wordcount(ref));
 
   const { words, characters } = result;

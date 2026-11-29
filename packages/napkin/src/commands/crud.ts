@@ -19,7 +19,6 @@ export async function read(
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   const result = orFileNotFound(n.vault, fileRef, (ref) => n.read(ref));
 
   output(opts, {
@@ -39,7 +38,6 @@ export async function create(
   },
 ) {
   const n = new Napkin(cliRoot(opts.vault));
-
   let result: { path: string; created: boolean };
   try {
     result = n.create({
@@ -193,7 +191,6 @@ export async function del(
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   const result = orFileNotFound(n.vault, opts.file, (ref) =>
     n.delete(ref, opts.permanent),
   );

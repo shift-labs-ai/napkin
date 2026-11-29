@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { EXIT_NOT_FOUND, EXIT_USER_ERROR } from "../utils/exit-codes.js";
-import { createTempVault } from "../utils/test-helpers.js";
+import { captureExit, createTempVault } from "../utils/test-helpers.js";
 import { configGet, configSet } from "./config.js";
 import { append, create, del, move, prepend, read, rename } from "./crud.js";
 import { file, folder } from "./files.js";
@@ -16,25 +16,6 @@ import { templateInsert, templateRead } from "./templates.js";
 import { wordcount } from "./wordcount.js";
 
 let v: ReturnType<typeof createTempVault>;
-
-/**
- * Capture the exit code from a command that calls process.exit.
- */
-async function captureExit(fn: () => Promise<void>): Promise<number> {
-  const orig = process.exit;
-  let exitCode = -1;
-  (process as unknown as Record<string, unknown>).exit = (code: number) => {
-    exitCode = code;
-    throw new Error("exit");
-  };
-  try {
-    await fn();
-  } catch {
-    // expected — process.exit throws
-  }
-  (process as unknown as Record<string, unknown>).exit = orig;
-  return exitCode;
-}
 
 beforeEach(() => {
   v = createTempVault({

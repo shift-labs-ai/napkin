@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseFrontmatter } from "@shiftlabs/napkin-sdk";
-import { requireFile } from "../utils/files.js";
+import { notePath, requireFile } from "../utils/files.js";
 import type { VaultInfo } from "../utils/vault.js";
 import { readTemplate } from "./templates.js";
 
@@ -41,13 +41,11 @@ export function readFile(vault: VaultInfo, fileRef: string): ReadResult {
 }
 
 export function createFile(v: VaultInfo, opts: CreateOptions): CreateResult {
-  let targetPath: string;
-  if (opts.path) {
-    targetPath = opts.path.endsWith(".md") ? opts.path : `${opts.path}.md`;
-  } else {
-    const name = opts.name || "Untitled";
-    targetPath = `${name}.md`;
-  }
+  const requested = opts.path || opts.name || "Untitled";
+  const targetPath = notePath(
+    v,
+    requested.endsWith(".md") ? requested : `${requested}.md`,
+  );
 
   const fullPath = path.join(v.root, targetPath);
 
@@ -113,10 +111,12 @@ export function moveFile(
 ): MoveResult {
   const resolved = requireFile(vault, fileRef);
 
-  let destPath = destination;
-  if (!destPath.endsWith(".md")) {
-    destPath = path.join(destPath, path.basename(resolved));
-  }
+  const destPath = notePath(
+    vault,
+    destination.endsWith(".md")
+      ? destination
+      : path.join(destination, path.basename(resolved)),
+  );
 
   const srcFull = path.join(vault.root, resolved);
   const destFull = path.join(vault.root, destPath);
@@ -134,7 +134,7 @@ export function renameFile(
   const resolved = requireFile(vault, fileRef);
 
   const name = newName.endsWith(".md") ? newName : `${newName}.md`;
-  const destPath = path.join(path.dirname(resolved), name);
+  const destPath = notePath(vault, path.join(path.dirname(resolved), name));
   const srcFull = path.join(vault.root, resolved);
   const destFull = path.join(vault.root, destPath);
   fs.renameSync(srcFull, destFull);

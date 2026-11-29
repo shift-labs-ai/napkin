@@ -30,7 +30,6 @@ export async function configSet(
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   const { config: updated, parsed } = n.configSet(opts.key, opts.value);
 
   output(opts, {
@@ -52,7 +51,6 @@ export async function configGet(
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   const value = n.configGet(opts.key);
 
   output(opts, {

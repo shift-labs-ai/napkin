@@ -1,10 +1,9 @@
 import { Napkin } from "../sdk.js";
 import { EXIT_NOT_FOUND, EXIT_USER_ERROR } from "../utils/exit-codes.js";
-import { suggestFile } from "../utils/files.js";
 import {
   error,
-  fileNotFound,
   type OutputOptions,
+  orFileNotFound,
   output,
   success,
 } from "../utils/output.js";
@@ -39,7 +38,6 @@ export async function templateRead(
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   let result: { template: string; content: string };
   try {
     result = n.templateRead(opts.name, {
@@ -76,16 +74,13 @@ export async function templateInsert(
   }
 
   const n = new Napkin(cliRoot(opts.vault));
-
   let result: { file: string; template: string; inserted: boolean };
   try {
-    result = n.templateInsert(templateName, targetFile);
+    result = orFileNotFound(n.vault, targetFile, (ref) =>
+      n.templateInsert(templateName, ref),
+    );
   } catch (e: unknown) {
-    if ((e as Error).message.includes("File not found")) {
-      fileNotFound(targetFile, suggestFile(n.vault, targetFile));
-    } else {
-      error((e as Error).message);
-    }
+    error((e as Error).message);
     process.exit(EXIT_NOT_FOUND);
   }
 

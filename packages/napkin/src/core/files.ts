@@ -3,6 +3,7 @@ import * as path from "node:path";
 import {
   type FileInfo,
   getFileInfo,
+  insideRoot,
   listFiles,
   listFolders,
   requireFile,
@@ -45,7 +46,7 @@ export function getFolderInfo(
   vault: VaultInfo,
   folderPath: string,
 ): FolderInfo {
-  const fullPath = path.join(vault.root, folderPath);
+  const fullPath = path.join(vault.root, insideRoot(folderPath));
   if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isDirectory()) {
     throw new Error(`Folder not found: ${folderPath}`);
   }

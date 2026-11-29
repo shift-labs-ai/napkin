@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { EXIT_ERROR } from "../utils/exit-codes.js";
+import { captureExit } from "../utils/test-helpers.js";
 import { type CommandRunner, update } from "./update.js";
 
 const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
@@ -19,25 +20,6 @@ afterEach(() => {
   console.log = originalLog;
   console.error = originalError;
 });
-
-async function captureExit(fn: () => Promise<void>): Promise<number> {
-  const originalExit = process.exit;
-  let exitCode = -1;
-  (process as unknown as Record<string, unknown>).exit = (code: number) => {
-    exitCode = code;
-    throw new Error("exit");
-  };
-
-  try {
-    await fn();
-  } catch (error) {
-    if (!(error instanceof Error) || error.message !== "exit") throw error;
-  } finally {
-    (process as unknown as Record<string, unknown>).exit = originalExit;
-  }
-
-  return exitCode;
-}
 
 describe("update command", () => {
   test("runs npm install globally for the latest napkin package", async () => {
