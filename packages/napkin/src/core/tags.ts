@@ -1,8 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { extractTags, parseFrontmatter } from "@shiftlabs/napkin-sdk";
 import { listFiles, resolveFile } from "../utils/files.js";
-import { parseFrontmatter } from "../utils/frontmatter.js";
-import { extractTags } from "../utils/markdown.js";
 
 export interface TagData {
   tagCounts: Map<string, number>;

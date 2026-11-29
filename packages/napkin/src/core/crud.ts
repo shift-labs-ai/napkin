@@ -1,8 +1,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { parseFrontmatter } from "@shiftlabs/napkin-sdk";
 import { effectiveConfig } from "../utils/config.js";
 import { listFiles, resolveFile } from "../utils/files.js";
-import { parseFrontmatter } from "../utils/frontmatter.js";
 import type { VaultInfo } from "../utils/vault.js";
 
 export interface ReadResult {

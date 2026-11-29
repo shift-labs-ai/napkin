@@ -27,7 +27,7 @@ The whole pipeline runs behind an mtime-fingerprint cache (see
 
 ### 1. Term Sources & Weighting
 
-Tokenization lives in `packages/napkin/src/core/tokenizer.ts` (lowercase alpha tokens of 3+
+Tokenization lives in `packages/napkin-sdk/src/tokenizer.ts` (lowercase alpha tokens of 3+
 chars, stopword-filtered, unigrams + bigrams, noise stripped first — URLs,
 emails, code, HTML residue, GUID/hex/digit-blob shrapnel from converted
 documents).

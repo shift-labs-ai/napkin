@@ -5,6 +5,7 @@ import {
   type NapkinConfig,
   type VaultLayout,
 } from "./config.js";
+import { CONTEXT_FILE } from "./file-source.js";
 import { CONFIG_FILE } from "./vault-internals.js";
 
 export interface VaultInfo {
@@ -75,7 +76,7 @@ function createBareVault(projectDir: string, config?: NapkinConfig): VaultInfo {
   // later one obeys.
   if (!config) ensureVaultConfig(napkinDir);
 
-  const napkinMd = path.join(projectDir, "NAPKIN.md");
+  const napkinMd = path.join(projectDir, CONTEXT_FILE);
   if (!fs.existsSync(napkinMd)) {
     fs.writeFileSync(napkinMd, "");
   }

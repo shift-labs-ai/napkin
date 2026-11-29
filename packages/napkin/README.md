@@ -74,6 +74,22 @@ Napkin.scaffold("/path/to/project", { template: "coding" });
 Napkin.vaultTemplates(); // list available templates
 ```
 
+### Building on the engine
+
+The progressive-disclosure engine itself is
+[`@shiftlabs/napkin-sdk`](../napkin-sdk): About, Map, Search and Read over any
+source of notes. napkin KB is that engine plus a filesystem source. Hand a
+vault to the engine directly, or write your own source:
+
+```typescript
+import { Napkin, FileSource } from "@shiftlabs/napkin";
+import { createSearchIndex, search } from "@shiftlabs/napkin-sdk";
+
+const n = new Napkin("/path/to/project");
+const snapshot = n.snapshot(); // same as new FileSource(n.vault).snapshot()
+search(createSearchIndex(snapshot), "authentication");
+```
+
 ### Config in code
 
 Pass a config and the instance takes every setting from it — including the
@@ -112,12 +128,12 @@ All SDK methods return typed data and throw errors on failure. No `console.log`,
 
 napkin is designed as a memory system for agents. Instead of dumping the full vault into context, it reveals information gradually:
 
-| Level | Command | Tokens | What it does |
-|-------|---------|--------|-------------|
-| 0 | `NAPKIN.md` | ~200 | Project context note |
-| 1 | `napkin overview` | ~1-2k | L0 + vault map with search-validated keywords |
-| 2 | `napkin search <query>` | ~2-5k | Ranked results with snippets |
-| 3 | `napkin read <file>` | ~5-20k | Full file content |
+| Level | Name | Command | Tokens | What it does |
+|-------|------|---------|--------|-------------|
+| L1 | About | `NAPKIN.md` | ~200 | What the vault is and how to use it |
+| L2 | Map | `napkin overview` | ~1-2k | About + one row per folder with search-validated keywords |
+| L3 | Search | `napkin search <query>` | ~2-5k | Ranked results with snippets |
+| L4 | Read | `napkin read <file>` | ~5-20k | Full file content |
 
 ## Benchmarks
 
@@ -291,8 +307,12 @@ src/
   main.ts        # CLI entry (Commander) - thin wrapper
   core/          # Pure logic, returns data, no stdout
   commands/      # CLI wrappers: parse args → sdk → format + print
-  utils/         # Shared utilities (files, frontmatter, markdown, etc.)
+  utils/         # Shared utilities; file-source.ts maps the vault onto the engine
 ```
+
+The map and search algorithms live in `@shiftlabs/napkin-sdk`; this package
+supplies the vault (`FileSource`), caches their results under `.napkin/`, and
+adds authoring, templates and the CLI.
 
 Core modules never call `console.log`, `process.exit`, or import output utilities. They return typed data and throw errors. The CLI commands are thin wrappers that instantiate the SDK, call methods, and format the output.
 

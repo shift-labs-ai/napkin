@@ -16,7 +16,7 @@
         "napkin": "./dist/main.js",
       },
       "dependencies": {
-        "@shift-labs/ferrosearch": "^0.1.1",
+        "@shiftlabs/napkin-sdk": "0.12.0",
         "chalk": "^5.6.2",
         "commander": "^14.0.3",
         "gray-matter": "^4.0.3",
@@ -27,6 +27,19 @@
         "@types/js-yaml": "^4.0.9",
         "@types/node": "^25.6.0",
         "minisearch": "^7.2.0",
+        "typescript": "^5.8.0",
+      },
+    },
+    "packages/napkin-sdk": {
+      "name": "@shiftlabs/napkin-sdk",
+      "version": "0.12.0",
+      "dependencies": {
+        "@shift-labs/ferrosearch": "^0.1.1",
+        "gray-matter": "^4.0.3",
+      },
+      "devDependencies": {
+        "@types/bun": "latest",
+        "@types/node": "^25.6.0",
         "typescript": "^5.8.0",
       },
     },
@@ -65,6 +78,8 @@
     "@shift-labs/ferrosearch-linux-x64-musl": ["@shift-labs/ferrosearch-linux-x64-musl@0.1.1", "", { "os": "linux", "cpu": "x64" }, "sha512-C9pxy48Ju0BrZkivTU1yRjeDbMNQBQVhDt1ot6BiVT19J2FGw3hUejQnj1vnHAOzZPQBAjybGkiMEd4evIZ7Mg=="],
 
     "@shiftlabs/napkin": ["@shiftlabs/napkin@workspace:packages/napkin"],
+
+    "@shiftlabs/napkin-sdk": ["@shiftlabs/napkin-sdk@workspace:packages/napkin-sdk"],
 
     "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 

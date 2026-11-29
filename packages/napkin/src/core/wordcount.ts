@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { parseFrontmatter } from "@shiftlabs/napkin-sdk";
 import { resolveFile } from "../utils/files.js";
-import { parseFrontmatter } from "../utils/frontmatter.js";
 
 export interface WordCount {
   words: number;

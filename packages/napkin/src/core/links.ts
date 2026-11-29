@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { extractLinks } from "@shiftlabs/napkin-sdk";
 import { buildLinkResolver, listFiles, resolveFile } from "../utils/files.js";
-import { extractLinks } from "../utils/markdown.js";
 
 export interface VaultLinks {
   outgoing: Map<string, string[]>;

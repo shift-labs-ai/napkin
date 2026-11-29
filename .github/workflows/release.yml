@@ -50,6 +50,11 @@ jobs:
               exit 1
             fi
           done
+          PINNED=$(node -p "require('./packages/napkin/package.json').dependencies['@shiftlabs/napkin-sdk']")
+          if [ "$PINNED" != "$TAG" ]; then
+            echo "::error::napkin pins @shiftlabs/napkin-sdk $PINNED, not $TAG"
+            exit 1
+          fi
 
   release:
     needs: verify-versions
@@ -64,6 +69,13 @@ jobs:
   publish-npm:
     needs: verify-versions
     runs-on: ubuntu-latest
+    strategy:
+      # One job per package, in order: napkin depends on the napkin-sdk
+      # published just before it, and its failure does not undo the SDK's.
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        package: [napkin-sdk, napkin]
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -74,8 +86,24 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Build
         run: bun run build
+      # npm can hold a first publish for approval and takes minutes to serve
+      # a tarball. napkin is installable only once the SDK it pins is, so it
+      # waits for that tarball instead of for the job before it.
+      - name: Wait for the napkin-sdk it depends on
+        if: matrix.package == 'napkin'
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          URL="https://registry.npmjs.org/@shiftlabs/napkin-sdk/-/napkin-sdk-$VERSION.tgz"
+          for attempt in $(seq 1 90); do
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL")" = "200" ]; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::$URL is not served after 30 minutes; napkin was not published"
+          exit 1
       - name: Publish to npm
-        working-directory: packages/napkin
+        working-directory: packages/${{ matrix.package }}
         run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

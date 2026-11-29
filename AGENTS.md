@@ -1,6 +1,6 @@
 # napkin
 
-Local-first progressive-disclosure engine for markdown knowledge vaults, shipped as an SDK and a CLI. Operates directly on markdown files; notes stay Obsidian-compatible (frontmatter, wikilinks) without napkin emulating Obsidian. Designed as a memory system for AI agents.
+Local-first progressive-disclosure engine for markdown knowledge vaults: `@shiftlabs/napkin-sdk` (the engine, no filesystem) and `@shiftlabs/napkin` (napkin KB: the engine over vaults on disk, plus authoring and the CLI). Operates directly on markdown files; notes stay Obsidian-compatible (frontmatter, wikilinks) without napkin emulating Obsidian. Designed as a memory system for AI agents.
 
 ## Commands
 
@@ -18,11 +18,21 @@ Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
 
 ## Architecture
 
-Paths below are relative to `packages/napkin/`.
+`packages/napkin-sdk/src/` — the engine; imports no `node:` builtin (a test enforces it):
+
+- `types.ts` — Ref, Note, Group, Snapshot, Source
+- `map.ts` — Level 2: per-group keyword selection, probed against search
+- `search.ts` — Level 3: ranking (BM25 + backlinks + recency), serializable index
+- `levels.ts` — Level 1 (`about`) and Level 4 (`read`)
+- `tokenizer.ts`, `markdown.ts`, `frontmatter.ts` — text parsing the map reads with
+- `memory.ts` — `memorySource()`, a Source with no disk
+
+`packages/napkin/src/` — napkin KB:
 
 - `src/main.ts` — Commander entry point, global --json/--quiet/--vault/--copy flags
 - `src/commands/` — One file per command group
-- `src/core/tokenizer.ts` — Overview tokenizer (noise stripping, stopwords, term counts)
+- `src/utils/file-source.ts` — FileSource: vault → Snapshot (NAPKIN.md, `_about.md`, templates folder, wikilinks)
+- `src/core/overview.ts`, `src/core/search.ts` — config + caches + FileSource + the engine
 - `src/templates/` — Vault template definitions (coding, personal, research, company, product)
 - `src/utils/output.ts` — Chalk output helpers, triple output (json/quiet/human)
 - `src/utils/exit-codes.ts` — Standardized exit codes
@@ -31,7 +41,6 @@ Paths below are relative to `packages/napkin/`.
 - `src/utils/files.ts` — File listing, resolution (wikilink-style name or exact path)
 - `src/utils/frontmatter.ts` — YAML frontmatter parse/set/remove
 - `src/utils/config.ts` — Unified config (load/save/update)
-- `src/utils/markdown.ts` — Extract headings, tags, links from markdown
 - `src/utils/fingerprint.ts` — Whole-vault mtime fingerprint (keys both caches)
 - `src/utils/search-cache.ts` — Search index cache
 - `src/utils/overview-cache.ts` — Overview result cache (fingerprint + options key)
@@ -47,7 +56,7 @@ project/
     config.json             # Unified config
     search-cache.json       # Auto-managed, safe to delete
     overview-cache.json     # Auto-managed, safe to delete
-  NAPKIN.md                 # Level 0 context note
+  NAPKIN.md                 # The vault's about (L1)
   decisions/                # Template-defined dirs
   architecture/
   Templates/                # Note templates
@@ -60,21 +69,21 @@ project/
 - **Vault auto-detect**: Walks up from cwd looking for `.napkin/` directory
 - **`.napkin/` holds config + caches**: Vault content lives in the project root; `.napkin/` holds `config.json` and the auto-managed search/overview caches
 - **Fingerprint caching**: search and overview cache their results keyed by vault file mtimes — any file change invalidates; caches are safe to delete
-- **Search engine**: `@shift-labs/ferrosearch` — native, MiniSearch-compatible (index format included); `minisearch` remains a devDependency as the cache-migration test oracle
+- **Search engine**: `@shift-labs/ferrosearch`, used by the SDK — native, MiniSearch-compatible (index format included); `minisearch` remains a devDependency of napkin KB as the cache-migration test oracle
 - **File resolution**: positional `<file>` or `--file` resolves by name (like wikilinks), `--path` requires exact path from vault root
 - **No Obsidian dependency**: Pure file-system operations on markdown files
-- **Progressive disclosure**: overview → search → read (4 levels, L0-L3)
-- **NAPKIN.md**: Level 0 context note, rendered at top of overview
+- **Progressive disclosure**: About → Map → Search → Read (L1-L4)
+- **NAPKIN.md**: the vault's about (L1), rendered at top of overview
 - **Templates**: `napkin init --template <name>` scaffolds vault structure + note templates
 
 ## Progressive Disclosure
 
-| Level | Command | What it does |
-|-------|---------|-------------|
-| L0 | `NAPKIN.md` | Always-loaded context (rendered in overview) |
-| L1 | `napkin overview` | Vault map with search-validated domain keywords per folder |
-| L2 | `napkin search <query>` | BM25 + backlinks + recency ranked results with snippets |
-| L3 | `napkin read <file>` | Full file content |
+| Level | Name | napkin KB | What it does |
+|-------|------|-----------|-------------|
+| L1 | About | `NAPKIN.md` | Always-loaded context (rendered in overview) |
+| L2 | Map | `napkin overview` | One row per folder with search-validated keywords |
+| L3 | Search | `napkin search <query>` | BM25 + backlinks + recency ranked results with snippets |
+| L4 | Read | `napkin read <file>` | Full file content |
 
 ## Adding a New Command
 

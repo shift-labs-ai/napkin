@@ -13,7 +13,7 @@ export interface SearchCacheData {
   fingerprint: string;
   /** JSON-serialized MiniSearch index */
   index: string;
-  /** Doc metadata (without content — content is re-read for snippets) */
+  /** Doc records in document-id order; content comes from the snapshot */
   docs: CachedDoc[];
   /** file -> inbound link count */
   backlinkCounts: Record<string, number>;
@@ -32,6 +32,9 @@ export function loadSearchCache(
     const raw = fs.readFileSync(cachePath, "utf-8");
     const data: SearchCacheData = JSON.parse(raw);
     if (data.fingerprint !== currentFingerprint) return null;
+    if (typeof data.index !== "string" || !Array.isArray(data.docs)) {
+      return null;
+    }
     return data;
   } catch {
     return null;

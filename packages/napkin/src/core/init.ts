@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { TEMPLATES, type VaultTemplate } from "../templates/index.js";
 import { ensureVaultConfig } from "../utils/config.js";
+import { CONTEXT_FILE } from "../utils/file-source.js";
 import { CONFIG_FILE } from "../utils/vault-internals.js";
 
 export interface InitResult {
@@ -42,10 +43,10 @@ function scaffoldTemplate(
     }
   }
 
-  const napkinPath = path.join(targetDir, "NAPKIN.md");
+  const napkinPath = path.join(targetDir, CONTEXT_FILE);
   if (!fs.existsSync(napkinPath)) {
     fs.writeFileSync(napkinPath, template.napkinMd);
-    created.push("NAPKIN.md");
+    created.push(CONTEXT_FILE);
   }
 
   return created;

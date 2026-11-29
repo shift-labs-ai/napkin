@@ -1,4 +1,6 @@
 // Re-export all types consumers might need
+
+export type { Heading } from "@shiftlabs/napkin-sdk";
 export type { AliasEntry } from "./core/aliases.js";
 export type {
   CreateOptions,
@@ -27,5 +29,5 @@ export { Napkin } from "./sdk.js";
 export type { VaultTemplate } from "./templates/types.js";
 export type { NapkinConfig, VaultLayout } from "./utils/config.js";
 export { DEFAULT_CONFIG, SIBLING_VAULT_LAYOUT } from "./utils/config.js";
-export type { Heading } from "./utils/markdown.js";
+export { FileSource } from "./utils/file-source.js";
 export type { VaultInfo } from "./utils/vault.js";

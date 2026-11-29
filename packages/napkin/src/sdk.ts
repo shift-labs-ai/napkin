@@ -1,3 +1,4 @@
+import type { Heading, Snapshot } from "@shiftlabs/napkin-sdk";
 import { type AliasEntry, collectAliases } from "./core/aliases.js";
 import { getConfigValue, setConfigValue } from "./core/config.js";
 import {
@@ -69,7 +70,7 @@ import {
   freezeConfig,
   type NapkinConfig,
 } from "./utils/config.js";
-import type { Heading } from "./utils/markdown.js";
+import { FileSource } from "./utils/file-source.js";
 import { findVault, type VaultInfo } from "./utils/vault.js";
 
 export interface NapkinOptions {
@@ -104,6 +105,14 @@ export class Napkin {
 
   overview(opts?: OverviewOptions): VaultOverview {
     return getOverview(this.vault, opts);
+  }
+
+  /**
+   * The vault as a progressive-disclosure snapshot, for building on
+   * @shiftlabs/napkin-sdk directly.
+   */
+  snapshot(): Snapshot {
+    return new FileSource(this.vault).snapshot();
   }
 
   // ── Search ──────────────────────────────────────────────────────
