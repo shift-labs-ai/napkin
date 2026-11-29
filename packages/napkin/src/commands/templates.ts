@@ -33,11 +33,12 @@ export async function templateRead(
     title?: string;
   },
 ) {
-  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.name) {
     error("No template name specified. Use --name <template>");
     process.exit(EXIT_USER_ERROR);
   }
+
+  const n = new Napkin(cliRoot(opts.vault));
 
   let result: { template: string; content: string };
   try {
@@ -63,7 +64,6 @@ export async function templateInsert(
     file?: string;
   },
 ) {
-  const n = new Napkin(cliRoot(opts.vault));
   const templateName = opts.name;
   const targetFile = opts.file;
   if (!templateName) {
@@ -74,6 +74,8 @@ export async function templateInsert(
     error("No target file specified. Use --file <name>");
     process.exit(EXIT_USER_ERROR);
   }
+
+  const n = new Napkin(cliRoot(opts.vault));
 
   let result: { file: string; template: string; inserted: boolean };
   try {

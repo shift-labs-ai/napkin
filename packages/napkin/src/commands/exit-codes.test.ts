@@ -1,11 +1,18 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
 import { EXIT_NOT_FOUND, EXIT_USER_ERROR } from "../utils/exit-codes.js";
 import { createTempVault } from "../utils/test-helpers.js";
+import { configGet, configSet } from "./config.js";
 import { append, create, del, move, prepend, read, rename } from "./crud.js";
 import { file, folder } from "./files.js";
 import { backlinks, links } from "./links.js";
 import { outline } from "./outline.js";
 import { propertyRead, propertyRemove, propertySet } from "./properties.js";
+import { search } from "./search.js";
+import { tag } from "./tags.js";
+import { templateInsert, templateRead } from "./templates.js";
 import { wordcount } from "./wordcount.js";
 
 let v: ReturnType<typeof createTempVault>;
@@ -222,4 +229,50 @@ describe("missing args exits with EXIT_USER_ERROR", () => {
     );
     expect(code).toBe(EXIT_USER_ERROR);
   });
+});
+
+// ─── An argument error touches nothing ──────────────────────────────
+
+describe("an argument error never creates a vault", () => {
+  let bare: string;
+
+  beforeEach(() => {
+    bare = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-bare-"));
+  });
+
+  afterEach(() => {
+    fs.rmSync(bare, { recursive: true, force: true });
+  });
+
+  const opts = () => ({ json: true, vault: bare });
+  const cases: [string, () => Promise<void>][] = [
+    ["read", () => read(undefined, opts())],
+    ["append", () => append({ ...opts(), content: "x" })],
+    ["prepend", () => prepend({ ...opts(), content: "x" })],
+    ["move", () => move({ ...opts(), file: "a" })],
+    ["rename", () => rename({ ...opts(), file: "a" })],
+    ["delete", () => del(opts())],
+    ["file info", () => file(undefined, opts())],
+    ["folder info", () => folder(undefined, opts())],
+    ["outline", () => outline(opts())],
+    ["wordcount", () => wordcount(opts())],
+    ["link back", () => backlinks(opts())],
+    ["link out", () => links(opts())],
+    ["property set", () => propertySet({ ...opts(), file: "a" })],
+    ["property remove", () => propertyRemove({ ...opts(), file: "a" })],
+    ["property read", () => propertyRead({ ...opts(), file: "a" })],
+    ["search", () => search(opts())],
+    ["tag info", () => tag(opts())],
+    ["template read", () => templateRead(opts())],
+    ["template insert", () => templateInsert({ ...opts(), name: "T" })],
+    ["config set", () => configSet({ ...opts(), key: "search.limit" })],
+    ["config get", () => configGet(opts())],
+  ];
+
+  for (const [name, run] of cases) {
+    test(name, async () => {
+      expect(await captureExit(run)).toBe(EXIT_USER_ERROR);
+      expect(fs.readdirSync(bare)).toEqual([]);
+    });
+  }
 });

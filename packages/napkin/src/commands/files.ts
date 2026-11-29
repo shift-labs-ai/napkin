@@ -15,11 +15,12 @@ export async function file(
   fileRef: string | undefined,
   opts: OutputOptions & { vault?: string },
 ) {
-  const n = new Napkin(cliRoot(opts.vault));
   if (!fileRef) {
     error("No file specified. Usage: napkin file info <name>");
     process.exit(EXIT_USER_ERROR);
   }
+
+  const n = new Napkin(cliRoot(opts.vault));
 
   const info = orFileNotFound(n.vault.root, fileRef, (ref) => n.fileInfo(ref));
 
@@ -84,11 +85,12 @@ export async function folder(
   folderPath: string | undefined,
   opts: OutputOptions & { vault?: string; info?: string },
 ) {
-  const n = new Napkin(cliRoot(opts.vault));
   if (!folderPath) {
     error("No folder specified. Usage: napkin file folder <path>");
     process.exit(EXIT_USER_ERROR);
   }
+
+  const n = new Napkin(cliRoot(opts.vault));
 
   let fi: FolderInfo;
   try {

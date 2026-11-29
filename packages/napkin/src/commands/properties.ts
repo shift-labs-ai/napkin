@@ -48,7 +48,6 @@ export async function propertySet(
     value?: string;
   },
 ) {
-  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.name || opts.value === undefined) {
     error(
       "Usage: napkin property set --name <name> --value <value> --file <file>",
@@ -62,6 +61,8 @@ export async function propertySet(
 
   const name = opts.name;
   const value = opts.value;
+
+  const n = new Napkin(cliRoot(opts.vault));
   const result = orFileNotFound(n.vault.root, opts.file, (ref) =>
     n.propertySet(ref, name, value),
   );
@@ -76,7 +77,6 @@ export async function propertySet(
 export async function propertyRemove(
   opts: OutputOptions & { vault?: string; file?: string; name?: string },
 ) {
-  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.name) {
     error("No property name specified. Use --name <name>");
     process.exit(EXIT_USER_ERROR);
@@ -87,6 +87,8 @@ export async function propertyRemove(
   }
 
   const name = opts.name;
+
+  const n = new Napkin(cliRoot(opts.vault));
   const result = orFileNotFound(n.vault.root, opts.file, (ref) =>
     n.propertyRemove(ref, name),
   );
@@ -100,7 +102,6 @@ export async function propertyRemove(
 export async function propertyRead(
   opts: OutputOptions & { vault?: string; file?: string; name?: string },
 ) {
-  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.name) {
     error("No property name specified. Use --name <name>");
     process.exit(EXIT_USER_ERROR);
@@ -111,6 +112,8 @@ export async function propertyRead(
   }
 
   const name = opts.name;
+
+  const n = new Napkin(cliRoot(opts.vault));
   const result = orFileNotFound(n.vault.root, opts.file, (ref) =>
     n.propertyGet(ref, name),
   );

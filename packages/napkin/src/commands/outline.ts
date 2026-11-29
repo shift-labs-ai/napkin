@@ -16,11 +16,12 @@ export async function outline(
     total?: boolean;
   },
 ) {
-  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.file) {
     error("No file specified. Use --file <name>");
     process.exit(EXIT_USER_ERROR);
   }
+
+  const n = new Napkin(cliRoot(opts.vault));
 
   const headings = orFileNotFound(n.vault.root, opts.file, (ref) =>
     n.outline(ref),

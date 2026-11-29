@@ -21,11 +21,12 @@ interface SearchOpts extends OutputOptions {
 }
 
 export async function search(opts: SearchOpts) {
-  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.query) {
     error("No query specified. Use --query <text>");
     process.exit(EXIT_USER_ERROR);
   }
+
+  const n = new Napkin(cliRoot(opts.vault));
 
   const top = n.search(opts.query, {
     path: opts.path,

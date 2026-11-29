@@ -17,11 +17,12 @@ export async function backlinks(
     total?: boolean;
   },
 ) {
-  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.file) {
     error("No file specified. Use --file <name>");
     process.exit(EXIT_USER_ERROR);
   }
+
+  const n = new Napkin(cliRoot(opts.vault));
 
   const links = orFileNotFound(n.vault.root, opts.file, (ref) =>
     n.linksBack(ref),
@@ -39,11 +40,12 @@ export async function backlinks(
 export async function links(
   opts: OutputOptions & { vault?: string; file?: string; total?: boolean },
 ) {
-  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.file) {
     error("No file specified. Use --file <name>");
     process.exit(EXIT_USER_ERROR);
   }
+
+  const n = new Napkin(cliRoot(opts.vault));
 
   const outgoing = orFileNotFound(n.vault.root, opts.file, (ref) =>
     n.linksOut(ref),
