@@ -77,12 +77,12 @@ Napkin.vaultTemplates(); // list available templates
 ### Building on the engine
 
 The progressive-disclosure engine itself is
-[`@shiftlabs/napkin-sdk`](../napkin-sdk): About, Map, Search and Read over any
+[`@shiftlabs/napkin-sdk`](https://github.com/shift-labs-ai/napkin/tree/main/packages/napkin-sdk): About, Map, Search and Read over any
 source of notes. napkin KB is that engine plus a filesystem source. Hand a
 vault to the engine directly, or write your own source:
 
 ```typescript
-import { Napkin, FileSource } from "@shiftlabs/napkin";
+import { Napkin } from "@shiftlabs/napkin";
 import { createSearchIndex, search } from "@shiftlabs/napkin-sdk";
 
 const n = new Napkin("/path/to/project");
@@ -147,7 +147,7 @@ napkin includes agentic retrieval benchmarks in `bench/`. The headline result is
 
 Zero preprocessing. No embeddings, no graphs, no summaries. Just BM25 search on markdown files.
 
-See [`bench/README.md`](bench/README.md) for details and usage.
+See [`bench/README.md`](https://github.com/shift-labs-ai/napkin/blob/main/bench/README.md) for details and usage.
 
 ---
 
@@ -160,7 +160,7 @@ my-project/
   .napkin/                  # napkin config + caches
     config.json             # napkin config
     *-cache.json            # Search/overview caches (auto-managed)
-  NAPKIN.md                 # Context note (Level 0)
+  NAPKIN.md                 # The vault's about (L1)
   decisions/                # Template-defined directories
   architecture/
   Templates/                # Note templates
@@ -330,11 +330,13 @@ pi install npm:pi-napkin
 
 ## Development
 
+From the [repository](https://github.com/shift-labs-ai/napkin) root:
+
 ```bash
 bun install
-bun run dev -- vault --json
-bun test
-bun run check
+bun run build                            # the SDK first: napkin resolves its built types
+bun run test
+cd packages/napkin && bun run dev -- vault --json
 ```
 
 ## License

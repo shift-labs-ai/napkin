@@ -1,10 +1,9 @@
 import { Napkin } from "../sdk.js";
-import { EXIT_NOT_FOUND, EXIT_USER_ERROR } from "../utils/exit-codes.js";
-import { suggestFile } from "../utils/files.js";
+import { EXIT_USER_ERROR } from "../utils/exit-codes.js";
 import {
   error,
-  fileNotFound,
   type OutputOptions,
+  orFileNotFound,
   output,
   success,
 } from "../utils/output.js";
@@ -19,17 +18,9 @@ export async function read(
     process.exit(EXIT_USER_ERROR);
   }
 
-  let result: { path: string; content: string };
-  try {
-    result = n.read(fileRef);
-  } catch (e: unknown) {
-    const msg = (e as Error).message;
-    if (msg.startsWith("File not found:")) {
-      fileNotFound(fileRef, suggestFile(n.vault.contentPath, fileRef));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    throw e;
-  }
+  const result = orFileNotFound(n.vault.contentPath, fileRef, (ref) =>
+    n.read(ref),
+  );
 
   output(opts, {
     json: () => result,
@@ -45,7 +36,6 @@ export async function create(
     content?: string;
     template?: string;
     overwrite?: boolean;
-    open?: boolean;
   },
 ) {
   const n = new Napkin(opts.vault || process.cwd());
@@ -101,17 +91,10 @@ export async function append(
     process.exit(EXIT_USER_ERROR);
   }
 
-  let resolved: string;
-  try {
-    resolved = n.append(opts.file, opts.content, opts.inline);
-  } catch (e: unknown) {
-    const msg = (e as Error).message;
-    if (msg.startsWith("File not found:")) {
-      fileNotFound(opts.file, suggestFile(n.vault.contentPath, opts.file));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    throw e;
-  }
+  const content = opts.content;
+  const resolved = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+    n.append(ref, content, opts.inline),
+  );
 
   output(opts, {
     json: () => ({ path: resolved, appended: true }),
@@ -140,17 +123,10 @@ export async function prepend(
     process.exit(EXIT_USER_ERROR);
   }
 
-  let resolved: string;
-  try {
-    resolved = n.prepend(opts.file, opts.content, opts.inline);
-  } catch (e: unknown) {
-    const msg = (e as Error).message;
-    if (msg.startsWith("File not found:")) {
-      fileNotFound(opts.file, suggestFile(n.vault.contentPath, opts.file));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    throw e;
-  }
+  const content = opts.content;
+  const resolved = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+    n.prepend(ref, content, opts.inline),
+  );
 
   output(opts, {
     json: () => ({ path: resolved, prepended: true }),
@@ -171,17 +147,10 @@ export async function move(
     process.exit(EXIT_USER_ERROR);
   }
 
-  let result: { from: string; to: string };
-  try {
-    result = n.move(opts.file, opts.to);
-  } catch (e: unknown) {
-    const msg = (e as Error).message;
-    if (msg.startsWith("File not found:")) {
-      fileNotFound(opts.file, suggestFile(n.vault.contentPath, opts.file));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    throw e;
-  }
+  const to = opts.to;
+  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+    n.move(ref, to),
+  );
 
   output(opts, {
     json: () => result,
@@ -202,17 +171,10 @@ export async function rename(
     process.exit(EXIT_USER_ERROR);
   }
 
-  let result: { from: string; to: string };
-  try {
-    result = n.rename(opts.file, opts.name);
-  } catch (e: unknown) {
-    const msg = (e as Error).message;
-    if (msg.startsWith("File not found:")) {
-      fileNotFound(opts.file, suggestFile(n.vault.contentPath, opts.file));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    throw e;
-  }
+  const name = opts.name;
+  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+    n.rename(ref, name),
+  );
 
   output(opts, {
     json: () => result,
@@ -229,17 +191,9 @@ export async function del(
     process.exit(EXIT_USER_ERROR);
   }
 
-  let result: { path: string; deleted: boolean; permanent: boolean };
-  try {
-    result = n.delete(opts.file, opts.permanent);
-  } catch (e: unknown) {
-    const msg = (e as Error).message;
-    if (msg.startsWith("File not found:")) {
-      fileNotFound(opts.file, suggestFile(n.vault.contentPath, opts.file));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    throw e;
-  }
+  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+    n.delete(ref, opts.permanent),
+  );
 
   output(opts, {
     json: () => result,

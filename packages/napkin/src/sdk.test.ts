@@ -41,6 +41,12 @@ describe("vault info", () => {
     expect(typeof meta.size).toBe("number");
   });
 
+  test("snapshot hands the vault to the engine", () => {
+    const snapshot = n.snapshot();
+    expect(snapshot.notes.map((note) => note.ref)).toContain("README.md");
+    expect(snapshot.revision).toBeTruthy();
+  });
+
   test("overview returns folders with keywords", () => {
     const result = n.overview();
     expect(result.overview.length).toBeGreaterThan(0);

@@ -1,9 +1,9 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseFrontmatter } from "@shiftlabs/napkin-sdk";
-import { effectiveConfig } from "../utils/config.js";
-import { listFiles, resolveFile } from "../utils/files.js";
+import { resolveFile } from "../utils/files.js";
 import type { VaultInfo } from "../utils/vault.js";
+import { readTemplate } from "./templates.js";
 
 export interface ReadResult {
   path: string;
@@ -60,25 +60,9 @@ export function createFile(v: VaultInfo, opts: CreateOptions): CreateResult {
     );
   }
 
-  let content = opts.content || "";
-
-  if (opts.template) {
-    const config = effectiveConfig(v);
-    const templateRef =
-      resolveFile(v.contentPath, opts.template) ||
-      resolveFile(v.contentPath, `${config.templates.folder}/${opts.template}`);
-    if (templateRef) {
-      content = fs.readFileSync(path.join(v.contentPath, templateRef), "utf-8");
-    } else {
-      const tmplFiles = listFiles(v.contentPath, {
-        folder: config.templates.folder,
-        ext: "md",
-      }).map((f: string) => path.basename(f, ".md"));
-      throw new Error(
-        `Template not found: ${opts.template}. Available: ${tmplFiles.slice(0, 3).join(", ")}`,
-      );
-    }
-  }
+  const content = opts.template
+    ? readTemplate(v, opts.template).content
+    : opts.content || "";
 
   fs.mkdirSync(path.dirname(fullPath), { recursive: true });
   fs.writeFileSync(fullPath, content);

@@ -4,6 +4,21 @@ import * as path from "node:path";
 import { DEFAULT_CONFIG, type NapkinConfig, saveConfig } from "./config.js";
 import { findVault, type VaultInfo } from "./vault.js";
 
+/** Run a CLI command with `json: true` and return what it printed, parsed. */
+export async function captureJson(
+  fn: () => Promise<void>,
+): Promise<Record<string, unknown>> {
+  const orig = console.log;
+  const logs: string[] = [];
+  console.log = (...args: unknown[]) => logs.push(args.map(String).join(" "));
+  try {
+    await fn();
+  } finally {
+    console.log = orig;
+  }
+  return JSON.parse(logs.join(""));
+}
+
 /**
  * Create a temporary vault for testing.
  * .napkin/ is the vault root — all content lives inside it.

@@ -117,34 +117,25 @@ export function resolveFile(vaultPath: string, fileRef: string): string | null {
   return matches[0] ?? null;
 }
 
-/**
- * Like resolveFile but never throws on ambiguous matches.
- * Returns the shallowest match (fewest path segments), matching Obsidian's behavior.
- */
-export function resolveFileLoose(
-  vaultPath: string,
-  fileRef: string,
-): string | null {
-  const matches = findMatches(vaultPath, fileRef);
-  if (matches.length > 1) {
-    matches.sort((a, b) => a.split("/").length - b.split("/").length);
-  }
-  return matches[0] ?? null;
+/** The notes a command covers: the one `fileFilter` names, or every note. */
+export function selectNotes(vaultPath: string, fileFilter?: string): string[] {
+  if (!fileFilter) return listFiles(vaultPath, { ext: "md" });
+  const resolved = resolveFile(vaultPath, fileFilter);
+  return resolved ? [resolved] : [];
 }
 
 /**
- * Batch link resolution over a known file list. Resolves wikilink-style refs
- * with resolveFileLoose semantics (exact path, or basename match with the
- * shallowest path winning) without walking the vault per link — use this
- * when resolving many links against the same snapshot of files.
+ * Batch link resolution over a known file list: an exact path, or a
+ * basename match with the shallowest path winning (alphabetical among equal
+ * depths), so an ambiguous link resolves instead of failing. Use this when
+ * resolving many links against the same list of files.
  */
 export function buildLinkResolver(
   files: string[],
 ): (fileRef: string) => string | null {
   const fileSet = new Set(files);
   const byBasename = new Map<string, string>();
-  // Sorted so equal-depth ambiguity resolves to the alphabetically first
-  // path, matching resolveFileLoose's stable sort over listFiles output.
+  // Sorted so equal-depth ambiguity resolves to the alphabetically first path.
   for (const file of [...files].sort()) {
     const key = path.basename(file, ".md").toLowerCase();
     const existing = byBasename.get(key);
@@ -189,22 +180,6 @@ export function suggestFile(vaultPath: string, fileRef: string): string[] {
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
   return scored.map((s) => s.file);
-}
-
-/**
- * Read a file's contents, resolving by name or path.
- */
-export function readFile(
-  vaultPath: string,
-  fileRef: string,
-): { path: string; content: string } {
-  const resolved = resolveFile(vaultPath, fileRef);
-  if (!resolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
-  const fullPath = path.join(vaultPath, resolved);
-  const content = fs.readFileSync(fullPath, "utf-8");
-  return { path: resolved, content };
 }
 
 /**

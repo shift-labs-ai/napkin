@@ -1,13 +1,12 @@
-import type { FileInfo, FolderInfo } from "../core/files.js";
+import type { FolderInfo } from "../core/files.js";
 import { Napkin } from "../sdk.js";
 import { EXIT_NOT_FOUND, EXIT_USER_ERROR } from "../utils/exit-codes.js";
-import { suggestFile } from "../utils/files.js";
 import {
   bold,
   dim,
   error,
-  fileNotFound,
   type OutputOptions,
+  orFileNotFound,
   output,
 } from "../utils/output.js";
 
@@ -21,17 +20,9 @@ export async function file(
     process.exit(EXIT_USER_ERROR);
   }
 
-  let info: FileInfo;
-  try {
-    info = n.fileInfo(fileRef);
-  } catch (e: unknown) {
-    const msg = (e as Error).message;
-    if (msg.startsWith("File not found:")) {
-      fileNotFound(fileRef, suggestFile(n.vault.contentPath, fileRef));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    throw e;
-  }
+  const info = orFileNotFound(n.vault.contentPath, fileRef, (ref) =>
+    n.fileInfo(ref),
+  );
 
   output(opts, {
     json: () => info,

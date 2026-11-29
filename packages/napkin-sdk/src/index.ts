@@ -18,9 +18,9 @@ export { type MemorySourceInput, memorySource } from "./memory.js";
 export {
   backlinkCounts,
   createSearchIndex,
-  extractSnippets,
   type Hit,
   type IndexOptions,
+  inGroup,
   type RankedNote,
   SEARCH_DEFAULTS,
   type SearchIndex,
@@ -29,7 +29,6 @@ export {
   type Snippet,
   search,
 } from "./search.js";
-export { stripNoise, termCounts, tokenize } from "./tokenizer.js";
 export {
   type Group,
   type Note,

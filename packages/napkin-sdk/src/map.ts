@@ -21,10 +21,10 @@ export interface MapRow {
    * verbatim, or its first prose paragraph.
    */
   about?: string;
-  /** Number of subfolders rolled up into this row (homogeneous-sibling collapse). */
+  /** Number of subgroups rolled up into this row (homogeneous-sibling collapse). */
   collapsedFolders?: number;
   /**
-   * Names of the rolled-up subfolders (largest first). Child folder names are
+   * Names of the rolled-up subgroups (largest first). Child group names are
    * curated entity labels — the most valuable index a collapsed row can show.
    */
   contains?: string[];
@@ -141,7 +141,7 @@ interface TermStats {
   /** Number of distinct notes containing the term. */
   df: number;
   /**
-   * Number of notes whose filename or `title:` property contains the term —
+   * Number of notes whose title or `title:` property contains the term —
    * "someone named a note after this word". Loose frontmatter values
    * ("captured: Jul 14") carry no naming evidence: they are too credulous
    * a source for domain certification.
@@ -169,7 +169,7 @@ interface NoteFingerprint {
   ref: string;
   /** Top terms by count (title terms carry their doubled weight). */
   counts: Map<string, number>;
-  /** Candidate terms from the filename or `title:` property. */
+  /** Candidate terms from the title or `title:` property. */
   nameTerms: Set<string>;
   /** The note's full 1–2-token title, when it is one (roster entry). */
   rosterTitle?: string;
@@ -179,7 +179,7 @@ interface FolderData {
   stats: Map<string, TermStats>;
   /**
    * Term frequencies from note content (bodies and heading lines, unweighted;
-   * no filename or title terms). Used for sibling-collapse similarity so
+   * no title terms). Used for sibling-collapse similarity so
    * shared naming conventions cannot fake content homogeneity.
    */
   bodyTF: Map<string, number>;
@@ -200,9 +200,9 @@ interface FolderData {
 /** Per-note term sources, tokenized once and reused by every ancestor row. */
 interface NoteData {
   bodyCounts: Map<string, number>;
-  /** Filename + frontmatter title/values, already at title weight. */
+  /** Title + frontmatter title/values, already at title weight. */
   titleCounts: Map<string, number>;
-  /** Terms from the filename and `title:` property only. */
+  /** Terms from the title and `title:` property only. */
   nameTerms: Set<string>;
   /** The full note title, when it is 1–2 tokens — an entity name. */
   rosterTitle?: string;

@@ -76,8 +76,8 @@ the boost, a rare body unigram ("dip") outbids the note's own title bigram
 ("night bakery"): routable but mute.
 
 **Fingerprint proposes, probe disposes**: candidates are fired at the
-shared search corpus (`loadSearchCorpus` — the exact ranking `napkin
-search` uses), and the first whose top-3 hits include the note itself
+shared search index (the exact ranking `napkin search` uses, built by the
+SDK's `createSearchIndex`), and the first whose top-3 hits include the note itself
 becomes the handle. When none validates, the best fingerprint still
 represents the note — an unroutable handle beats invisibility.
 

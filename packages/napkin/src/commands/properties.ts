@@ -1,10 +1,9 @@
 import { Napkin } from "../sdk.js";
-import { EXIT_NOT_FOUND, EXIT_USER_ERROR } from "../utils/exit-codes.js";
-import { suggestFile } from "../utils/files.js";
+import { EXIT_USER_ERROR } from "../utils/exit-codes.js";
 import {
   error,
-  fileNotFound,
   type OutputOptions,
+  orFileNotFound,
   output,
   success,
 } from "../utils/output.js";
@@ -56,7 +55,9 @@ export async function propertySet(
 ) {
   const n = new Napkin(opts.vault || process.cwd());
   if (!opts.name || opts.value === undefined) {
-    error("Usage: property:set --name <name> --value <value> --file <file>");
+    error(
+      "Usage: napkin property set --name <name> --value <value> --file <file>",
+    );
     process.exit(EXIT_USER_ERROR);
   }
   if (!opts.file) {
@@ -64,17 +65,11 @@ export async function propertySet(
     process.exit(EXIT_USER_ERROR);
   }
 
-  let result: { path: string; property: string; value: unknown };
-  try {
-    result = n.propertySet(opts.file, opts.name, opts.value);
-  } catch (e: unknown) {
-    const msg = (e as Error).message;
-    if (msg.startsWith("File not found:")) {
-      fileNotFound(opts.file, suggestFile(n.vault.contentPath, opts.file));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    throw e;
-  }
+  const name = opts.name;
+  const value = opts.value;
+  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+    n.propertySet(ref, name, value),
+  );
 
   output(opts, {
     json: () => result,
@@ -96,17 +91,10 @@ export async function propertyRemove(
     process.exit(EXIT_USER_ERROR);
   }
 
-  let result: { path: string; removed: string };
-  try {
-    result = n.propertyRemove(opts.file, opts.name);
-  } catch (e: unknown) {
-    const msg = (e as Error).message;
-    if (msg.startsWith("File not found:")) {
-      fileNotFound(opts.file, suggestFile(n.vault.contentPath, opts.file));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    throw e;
-  }
+  const name = opts.name;
+  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+    n.propertyRemove(ref, name),
+  );
 
   output(opts, {
     json: () => result,
@@ -127,17 +115,10 @@ export async function propertyRead(
     process.exit(EXIT_USER_ERROR);
   }
 
-  let result: { property: string; value: unknown };
-  try {
-    result = n.propertyGet(opts.file, opts.name);
-  } catch (e: unknown) {
-    const msg = (e as Error).message;
-    if (msg.startsWith("File not found:")) {
-      fileNotFound(opts.file, suggestFile(n.vault.contentPath, opts.file));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    throw e;
-  }
+  const name = opts.name;
+  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+    n.propertyGet(ref, name),
+  );
 
   output(opts, {
     json: () => result,

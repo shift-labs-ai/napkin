@@ -80,7 +80,7 @@ describe("the engine needs no filesystem", () => {
     expect(modules.length).toBeGreaterThan(0);
     for (const file of modules) {
       const text = fs.readFileSync(path.join(dir, file), "utf-8");
-      expect({ file, imports: text.match(/from "node:[^"]+"/g) }).toEqual({
+      expect({ file, imports: text.match(/["']node:[^"']+["']/g) }).toEqual({
         file,
         imports: null,
       });

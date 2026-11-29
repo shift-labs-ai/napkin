@@ -1,5 +1,5 @@
 import { FerroSearch } from "@shift-labs/ferrosearch";
-import type { Note, Ref, Snapshot } from "./types.js";
+import { type Note, type Ref, ROOT_GROUP, type Snapshot } from "./types.js";
 
 export interface Snippet {
   line: number;
@@ -77,8 +77,9 @@ const INDEX_OPTIONS = {
   },
 };
 
-function inGroup(note: Note, group: string | undefined): boolean {
-  if (group === undefined || group === "/") return true;
+/** Whether `note` sits in `group` or below it; no group means everywhere. */
+export function inGroup(note: Note, group: string | undefined): boolean {
+  if (group === undefined || group === ROOT_GROUP) return true;
   return note.group === group || note.group.startsWith(`${group}/`);
 }
 
@@ -120,7 +121,7 @@ export function createSearchIndex(
 
   let index: FerroSearch;
   let docs: Note[];
-  if (opts?.from && restored) {
+  if (restored && opts?.from) {
     index = FerroSearch.loadJson(opts.from.index, INDEX_OPTIONS);
     docs = restored;
   } else {
@@ -137,9 +138,15 @@ export function createSearchIndex(
   }
 
   const links = backlinkCounts(snapshot);
-  const mtimes = docs.map((d) => d.modified ?? 0);
-  const maxMtime = Math.max(...mtimes);
-  const minMtime = Math.min(...mtimes);
+  // A loop, not Math.min(...spread): spreading a vault-sized array
+  // overflows the call stack.
+  let minMtime = Number.POSITIVE_INFINITY;
+  let maxMtime = Number.NEGATIVE_INFINITY;
+  for (const d of docs) {
+    const m = d.modified ?? 0;
+    if (m < minMtime) minMtime = m;
+    if (m > maxMtime) maxMtime = m;
+  }
   const mtimeRange = maxMtime - minMtime || 1;
 
   return {
@@ -179,7 +186,7 @@ export function createSearchIndex(
   };
 }
 
-export function extractSnippets(
+function extractSnippets(
   content: string,
   query: string,
   contextLines: number,

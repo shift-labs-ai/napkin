@@ -1,6 +1,7 @@
 import {
   backlinkCounts,
   createSearchIndex,
+  inGroup,
   type SearchIndex,
   type SerializedIndex,
   type Snapshot,
@@ -8,7 +9,7 @@ import {
 } from "@shiftlabs/napkin-sdk";
 import { effectiveConfig } from "../utils/config.js";
 import { FileSource } from "../utils/file-source.js";
-import { computeFingerprint } from "../utils/fingerprint.js";
+import { fingerprintOf } from "../utils/fingerprint.js";
 import {
   loadSearchCache,
   type SearchCacheData,
@@ -93,8 +94,14 @@ export function vaultSearchIndex(
   folder?: string,
 ): SearchIndex {
   const group = normalizeFolder(folder);
+  // A folder-scoped index is cached under the fingerprint of that folder's
+  // files, from the stamps the snapshot already holds.
   const fingerprint = group
-    ? computeFingerprint(vault.contentPath, group)
+    ? fingerprintOf(
+        snapshot.notes
+          .filter((n) => inGroup(n, group))
+          .map((n) => ({ file: n.ref, mtime: n.modified ?? 0 })),
+      )
     : snapshot.revision;
   const cached = loadSearchCache(vault.configPath, fingerprint);
   const index = createSearchIndex(snapshot, {

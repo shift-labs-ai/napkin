@@ -3,8 +3,6 @@ import * as path from "node:path";
 import { extractHeadings, type Heading } from "@shiftlabs/napkin-sdk";
 import { resolveFile } from "../utils/files.js";
 
-export type { Heading };
-
 export function getOutline(vaultPath: string, fileRef: string): Heading[] {
   const resolved = resolveFile(vaultPath, fileRef);
   if (!resolved) {

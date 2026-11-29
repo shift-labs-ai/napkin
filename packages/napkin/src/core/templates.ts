@@ -15,6 +15,21 @@ export function listTemplates(v: VaultInfo): string[] {
   );
 }
 
+/**
+ * A template's path: the templates folder first, then anywhere in the vault.
+ * Throws, listing a few templates, when none matches.
+ */
+function resolveTemplate(v: VaultInfo, name: string): string {
+  const folder = getTemplateFolder(v);
+  const resolved =
+    resolveFile(v.contentPath, `${folder}/${name}`) ||
+    resolveFile(v.contentPath, name);
+  if (resolved) return resolved;
+  throw new Error(
+    `Template not found: ${name}. Available: ${listTemplates(v).slice(0, 3).join(", ")}`,
+  );
+}
+
 function resolveVariables(content: string, title?: string): string {
   const now = new Date();
   const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -30,19 +45,7 @@ export function readTemplate(
   name: string,
   opts?: { resolve?: boolean; title?: string },
 ): { template: string; content: string } {
-  const folder = getTemplateFolder(v);
-  const resolved =
-    resolveFile(v.contentPath, `${folder}/${name}`) ||
-    resolveFile(v.contentPath, name);
-  if (!resolved) {
-    const templateFiles = listFiles(v.contentPath, { folder, ext: "md" }).map(
-      (f) => path.basename(f, ".md"),
-    );
-    throw new Error(
-      `Template not found: ${name}. Available: ${templateFiles.slice(0, 3).join(", ")}`,
-    );
-  }
-
+  const resolved = resolveTemplate(v, name);
   let content = fs.readFileSync(path.join(v.contentPath, resolved), "utf-8");
 
   if (opts?.resolve) {
@@ -57,18 +60,7 @@ export function insertTemplate(
   templateName: string,
   fileRef: string,
 ): { file: string; template: string; inserted: boolean } {
-  const folder = getTemplateFolder(v);
-  const templateResolved =
-    resolveFile(v.contentPath, `${folder}/${templateName}`) ||
-    resolveFile(v.contentPath, templateName);
-  if (!templateResolved) {
-    const templateFiles = listFiles(v.contentPath, { folder, ext: "md" }).map(
-      (f) => path.basename(f, ".md"),
-    );
-    throw new Error(
-      `Template not found: ${templateName}. Available: ${templateFiles.slice(0, 3).join(", ")}`,
-    );
-  }
+  const templateResolved = resolveTemplate(v, templateName);
 
   const targetResolved = resolveFile(v.contentPath, fileRef);
   if (!targetResolved) {

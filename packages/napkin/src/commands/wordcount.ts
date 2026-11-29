@@ -1,11 +1,10 @@
 import { Napkin } from "../sdk.js";
-import { EXIT_NOT_FOUND, EXIT_USER_ERROR } from "../utils/exit-codes.js";
-import { suggestFile } from "../utils/files.js";
+import { EXIT_USER_ERROR } from "../utils/exit-codes.js";
 import {
   dim,
   error,
-  fileNotFound,
   type OutputOptions,
+  orFileNotFound,
   output,
 } from "../utils/output.js";
 
@@ -23,17 +22,9 @@ export async function wordcount(
     process.exit(EXIT_USER_ERROR);
   }
 
-  let result: { words: number; characters: number };
-  try {
-    result = n.wordcount(opts.file);
-  } catch (e: unknown) {
-    const msg = (e as Error).message;
-    if (msg.startsWith("File not found:")) {
-      fileNotFound(opts.file, suggestFile(n.vault.contentPath, opts.file));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    throw e;
-  }
+  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+    n.wordcount(ref),
+  );
 
   const { words, characters } = result;
 

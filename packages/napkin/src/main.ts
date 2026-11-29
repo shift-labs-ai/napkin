@@ -137,7 +137,7 @@ program
 
 program
   .command("overview")
-  .description("Vault map with keywords (Level 1 progressive disclosure)")
+  .description("Vault about and map with keywords (Levels 1 and 2)")
   .option("--depth <n>", "Max folder depth")
   .option("--keywords <n>", "Max keywords per folder (0 = quality-governed)")
   .option("--no-collapse", "Do not roll up homogeneous sibling folders")

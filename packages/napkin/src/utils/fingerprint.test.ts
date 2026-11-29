@@ -4,7 +4,7 @@ import * as path from "node:path";
 import { computeFingerprint } from "./fingerprint.js";
 import { createTempVault } from "./test-helpers.js";
 
-let vault: { projectPath: string; contentPath: string; cleanup: () => void };
+let vault: ReturnType<typeof createTempVault>;
 
 beforeEach(() => {
   vault = createTempVault({

@@ -8,7 +8,7 @@ import { loadSearchCache, saveSearchCache } from "./search-cache.js";
 import { createTempVault } from "./test-helpers.js";
 import { SEARCH_CACHE_FILE } from "./vault-internals.js";
 
-let vault: { projectPath: string; contentPath: string; cleanup: () => void };
+let vault: ReturnType<typeof createTempVault>;
 
 beforeEach(() => {
   vault = createTempVault({

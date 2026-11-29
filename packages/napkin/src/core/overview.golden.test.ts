@@ -7,8 +7,8 @@ import { getOverview } from "./overview.js";
 /**
  * Characterization (golden) test for getOverview.
  *
- * The fixture vault deterministically exercises every code path in
- * overview.ts: per-note fingerprints (title handles boosted over body
+ * The fixture vault deterministically exercises every code path of the
+ * map behind getOverview (napkin-sdk map.ts, fed by FileSource): per-note fingerprints (title handles boosted over body
  * terms), the outside-measured KB-common subtraction, probe validation and
  * shared-fingerprint crediting, roster titles and the digit-collapse
  * guard, folder-token exclusion (singular/plural), junk gates (ID slugs,
@@ -22,7 +22,7 @@ import { getOverview } from "./overview.js";
  */
 
 const FIXTURE: Record<string, string> = {
-  // L0 context — rendered separately, excluded from folder rows
+  // the vault's about (L1) — rendered separately, excluded from folder rows
   "NAPKIN.md": "# Fixture project\nContext note for the golden vault.",
   // scaffold files — always skipped
   "Templates/Decision.md": "# {{title}}\n## Context\n## Decision",
@@ -105,7 +105,7 @@ tags: [#oops, #bad]
 # Broken note
 This body is skipped for keywords but the note is counted.`,
 
-  // deep/: exceeds default depth (2) at the third level
+  // deep/: three levels deep — the deepest the default depth (3) maps
   "deep/one/two/buried.md": "# Buried\nThis folder is beyond the depth limit.",
   "deep/one/present.md":
     "# Present\nWithin depth, mentions telescopes twice: telescope optics, telescope mounts.",

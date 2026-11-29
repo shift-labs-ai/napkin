@@ -18,10 +18,10 @@ Benchmarks are in [`bench/`](bench/README.md); design notes are in [`docs/`](doc
 
 ```bash
 bun install
-bun run check       # Biome lint + format, every package
-bun run typecheck
+bun run build       # the SDK first: napkin resolves its built types
+bun run typecheck   # sources and tests, every package
 bun run test
-bun run build
+bun run check       # Biome lint + format, every package
 ```
 
 ## Releasing

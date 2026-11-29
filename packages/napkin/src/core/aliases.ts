@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseFrontmatter } from "@shiftlabs/napkin-sdk";
-import { listFiles, resolveFile } from "../utils/files.js";
+import { selectNotes } from "../utils/files.js";
 
 export interface AliasEntry {
   alias: string;
@@ -12,12 +12,7 @@ export function collectAliases(
   vaultPath: string,
   fileFilter?: string,
 ): AliasEntry[] {
-  const files = fileFilter
-    ? (() => {
-        const r = resolveFile(vaultPath, fileFilter);
-        return r ? [r] : [];
-      })()
-    : listFiles(vaultPath, { ext: "md" });
+  const files = selectNotes(vaultPath, fileFilter);
 
   const results: AliasEntry[] = [];
   for (const file of files) {

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { createTempVault } from "../utils/test-helpers.js";
+import { captureJson, createTempVault } from "../utils/test-helpers.js";
 import {
   properties,
   propertyRead,
@@ -10,17 +10,6 @@ import {
 } from "./properties.js";
 
 let v: ReturnType<typeof createTempVault>;
-
-async function captureJson(
-  fn: () => Promise<void>,
-): Promise<Record<string, unknown>> {
-  const orig = console.log;
-  const logs: string[] = [];
-  console.log = (...args: unknown[]) => logs.push(args.map(String).join(" "));
-  await fn();
-  console.log = orig;
-  return JSON.parse(logs.join(""));
-}
 
 beforeEach(() => {
   v = createTempVault({

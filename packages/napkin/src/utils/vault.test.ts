@@ -5,7 +5,7 @@ import * as path from "node:path";
 import { createTempVault } from "./test-helpers.js";
 import { findVault } from "./vault.js";
 
-let vault: { projectPath: string; contentPath: string; cleanup: () => void };
+let vault: ReturnType<typeof createTempVault>;
 
 beforeEach(() => {
   vault = createTempVault();

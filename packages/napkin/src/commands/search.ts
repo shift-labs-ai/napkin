@@ -63,7 +63,7 @@ export async function search(opts: SearchOpts) {
       console.log("");
       console.log(
         dim(
-          "HINT: Use napkin read <file> to open a full file. Use napkin outline --file <file> to see its structure.",
+          "HINT: Use napkin read <file> to open a full file. Use napkin file outline <file> to see its structure.",
         ),
       );
     },

@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseFrontmatter } from "@shiftlabs/napkin-sdk";
-import { listFiles, resolveFile } from "../utils/files.js";
+import { resolveFile, selectNotes } from "../utils/files.js";
 import {
   removeProperty as removeProp,
   setProperty as setProp,
@@ -13,12 +13,7 @@ export function collectProperties(
 ): Map<string, number> {
   const propCounts = new Map<string, number>();
 
-  const files = fileFilter
-    ? (() => {
-        const r = resolveFile(vaultPath, fileFilter);
-        return r ? [r] : [];
-      })()
-    : listFiles(vaultPath, { ext: "md" });
+  const files = selectNotes(vaultPath, fileFilter);
 
   for (const file of files) {
     const content = fs.readFileSync(path.join(vaultPath, file), "utf-8");

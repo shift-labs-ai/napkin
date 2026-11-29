@@ -11,7 +11,11 @@ import {
 } from "@shiftlabs/napkin-sdk";
 import { effectiveConfig } from "./config.js";
 import { buildLinkResolver, listFiles } from "./files.js";
-import { computeFingerprint, fingerprintOf } from "./fingerprint.js";
+import {
+  computeFingerprint,
+  type FileStamp,
+  fingerprintOf,
+} from "./fingerprint.js";
 import type { VaultInfo } from "./vault.js";
 
 /** The vault's context note: the source's about (Level 1). */
@@ -26,11 +30,10 @@ export const ABOUT_FILE = "_about.md";
  *  - notes under the top-level templates folder are templates.
  */
 function roleOf(
-  file: string,
+  basename: string,
   group: string,
   templatesFolder: string,
 ): NoteRole | undefined {
-  const basename = path.basename(file);
   if (basename === ABOUT_FILE) return "about";
   if (group === ROOT_GROUP && basename === CONTEXT_FILE) return "about";
   if (group !== ROOT_GROUP && group.split("/")[0] === templatesFolder) {
@@ -59,7 +62,7 @@ export class FileSource implements Source {
     const files = listFiles(contentPath, { ext: "md" });
     const resolve = buildLinkResolver(files);
 
-    const stamps: { file: string; mtime: number }[] = [];
+    const stamps: FileStamp[] = [];
     const notes: Note[] = [];
     const groupAbout = new Map<string, string | undefined>();
     let about: string | undefined;
@@ -72,7 +75,8 @@ export class FileSource implements Source {
 
       const dir = path.dirname(file);
       const group = dir === "." ? ROOT_GROUP : dir;
-      const role = roleOf(file, group, templatesFolder);
+      const basename = path.basename(file);
+      const role = roleOf(basename, group, templatesFolder);
       const links = extractLinks(text)
         .wikilinks.map(resolve)
         .filter((ref): ref is string => ref !== null);
@@ -88,8 +92,8 @@ export class FileSource implements Source {
       });
 
       if (!groupAbout.has(group)) groupAbout.set(group, undefined);
-      if (path.basename(file) === ABOUT_FILE) groupAbout.set(group, text);
-      if (group === ROOT_GROUP && path.basename(file) === CONTEXT_FILE) {
+      if (basename === ABOUT_FILE) groupAbout.set(group, text);
+      if (group === ROOT_GROUP && basename === CONTEXT_FILE) {
         about = text.trim() || undefined;
       }
     }

@@ -8,10 +8,10 @@ A Bun workspace; packages live in `packages/`. From the repo root:
 
 ```bash
 bun install
-bun run test                 # Tests, every package
-bun run typecheck
+bun run build                # SDK first: napkin resolves @shiftlabs/napkin-sdk through its built types
+bun run typecheck            # sources and tests, every package
+bun run test
 bun run check                # Biome lint + format
-bun run build
 ```
 
 Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
@@ -39,7 +39,7 @@ Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
 - `src/utils/vault.ts` — Vault discovery (walks up from cwd looking for .napkin/)
 - `src/utils/vault-internals.ts` — Owner of napkin-internal files + skip directories
 - `src/utils/files.ts` — File listing, resolution (wikilink-style name or exact path)
-- `src/utils/frontmatter.ts` — YAML frontmatter parse/set/remove
+- `src/utils/frontmatter.ts` — set/remove frontmatter properties (parsing is the SDK's)
 - `src/utils/config.ts` — Unified config (load/save/update)
 - `src/utils/fingerprint.ts` — Whole-vault mtime fingerprint (keys both caches)
 - `src/utils/search-cache.ts` — Search index cache
@@ -86,6 +86,8 @@ project/
 | L4 | Read | `napkin read <file>` | Full file content |
 
 ## Adding a New Command
+
+In `packages/napkin`:
 
 1. Create `src/commands/<name>.ts`
 2. Export an async function with `(args, options: OutputOptions)` signature

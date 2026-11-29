@@ -31,6 +31,8 @@ jobs:
         run: bun run check
       - name: Build
         run: bun run build
+      - name: Type check
+        run: bun run typecheck
       - name: Run tests
         run: bun run test
 

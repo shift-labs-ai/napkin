@@ -1,5 +1,6 @@
 import { Napkin } from "../sdk.js";
 import { EXIT_ERROR } from "../utils/exit-codes.js";
+import { CONTEXT_FILE } from "../utils/file-source.js";
 import {
   bold,
   dim,
@@ -50,7 +51,7 @@ export async function init(opts: InitOptions) {
         }
       }
       console.log("");
-      success("Edit .napkin/NAPKIN.md to set your context.");
+      success(`Edit ${CONTEXT_FILE} to describe the vault.`);
     },
   });
 }

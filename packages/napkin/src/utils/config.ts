@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { MAP_DEFAULTS, SEARCH_DEFAULTS } from "@shiftlabs/napkin-sdk";
 import type { VaultInfo } from "./vault.js";
 import { CONFIG_FILE } from "./vault-internals.js";
 
@@ -31,16 +32,10 @@ export const SIBLING_VAULT_LAYOUT: VaultLayout = {
   root: "..",
 };
 
+/** The engine's own defaults, plus the vault's templates folder. */
 export const DEFAULT_CONFIG: NapkinConfig = {
-  overview: {
-    depth: 3,
-    keywords: 0,
-    collapse: true,
-  },
-  search: {
-    limit: 30,
-    snippetLines: 0,
-  },
+  overview: { ...MAP_DEFAULTS },
+  search: { ...SEARCH_DEFAULTS },
   templates: {
     folder: "Templates",
   },
@@ -102,12 +97,11 @@ export function saveConfig(napkinDir: string, config: NapkinConfig): void {
 
 /**
  * Write the config a new vault starts with — defaults in the sibling
- * layout — unless the vault already has one. Returns whether it wrote.
+ * layout — unless the vault already has one.
  */
-export function ensureVaultConfig(napkinDir: string): boolean {
-  if (fs.existsSync(path.join(napkinDir, CONFIG_FILE))) return false;
+export function ensureVaultConfig(napkinDir: string): void {
+  if (fs.existsSync(path.join(napkinDir, CONFIG_FILE))) return;
   saveConfig(napkinDir, { ...DEFAULT_CONFIG, vault: SIBLING_VAULT_LAYOUT });
-  return true;
 }
 
 /**

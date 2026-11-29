@@ -1,11 +1,10 @@
 import { Napkin } from "../sdk.js";
-import { EXIT_NOT_FOUND, EXIT_USER_ERROR } from "../utils/exit-codes.js";
-import { suggestFile } from "../utils/files.js";
+import { EXIT_USER_ERROR } from "../utils/exit-codes.js";
 import {
   dim,
   error,
-  fileNotFound,
   type OutputOptions,
+  orFileNotFound,
   output,
 } from "../utils/output.js";
 
@@ -23,17 +22,9 @@ export async function backlinks(
     process.exit(EXIT_USER_ERROR);
   }
 
-  let links: string[];
-  try {
-    links = n.linksBack(opts.file);
-  } catch (e: unknown) {
-    const msg = (e as Error).message;
-    if (msg.startsWith("File not found:")) {
-      fileNotFound(opts.file, suggestFile(n.vault.contentPath, opts.file));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    throw e;
-  }
+  const links = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+    n.linksBack(ref),
+  );
 
   output(opts, {
     json: () => (opts.total ? { total: links.length } : { backlinks: links }),
@@ -53,17 +44,9 @@ export async function links(
     process.exit(EXIT_USER_ERROR);
   }
 
-  let outgoing: string[];
-  try {
-    outgoing = n.linksOut(opts.file);
-  } catch (e: unknown) {
-    const msg = (e as Error).message;
-    if (msg.startsWith("File not found:")) {
-      fileNotFound(opts.file, suggestFile(n.vault.contentPath, opts.file));
-      process.exit(EXIT_NOT_FOUND);
-    }
-    throw e;
-  }
+  const outgoing = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+    n.linksOut(ref),
+  );
 
   output(opts, {
     json: () => (opts.total ? { total: outgoing.length } : { links: outgoing }),

@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { extractTags, parseFrontmatter } from "@shiftlabs/napkin-sdk";
-import { listFiles, resolveFile } from "../utils/files.js";
+import { selectNotes } from "../utils/files.js";
 
 export interface TagData {
   tagCounts: Map<string, number>;
@@ -18,12 +18,7 @@ export function collectTags(vaultPath: string, fileFilter?: string): TagData {
   const tagCounts = new Map<string, number>();
   const tagFiles = new Map<string, string[]>();
 
-  const files = fileFilter
-    ? (() => {
-        const r = resolveFile(vaultPath, fileFilter);
-        return r ? [r] : [];
-      })()
-    : listFiles(vaultPath, { ext: "md" });
+  const files = selectNotes(vaultPath, fileFilter);
 
   for (const file of files) {
     const content = fs.readFileSync(path.join(vaultPath, file), "utf-8");

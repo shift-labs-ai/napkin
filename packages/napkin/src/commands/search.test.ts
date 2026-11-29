@@ -1,22 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { createTempVault } from "../utils/test-helpers.js";
+import { captureJson, createTempVault } from "../utils/test-helpers.js";
 import { SEARCH_CACHE_FILE } from "../utils/vault-internals.js";
 import { search } from "./search.js";
 
-let v: { projectPath: string; contentPath: string; cleanup: () => void };
-
-async function captureJson(
-  fn: () => Promise<void>,
-): Promise<Record<string, unknown>> {
-  const orig = console.log;
-  const logs: string[] = [];
-  console.log = (...args: unknown[]) => logs.push(args.map(String).join(" "));
-  await fn();
-  console.log = orig;
-  return JSON.parse(logs.join(""));
-}
+let v: ReturnType<typeof createTempVault>;
 
 beforeEach(() => {
   v = createTempVault({
@@ -137,9 +126,10 @@ describe("search", () => {
       }),
     );
     const results = data.results as {
+      file: string;
       snippets: { line: number; text: string }[];
     }[];
-    const alpha = results.find((r: any) => r.file === "Projects/alpha.md");
+    const alpha = results.find((r) => r.file === "Projects/alpha.md");
     expect(alpha).toBeDefined();
     // With context=1, should include lines around the match
     expect(alpha?.snippets.length).toBeGreaterThan(1);

@@ -15,7 +15,6 @@ async function runOverviewJson(
       vault,
       json: true,
       quiet: false,
-      copy: false,
       ...opts,
     });
   } finally {
@@ -92,7 +91,6 @@ describe("overview", () => {
         vault: vault.projectPath,
         json: true,
         quiet: false,
-        copy: false,
       });
     } finally {
       console.log = origLog;
@@ -140,7 +138,6 @@ describe("overview", () => {
         vault: vault.projectPath,
         json: true,
         quiet: false,
-        copy: false,
       });
     } finally {
       console.log = origLog;

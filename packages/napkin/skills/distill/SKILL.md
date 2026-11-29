@@ -6,7 +6,7 @@ description: >
   "distill this", "remember this", "capture this conversation", or at the end of a
   session where something non-obvious was figured out. Extracts the substance —
   decisions, fixes, gotchas, patterns — not a transcript. Requires the napkin
-  CLI (`npm install -g napkin-ai`; run `napkin --help` for the command surface).
+  CLI (`npm install -g @shiftlabs/napkin`; run `napkin --help` for the command surface).
 ---
 
 # Distill — Conversation to Vault

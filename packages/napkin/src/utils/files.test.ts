@@ -1,11 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import {
-  getFileInfo,
-  listFiles,
-  listFolders,
-  readFile,
-  resolveFile,
-} from "./files.js";
+import { getFileInfo, listFiles, listFolders, resolveFile } from "./files.js";
 import { createTempVault } from "./test-helpers.js";
 
 let vault: { projectPath: string; contentPath: string; cleanup: () => void };
@@ -94,28 +88,6 @@ describe("resolveFile", () => {
   test("returns null for missing file", () => {
     const result = resolveFile(vault.contentPath, "nonexistent-file");
     expect(result).toBeNull();
-  });
-});
-
-describe("readFile", () => {
-  test("reads file by wikilink name", () => {
-    const { path, content } = readFile(vault.contentPath, "README");
-    expect(path).toBe("README.md");
-    expect(content).toContain("My Vault");
-  });
-
-  test("reads file by exact path", () => {
-    const { content } = readFile(
-      vault.contentPath,
-      "Projects/Active Projects.md",
-    );
-    expect(content).toContain("Project A");
-  });
-
-  test("throws for missing file", () => {
-    expect(() => readFile(vault.contentPath, "nonexistent")).toThrow(
-      "File not found",
-    );
   });
 });
 
