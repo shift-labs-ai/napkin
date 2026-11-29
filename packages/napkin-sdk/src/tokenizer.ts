@@ -1,8 +1,8 @@
 /**
  * The overview tokenizer: noise stripping, stopword filtering, and term
  * counting (unigrams + bigrams). Shared vocabulary for keyword selection;
- * pinned against the pre-optimization oracle in
- * src/__tests__/tokenizer.equivalence.test.ts.
+ * pinned against the reference implementation in src/__tests__/ by
+ * tokenizer.equivalence.test.ts.
  */
 
 const CODE_BLOCK_RE = /```[\s\S]*?```/g;

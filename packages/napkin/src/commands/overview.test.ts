@@ -102,9 +102,9 @@ describe("overview", () => {
   });
 
   test("warns for every file with identical malformed frontmatter", async () => {
-    // Regression: gray-matter's parse cache is poisoned by a failed parse,
-    // so a second file with byte-identical malformed frontmatter used to
-    // silently parse as empty data — no warning, wrong tags/keywords.
+    // gray-matter caches parses by content, and a failed parse poisons the
+    // entry: a second file with byte-identical malformed frontmatter must
+    // still warn, not read as empty data.
     const badContent =
       "---\ntags: [#twin, #copies]\n---\n# Twin\nIdentical broken note.";
     const vault = createTempVault({

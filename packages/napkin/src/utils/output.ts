@@ -42,6 +42,20 @@ export function orFileNotFound<T>(
   }
 }
 
+/**
+ * `counts` as entries: by count, highest first, for `--sort count`; by
+ * name otherwise.
+ */
+export function sortedCounts(
+  counts: Map<string, number>,
+  sort?: string,
+): [string, number][] {
+  const entries = [...counts.entries()];
+  return sort === "count"
+    ? entries.sort((a, b) => b[1] - a[1])
+    : entries.sort((a, b) => a[0].localeCompare(b[0]));
+}
+
 export const bold = (s: string) => chalk.bold(s);
 export const dim = (s: string) => chalk.dim(s);
 

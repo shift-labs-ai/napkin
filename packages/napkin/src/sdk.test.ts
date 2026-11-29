@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import {
   DEFAULT_CONFIG,
@@ -321,7 +322,6 @@ describe("static", () => {
   });
 
   test("scaffold creates a vault", () => {
-    const os = require("node:os");
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-sdk-"));
     try {
       const result = Napkin.scaffold(tmpDir);
@@ -333,7 +333,6 @@ describe("static", () => {
   });
 
   test("scaffold with template creates dirs and files", () => {
-    const os = require("node:os");
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-sdk-"));
     try {
       const result = Napkin.scaffold(tmpDir, { template: "coding" });
@@ -347,7 +346,6 @@ describe("static", () => {
   });
 
   test("scaffold is idempotent", () => {
-    const os = require("node:os");
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-sdk-"));
     try {
       const first = Napkin.scaffold(tmpDir);
@@ -360,7 +358,6 @@ describe("static", () => {
   });
 
   test("constructor auto-creates vault", () => {
-    const os = require("node:os");
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-sdk-"));
     try {
       const n = new Napkin(tmpDir);

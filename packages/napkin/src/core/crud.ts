@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseFrontmatter } from "@shiftlabs/napkin-sdk";
-import { resolveFile } from "../utils/files.js";
+import { requireFile } from "../utils/files.js";
 import type { VaultInfo } from "../utils/vault.js";
 import { readTemplate } from "./templates.js";
 
@@ -35,10 +35,7 @@ export interface DeleteResult {
 }
 
 export function readFile(vaultPath: string, fileRef: string): ReadResult {
-  const resolved = resolveFile(vaultPath, fileRef);
-  if (!resolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
+  const resolved = requireFile(vaultPath, fileRef);
   const content = fs.readFileSync(path.join(vaultPath, resolved), "utf-8");
   return { path: resolved, content };
 }
@@ -76,10 +73,7 @@ export function appendFile(
   content: string,
   inline?: boolean,
 ): string {
-  const resolved = resolveFile(vaultPath, fileRef);
-  if (!resolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
+  const resolved = requireFile(vaultPath, fileRef);
 
   const fullPath = path.join(vaultPath, resolved);
   const existing = fs.readFileSync(fullPath, "utf-8");
@@ -95,10 +89,7 @@ export function prependFile(
   content: string,
   inline?: boolean,
 ): string {
-  const resolved = resolveFile(vaultPath, fileRef);
-  if (!resolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
+  const resolved = requireFile(vaultPath, fileRef);
 
   const fullPath = path.join(vaultPath, resolved);
   const existing = fs.readFileSync(fullPath, "utf-8");
@@ -120,10 +111,7 @@ export function moveFile(
   fileRef: string,
   destination: string,
 ): MoveResult {
-  const resolved = resolveFile(vaultPath, fileRef);
-  if (!resolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
+  const resolved = requireFile(vaultPath, fileRef);
 
   let destPath = destination;
   if (!destPath.endsWith(".md")) {
@@ -143,10 +131,7 @@ export function renameFile(
   fileRef: string,
   newName: string,
 ): MoveResult {
-  const resolved = resolveFile(vaultPath, fileRef);
-  if (!resolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
+  const resolved = requireFile(vaultPath, fileRef);
 
   const name = newName.endsWith(".md") ? newName : `${newName}.md`;
   const destPath = path.join(path.dirname(resolved), name);
@@ -162,10 +147,7 @@ export function deleteFile(
   fileRef: string,
   permanent?: boolean,
 ): DeleteResult {
-  const resolved = resolveFile(vaultPath, fileRef);
-  if (!resolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
+  const resolved = requireFile(vaultPath, fileRef);
 
   const fullPath = path.join(vaultPath, resolved);
 

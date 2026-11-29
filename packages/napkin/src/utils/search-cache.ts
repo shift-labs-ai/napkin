@@ -11,7 +11,7 @@ export interface CachedDoc {
 
 export interface SearchCacheData {
   fingerprint: string;
-  /** JSON-serialized MiniSearch index */
+  /** The serialized search index (MiniSearch's version-2 JSON format) */
   index: string;
   /** Doc records in document-id order; content comes from the snapshot */
   docs: CachedDoc[];

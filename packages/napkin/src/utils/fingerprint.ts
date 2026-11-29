@@ -22,12 +22,9 @@ export function fingerprintOf(stamps: FileStamp[]): string {
  * Changes when files are added, removed, or modified. Keys both the search
  * cache and the overview cache, and is the revision of a vault's snapshot.
  */
-export function computeFingerprint(
-  contentPath: string,
-  folder?: string,
-): string {
+export function computeFingerprint(contentPath: string): string {
   return fingerprintOf(
-    listFiles(contentPath, { folder, ext: "md" }).map((file) => ({
+    listFiles(contentPath, { ext: "md" }).map((file) => ({
       file,
       mtime: fs.statSync(path.join(contentPath, file)).mtimeMs,
     })),

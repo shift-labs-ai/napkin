@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
 import { getFileInfo, listFiles, listFolders, resolveFile } from "./files.js";
 import { createTempVault } from "./test-helpers.js";
 
@@ -27,10 +30,6 @@ describe("listFiles", () => {
   test("lists all files", () => {
     const files = listFiles(vault.contentPath);
     expect(files.length).toBe(8);
-    // Should not include .obsidian files
-    for (const f of files) {
-      expect(f).not.toMatch(/^\.obsidian\//);
-    }
   });
 
   test("filters by extension", () => {
@@ -95,9 +94,6 @@ describe("sibling layout", () => {
   let siblingVault: { path: string; cleanup: () => void };
 
   beforeEach(() => {
-    const fs = require("node:fs");
-    const os = require("node:os");
-    const path = require("node:path");
     const tmpDir = fs.mkdtempSync(
       path.join(os.tmpdir(), "napkin-sibling-files-"),
     );

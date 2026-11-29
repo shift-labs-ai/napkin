@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { extractLinks } from "@shiftlabs/napkin-sdk";
-import { buildLinkResolver, listFiles, resolveFile } from "../utils/files.js";
+import { buildLinkResolver, listFiles, requireFile } from "../utils/files.js";
 
 export interface VaultLinks {
   outgoing: Map<string, string[]>;
@@ -41,19 +41,13 @@ export function buildLinkIndex(vaultPath: string): VaultLinks {
 }
 
 export function getBacklinks(vaultPath: string, fileRef: string): string[] {
-  const resolved = resolveFile(vaultPath, fileRef);
-  if (!resolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
+  const resolved = requireFile(vaultPath, fileRef);
   const { incoming } = buildLinkIndex(vaultPath);
   return incoming.get(resolved) || [];
 }
 
 export function getOutgoingLinks(vaultPath: string, fileRef: string): string[] {
-  const resolved = resolveFile(vaultPath, fileRef);
-  if (!resolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
+  const resolved = requireFile(vaultPath, fileRef);
   const content = fs.readFileSync(path.join(vaultPath, resolved), "utf-8");
   const { outgoing } = extractLinks(content);
   return outgoing;

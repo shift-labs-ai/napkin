@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { effectiveConfig } from "../utils/config.js";
-import { listFiles, resolveFile } from "../utils/files.js";
+import { listFiles, requireFile, resolveFile } from "../utils/files.js";
 import type { VaultInfo } from "../utils/vault.js";
 
 function getTemplateFolder(vault: VaultInfo): string {
@@ -62,10 +62,7 @@ export function insertTemplate(
 ): { file: string; template: string; inserted: boolean } {
   const templateResolved = resolveTemplate(v, templateName);
 
-  const targetResolved = resolveFile(v.contentPath, fileRef);
-  if (!targetResolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
+  const targetResolved = requireFile(v.contentPath, fileRef);
 
   const title = path.basename(targetResolved, ".md");
   let templateContent = fs.readFileSync(

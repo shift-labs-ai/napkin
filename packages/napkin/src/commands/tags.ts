@@ -6,6 +6,7 @@ import {
   error,
   type OutputOptions,
   output,
+  sortedCounts,
 } from "../utils/output.js";
 
 export async function tags(
@@ -18,14 +19,7 @@ export async function tags(
   },
 ) {
   const n = new Napkin(opts.vault || process.cwd());
-  const { tagCounts } = n.tags(opts.file);
-
-  const entries = [...tagCounts.entries()];
-  if (opts.sort === "count") {
-    entries.sort((a, b) => b[1] - a[1]);
-  } else {
-    entries.sort((a, b) => a[0].localeCompare(b[0]));
-  }
+  const entries = sortedCounts(n.tags(opts.file).tagCounts, opts.sort);
 
   output(opts, {
     json: () => {

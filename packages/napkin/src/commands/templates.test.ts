@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import * as fs from "node:fs";
+import * as path from "node:path";
 import { captureJson, createTempVault } from "../utils/test-helpers.js";
 import { templateInsert, templateRead, templates } from "./templates.js";
 
@@ -60,8 +62,6 @@ describe("templateRead", () => {
 
 describe("templateInsert", () => {
   test("inserts template into file with resolved variables", async () => {
-    const fs = require("node:fs");
-    const path = require("node:path");
     // Create a target file
     fs.writeFileSync(path.join(v.contentPath, "target.md"), "# Existing\n\n");
 

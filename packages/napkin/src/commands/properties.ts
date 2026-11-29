@@ -5,6 +5,7 @@ import {
   type OutputOptions,
   orFileNotFound,
   output,
+  sortedCounts,
   success,
 } from "../utils/output.js";
 
@@ -18,14 +19,7 @@ export async function properties(
   },
 ) {
   const n = new Napkin(opts.vault || process.cwd());
-  const propCounts = n.properties(opts.file);
-
-  const entries = [...propCounts.entries()];
-  if (opts.sort === "count") {
-    entries.sort((a, b) => b[1] - a[1]);
-  } else {
-    entries.sort((a, b) => a[0].localeCompare(b[0]));
-  }
+  const entries = sortedCounts(n.properties(opts.file), opts.sort);
 
   output(opts, {
     json: () => {

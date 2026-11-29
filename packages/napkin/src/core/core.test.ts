@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import { createTempVault } from "../utils/test-helpers.js";
 import { findVault } from "../utils/vault.js";
@@ -13,7 +14,7 @@ import {
   renameFile,
 } from "./crud.js";
 import { getFileInfoResolved, getFolderInfo } from "./files.js";
-import { initVault } from "./init.js";
+import { scaffoldVault } from "./init.js";
 import { getOutline } from "./outline.js";
 import { readProperty, removeProperty, setProperty } from "./properties.js";
 import { getWordCount } from "./wordcount.js";
@@ -160,50 +161,24 @@ describe("createFile", () => {
   });
 });
 
-// ─── initVault ──────────────────────────────────────────────────────
+// ─── scaffoldVault ──────────────────────────────────────────────────
 
-describe("initVault", () => {
-  test("throws without path", () => {
-    expect(() => initVault({})).toThrow("No path specified");
+describe("scaffoldVault", () => {
+  let tmpDir: string;
+
+  beforeEach(() => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-init-core-"));
   });
 
-  test("reports that it created the config", () => {
-    const tmpDir = fs.mkdtempSync(
-      path.join(require("node:os").tmpdir(), "napkin-init-core-"),
-    );
-    try {
-      const result = initVault({ path: tmpDir, template: "coding" });
-      expect(result.status).toBe("created");
-      expect(result.configCreated).toBe(true);
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
+  afterEach(() => {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  test("returns status exists on second init", () => {
-    const tmpDir = fs.mkdtempSync(
-      path.join(require("node:os").tmpdir(), "napkin-init-core-"),
+  test("an unknown template throws before anything is written", () => {
+    expect(() => scaffoldVault(tmpDir, "doesnotexist")).toThrow(
+      "Unknown template",
     );
-    try {
-      initVault({ path: tmpDir });
-      const result = initVault({ path: tmpDir });
-      expect(result.status).toBe("exists");
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
-  });
-
-  test("throws on invalid template", () => {
-    const tmpDir = fs.mkdtempSync(
-      path.join(require("node:os").tmpdir(), "napkin-init-core-"),
-    );
-    try {
-      expect(() =>
-        initVault({ path: tmpDir, template: "doesnotexist" }),
-      ).toThrow("Unknown template");
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
+    expect(fs.readdirSync(tmpDir)).toEqual([]);
   });
 });
 

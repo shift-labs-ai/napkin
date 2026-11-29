@@ -5,19 +5,19 @@ import { ensureVaultConfig } from "../utils/config.js";
 import { CONTEXT_FILE } from "../utils/file-source.js";
 import { CONFIG_FILE } from "../utils/vault-internals.js";
 
-export interface InitResult {
-  status: string;
-  path: string;
-  napkin?: boolean;
-  configCreated?: boolean;
-  template?: string | null;
-  files?: string[];
-}
-
 export interface TemplateInfo {
   name: string;
   description: string;
   dirs: string[];
+}
+
+/** The registered vault template `name`, or an error listing them all. */
+function vaultTemplate(name: string): VaultTemplate {
+  const template = TEMPLATES[name];
+  if (template) return template;
+  throw new Error(
+    `Unknown template: ${name}. Available: ${Object.keys(TEMPLATES).join(", ")}`,
+  );
 }
 
 function scaffoldTemplate(
@@ -52,51 +52,6 @@ function scaffoldTemplate(
   return created;
 }
 
-export function initVault(opts: {
-  path?: string;
-  template?: string;
-}): InitResult {
-  if (!opts.path) {
-    throw new Error("No path specified for vault initialization");
-  }
-  const targetDir = path.resolve(opts.path);
-  const napkinDir = path.join(targetDir, ".napkin");
-
-  const napkinExists = fs.existsSync(napkinDir);
-  const configExists = fs.existsSync(path.join(napkinDir, CONFIG_FILE));
-
-  if (napkinExists && configExists && !opts.template) {
-    return { status: "exists", path: napkinDir };
-  }
-
-  if (opts.template && !TEMPLATES[opts.template]) {
-    throw new Error(
-      `Unknown template: ${opts.template}. Available: ${Object.keys(TEMPLATES).join(", ")}`,
-    );
-  }
-
-  if (!napkinExists) {
-    fs.mkdirSync(napkinDir, { recursive: true });
-  }
-  ensureVaultConfig(napkinDir);
-
-  const contentRoot = targetDir;
-
-  let templateFiles: string[] = [];
-  if (opts.template) {
-    templateFiles = scaffoldTemplate(contentRoot, TEMPLATES[opts.template]);
-  }
-
-  return {
-    status: "created",
-    path: napkinDir,
-    napkin: !napkinExists,
-    configCreated: !configExists,
-    template: opts.template || null,
-    files: templateFiles,
-  };
-}
-
 export interface ScaffoldResult {
   path: string;
   created: boolean;
@@ -104,10 +59,16 @@ export interface ScaffoldResult {
   files: string[];
 }
 
+/**
+ * Initialize a vault at `targetPath`: .napkin/ with its config, plus the
+ * named template's folders and files. An unknown template throws before
+ * anything is written.
+ */
 export function scaffoldVault(
   targetPath: string,
   template?: string,
 ): ScaffoldResult {
+  const scaffold = template ? vaultTemplate(template) : undefined;
   const resolved = path.resolve(targetPath);
   const napkinDir = path.join(resolved, ".napkin");
 
@@ -118,17 +79,7 @@ export function scaffoldVault(
   }
   ensureVaultConfig(napkinDir);
 
-  const contentRoot = resolved;
-  let files: string[] = [];
-
-  if (template) {
-    if (!TEMPLATES[template]) {
-      throw new Error(
-        `Unknown template: ${template}. Available: ${Object.keys(TEMPLATES).join(", ")}`,
-      );
-    }
-    files = scaffoldTemplate(contentRoot, TEMPLATES[template]);
-  }
+  const files = scaffold ? scaffoldTemplate(resolved, scaffold) : [];
 
   return {
     path: napkinDir,
@@ -154,13 +105,7 @@ export function addTemplate(
     throw new Error("Vault not initialized. Run scaffold first.");
   }
 
-  if (!TEMPLATES[template]) {
-    throw new Error(
-      `Unknown template: ${template}. Available: ${Object.keys(TEMPLATES).join(", ")}`,
-    );
-  }
-
-  const files = scaffoldTemplate(resolved, TEMPLATES[template]);
+  const files = scaffoldTemplate(resolved, vaultTemplate(template));
   return { template, files };
 }
 

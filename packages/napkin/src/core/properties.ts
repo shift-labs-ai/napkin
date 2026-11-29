@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseFrontmatter } from "@shiftlabs/napkin-sdk";
-import { resolveFile, selectNotes } from "../utils/files.js";
+import { requireFile, selectNotes } from "../utils/files.js";
 import {
   removeProperty as removeProp,
   setProperty as setProp,
@@ -32,10 +32,7 @@ export function setProperty(
   name: string,
   value: string,
 ): { path: string; property: string; value: unknown } {
-  const resolved = resolveFile(vaultPath, fileRef);
-  if (!resolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
+  const resolved = requireFile(vaultPath, fileRef);
 
   const fullPath = path.join(vaultPath, resolved);
   const content = fs.readFileSync(fullPath, "utf-8");
@@ -57,10 +54,7 @@ export function removeProperty(
   fileRef: string,
   name: string,
 ): { path: string; removed: string } {
-  const resolved = resolveFile(vaultPath, fileRef);
-  if (!resolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
+  const resolved = requireFile(vaultPath, fileRef);
 
   const fullPath = path.join(vaultPath, resolved);
   const content = fs.readFileSync(fullPath, "utf-8");
@@ -75,10 +69,7 @@ export function readProperty(
   fileRef: string,
   name: string,
 ): { property: string; value: unknown } {
-  const resolved = resolveFile(vaultPath, fileRef);
-  if (!resolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
+  const resolved = requireFile(vaultPath, fileRef);
 
   const fullPath = path.join(vaultPath, resolved);
   const content = fs.readFileSync(fullPath, "utf-8");

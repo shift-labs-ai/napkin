@@ -5,7 +5,7 @@ import {
   getFileInfo,
   listFiles,
   listFolders,
-  resolveFile,
+  requireFile,
 } from "../utils/files.js";
 
 export type { FileInfo };
@@ -21,10 +21,7 @@ export function getFileInfoResolved(
   vaultPath: string,
   fileRef: string,
 ): FileInfo {
-  const resolved = resolveFile(vaultPath, fileRef);
-  if (!resolved) {
-    throw new Error(`File not found: ${fileRef}`);
-  }
+  const resolved = requireFile(vaultPath, fileRef);
   return getFileInfo(vaultPath, resolved);
 }
 
@@ -51,14 +48,16 @@ export function getFolderInfo(
     throw new Error(`Folder not found: ${folderPath}`);
   }
 
-  const fileCount = listFiles(vaultPath, { folder: folderPath }).length;
-  const folderCount = listFolders(vaultPath, folderPath).length;
-
+  const files = listFiles(vaultPath, { folder: folderPath });
   let size = 0;
-  const allFiles = listFiles(vaultPath, { folder: folderPath });
-  for (const f of allFiles) {
+  for (const f of files) {
     size += fs.statSync(path.join(vaultPath, f)).size;
   }
 
-  return { path: folderPath, files: fileCount, folders: folderCount, size };
+  return {
+    path: folderPath,
+    files: files.length,
+    folders: listFolders(vaultPath, folderPath).length,
+    size,
+  };
 }

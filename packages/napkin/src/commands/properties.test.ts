@@ -47,6 +47,18 @@ describe("properties", () => {
     );
     expect(data.total).toBe(2);
   });
+
+  test("sorts by name, or by count with --sort count", async () => {
+    const byName = await captureJson(() =>
+      properties({ json: true, vault: v.projectPath }),
+    );
+    expect(byName.properties).toEqual(["status", "title"]);
+
+    const byCount = await captureJson(() =>
+      properties({ json: true, vault: v.projectPath, sort: "count" }),
+    );
+    expect(byCount.properties).toEqual(["title", "status"]);
+  });
 });
 
 describe("propertyRead", () => {

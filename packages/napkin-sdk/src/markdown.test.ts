@@ -58,6 +58,17 @@ describe("extractLinks", () => {
     expect(links.outgoing).not.toContain("https://example.com");
   });
 
+  test("any URI scheme is external, with or without //", () => {
+    const content =
+      "[a](mailto:a@b.co) [b](tel:+123) [c](obsidian://open?x) [d](notes/d.md)";
+    expect(extractLinks(content).outgoing).toEqual(["notes/d.md"]);
+  });
+
+  test("decodes escapes, and keeps a malformed one as written", () => {
+    const content = "[a](My%20Note.md) [b](50%off)";
+    expect(extractLinks(content).outgoing).toEqual(["My Note.md", "50%off"]);
+  });
+
   test("returns empty for no links", () => {
     const links = extractLinks("No links");
     expect(links.wikilinks).toEqual([]);

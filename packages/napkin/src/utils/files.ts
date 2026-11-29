@@ -17,7 +17,8 @@ export interface ListFilesOptions {
 }
 
 /**
- * Recursively list files in a vault, skipping .obsidian, .git, .trash, node_modules.
+ * Recursively list files in a vault, skipping SKIP_DIRS and, at the root,
+ * napkin's INTERNAL_FILES.
  */
 export function listFiles(
   vaultPath: string,
@@ -115,6 +116,16 @@ export function resolveFile(vaultPath: string, fileRef: string): string | null {
     );
   }
   return matches[0] ?? null;
+}
+
+/**
+ * `fileRef` resolved like resolveFile, or a "File not found: <ref>" error —
+ * the message the CLI turns into suggestions and EXIT_NOT_FOUND.
+ */
+export function requireFile(vaultPath: string, fileRef: string): string {
+  const resolved = resolveFile(vaultPath, fileRef);
+  if (!resolved) throw new Error(`File not found: ${fileRef}`);
+  return resolved;
 }
 
 /** The notes a command covers: the one `fileFilter` names, or every note. */
