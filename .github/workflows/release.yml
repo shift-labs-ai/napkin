@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
 
+concurrency:
+  # Serialize releases so two tags can't race on the same npm package.
+  group: release
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -21,18 +26,42 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - uses: oven-sh/setup-bun@v2
-      - run: bun install
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Lint
+        run: bun run check
       - name: Build
-        run: npm run build
-      - name: Verify graph command is ESM-safe
-        run: |
-          test -f dist/commands/graph.js
-          ! grep -n 'require("node:child_process")\|require("child_process")\|require(' dist/commands/graph.js
+        run: bun run build
+      - name: Type check
+        run: bun run typecheck
       - name: Run tests
-        run: bun test
+        run: bun run test
+
+  verify-versions:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches package versions
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          for PKG in packages/*/package.json; do
+            VERSION=$(node -p "require('./$PKG').version")
+            echo "$PKG=$VERSION tag=$TAG"
+            if [ "$VERSION" != "$TAG" ]; then
+              echo "::error::$PKG version ($VERSION) does not match tag ($TAG)"
+              exit 1
+            fi
+          done
+          PINNED=$(node -p "require('./packages/napkin/package.json').dependencies['@shiftlabs/napkin-sdk']")
+          if [ "$PINNED" != "$TAG" ]; then
+            echo "::error::napkin pins @shiftlabs/napkin-sdk $PINNED, not $TAG"
+            exit 1
+          fi
 
   release:
-    needs: test
+    needs: verify-versions
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,41 +71,45 @@ jobs:
           generate_release_notes: true
 
   publish-npm:
-    needs: test
+    needs: verify-versions
     runs-on: ubuntu-latest
+    strategy:
+      # One job per package, in order: napkin depends on the napkin-sdk
+      # published just before it, and its failure does not undo the SDK's.
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        package: [napkin-sdk, napkin]
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-      - run: bun install
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
       - name: Build
-        run: npm run build
-      - name: Publish to npm
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-  # The shim is a deprecated forwarder published under the old unscoped
-  # name, so it needs npm credentials for napkin-ai as well as the
-  # @shiftlabs scope. It runs after the real package is published and
-  # cannot fail the release: losing a migration notice must not mark a
-  # completed publish as failed.
-  publish-shim:
-    needs: publish-npm
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
-      - name: Publish and deprecate napkin-ai
+        run: bun run build
+      # npm can hold a first publish for approval and takes minutes to serve
+      # a tarball. napkin is installable only once the SDK it pins is, so it
+      # waits for that tarball instead of for the job before it.
+      - name: Wait for the napkin-sdk it depends on
+        if: matrix.package == 'napkin'
         run: |
-          npm publish ./legacy/napkin-ai --access public
-          npm deprecate "napkin-ai@*" "Moved to @shiftlabs/napkin. Install @shiftlabs/napkin instead."
+          VERSION="${GITHUB_REF_NAME#v}"
+          URL="https://registry.npmjs.org/@shiftlabs/napkin-sdk/-/napkin-sdk-$VERSION.tgz"
+          for attempt in $(seq 1 90); do
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL")" = "200" ]; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::$URL is not served after 30 minutes; napkin was not published"
+          exit 1
+      - name: Publish to npm
+        working-directory: packages/${{ matrix.package }}
+        run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

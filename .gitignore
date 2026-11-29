@@ -1,6 +1,6 @@
-# Compiled binaries
-obsidian-cli
-obsidian-cli-*
+# Compiled binaries (build:bun)
+packages/napkin/napkin
+packages/napkin/napkin-*-*
 
 # Logs
 *.log
@@ -16,7 +16,6 @@ dist
 
 # Bun
 bun.lockb
-bun.lock
 
 # Benchmark data and results (download on demand)
 bench/data/

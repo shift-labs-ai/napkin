@@ -12,14 +12,14 @@
  *
  * Usage: bun bench/overview-exposure.ts <vault-path>
  */
-import { loadSearchCorpus } from "../src/core/search.js";
-import { Napkin } from "../src/sdk.js";
+import { loadSearchCorpus } from "../packages/napkin/src/core/search.js";
+import { Napkin } from "../packages/napkin/src/sdk.js";
 
 const vaultPath = process.argv[2] || process.cwd();
 
 const n = new Napkin(vaultPath);
 const { overview } = n.overview();
-const corpus = loadSearchCorpus(n.vault.contentPath, n.vault.configPath);
+const corpus = loadSearchCorpus(n.vault);
 
 const PROBE_K = 10;
 
@@ -46,7 +46,7 @@ for (const f of overview) {
     const top = corpus
       .rank(kw)
       .slice(0, window)
-      .map((r) => r.file);
+      .map((r) => r.note.ref);
     const hits = top.filter((file) => inFolder(file, f.path));
     precisionSum += top.length > 0 ? hits.length / top.length : 0;
     for (const h of hits) covered.add(h);

@@ -1,0 +1,11 @@
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { extractHeadings, type Heading } from "@shiftlabs/napkin-sdk";
+import { requireFile } from "../utils/files.js";
+
+export function getOutline(vaultPath: string, fileRef: string): Heading[] {
+  const resolved = requireFile(vaultPath, fileRef);
+
+  const content = fs.readFileSync(path.join(vaultPath, resolved), "utf-8");
+  return extractHeadings(content);
+}

@@ -1,6 +1,6 @@
 # Configuration
 
-napkin uses a single config file at `.napkin/config.json`. CLI flags override config values. Changes sync automatically to `.obsidian/` for Obsidian compatibility.
+napkin uses a single config file at `.napkin/config.json`. CLI flags override config values.
 
 ## Commands
 
@@ -27,24 +27,11 @@ napkin config set --key search.limit --value 50
 | `search.limit` | `30` | Max results returned |
 | `search.snippetLines` | `0` | Context lines around matches. 0 = match-only |
 
-### daily
-
-| Key | Default | Description |
-|-----|---------|-------------|
-| `daily.folder` | `"daily"` | Folder for daily notes |
-| `daily.format` | `"YYYY-MM-DD"` | Date format for daily note filenames |
-
 ### templates
 
 | Key | Default | Description |
 |-----|---------|-------------|
 | `templates.folder` | `"Templates"` | Folder for note templates |
-
-### graph
-
-| Key | Default | Description |
-|-----|---------|-------------|
-| `graph.renderer` | `"auto"` | How to render the graph. `auto` uses Glimpse on macOS, browser elsewhere. `glimpse` forces native window. `browser` forces browser |
 
 ### distill
 
@@ -66,10 +53,10 @@ config replaces `config.json` outright:
 per-call options > injected config
 
 Nothing on that instance reads the file — not the vault layout, not the
-templates folder, not the daily settings — and `configSet` throws rather than
-writing a file the instance would ignore. This is for callers that own their
-tuning in code and need it to stay that way: a stored value cannot win on some
-path they did not think to check. See the SDK section of the README.
+templates folder — and `configSet` throws rather than writing a file the
+instance would ignore. This is for callers that own their tuning in code and
+need it to stay that way: a stored value cannot win on some path they did not
+think to check. See the SDK section of the README.
 
 ## File location
 
@@ -79,7 +66,6 @@ project/
     config.json            # This file
     search-cache.json      # Search index cache (auto-managed)
     overview-cache.json    # Overview result cache (auto-managed)
-    .obsidian/             # Auto-synced from config.json
 ```
 
 The cache files are keyed by a fingerprint of vault file mtimes and rebuild

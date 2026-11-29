@@ -21,16 +21,13 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
-      - run: bun install
+      - run: bun install --frozen-lockfile
       - name: Lint
-        run: npx @biomejs/biome check src/
-      - name: Type check
-        run: npx tsc --noEmit
+        run: bun run check
+      # napkin resolves @shiftlabs/napkin-sdk through its built types.
       - name: Build
-        run: npm run build
-      - name: Verify graph command is ESM-safe
-        run: |
-          test -f dist/commands/graph.js
-          ! grep -n 'require("node:child_process")\|require("child_process")\|require(' dist/commands/graph.js
+        run: bun run build
+      - name: Type check
+        run: bun run typecheck
       - name: Run tests
-        run: bun test
+        run: bun run test

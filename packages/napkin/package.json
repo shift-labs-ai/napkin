@@ -1,0 +1,69 @@
+{
+  "name": "@shiftlabs/napkin",
+  "version": "0.12.0",
+  "description": "🧻 Knowledge system for agents. Local-first, file-based, progressively disclosed.",
+  "type": "module",
+  "main": "dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./cli": "./dist/main.js"
+  },
+  "bin": {
+    "napkin": "./dist/main.js"
+  },
+  "files": [
+    "dist",
+    "skills"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "prepublishOnly": "bun run build",
+    "dev": "bun run src/main.ts",
+    "build:bun": "bun build --compile src/main.ts --outfile napkin",
+    "build:bun-linux": "bun build --compile --target=bun-linux-x64 src/main.ts --outfile napkin-linux-x64",
+    "build:bun-mac-arm": "bun build --compile --target=bun-darwin-arm64 src/main.ts --outfile napkin-darwin-arm64",
+    "build:bun-mac-x64": "bun build --compile --target=bun-darwin-x64 src/main.ts --outfile napkin-darwin-x64",
+    "test": "bun test",
+    "format": "bunx biome format --write src/",
+    "lint": "bunx biome lint src/",
+    "check": "bunx biome check src/",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shift-labs-ai/napkin.git",
+    "directory": "packages/napkin"
+  },
+  "homepage": "https://github.com/shift-labs-ai/napkin/tree/main/packages/napkin#readme",
+  "bugs": {
+    "url": "https://github.com/shift-labs-ai/napkin/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "agents",
+    "progressive-disclosure",
+    "knowledge-base",
+    "cli",
+    "markdown",
+    "vault",
+    "notes",
+    "tags",
+    "search",
+    "local-first"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "^25.6.0",
+    "minisearch": "^7.2.0",
+    "typescript": "^5.8.0"
+  },
+  "dependencies": {
+    "@shiftlabs/napkin-sdk": "0.12.0",
+    "chalk": "^5.6.2",
+    "commander": "^14.0.3",
+    "gray-matter": "^4.0.3"
+  }
+}

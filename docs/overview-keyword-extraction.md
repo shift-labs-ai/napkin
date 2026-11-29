@@ -2,9 +2,11 @@
 
 The `napkin overview` command renders the vault as an index: every folder
 row lists handles — words and phrases an agent can search to reach the
-folder's notes. Selection is per note, statistical, and language-agnostic —
-no stopword tuning beyond the shared tokenizer, no English priors — and
-every handle is probed against the vault's own search ranking.
+folder's notes. Selection is per note and statistical, with no hand-tuned
+vocabulary beyond the shared tokenizer, and every handle is probed against
+the vault's own search ranking. The tokenizer reads Latin-letter words and
+drops English stopwords, so keywords for other scripts (Hebrew, for one)
+come only from folder names.
 
 The governing idea: treat each note as a document in a search engine. The
 terms that would score highest for that note under BM25 — its top tf × idf
@@ -27,10 +29,10 @@ The whole pipeline runs behind an mtime-fingerprint cache (see
 
 ### 1. Term Sources & Weighting
 
-Tokenization lives in `src/core/tokenizer.ts` (lowercase alpha tokens of 3+
-chars, stopword-filtered, unigrams + bigrams, noise stripped first — URLs,
-emails, code, HTML residue, GUID/hex/digit-blob shrapnel from converted
-documents).
+Tokenization lives in `packages/napkin-sdk/src/tokenizer.ts` (lowercase
+alpha tokens of 3+ chars, stopword-filtered, unigrams + bigrams, noise
+stripped first — URLs, emails, code, HTML residue, GUID/hex/digit-blob
+shrapnel from converted documents).
 
 | Source | Weight | Naming evidence | Rationale |
 |--------|--------|-----------------|-----------|
@@ -76,9 +78,9 @@ the boost, a rare body unigram ("dip") outbids the note's own title bigram
 ("night bakery"): routable but mute.
 
 **Fingerprint proposes, probe disposes**: candidates are fired at the
-shared search corpus (`loadSearchCorpus` — the exact ranking `napkin
-search` uses), and the first whose top-3 hits include the note itself
-becomes the handle. When none validates, the best fingerprint still
+shared search index (the exact ranking `napkin search` uses, built by the
+SDK's `createSearchIndex`), and the first whose top-3 hits include the note
+itself becomes the handle. When none validates, the best fingerprint still
 represents the note — an unroutable handle beats invisibility.
 
 Before choosing, a note reachable through an already-chosen handle (probed,
@@ -133,12 +135,12 @@ curated beats derived wherever a human or agent has written one.
 ## Caching
 
 The final result is cached in `.napkin/overview-cache.json`, keyed by a
-whole-vault fingerprint (file paths + mtimes, `src/utils/fingerprint.ts`)
-plus the resolved options and an algorithm version. Any file add, remove, or
-touch — including `NAPKIN.md` — invalidates it; so does changing `depth`,
-`keywords`, or `collapse`. The search-probe corpus shares the search cache,
-so a cold overview also warms `napkin search`. Corrupt cache files are
-ignored and rebuilt.
+whole-vault fingerprint (file paths + mtimes,
+`packages/napkin/src/utils/fingerprint.ts`) plus the resolved options and an
+algorithm version. Any file add, remove, or touch — including `NAPKIN.md` —
+invalidates it; so does changing `depth`, `keywords`, or `collapse`. The
+search-probe corpus shares the search cache, so a cold overview also warms
+`napkin search`. Corrupt cache files are ignored and rebuilt.
 
 ## Configuration
 

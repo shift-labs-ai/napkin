@@ -1,0 +1,57 @@
+{
+  "name": "@shiftlabs/napkin-sdk",
+  "version": "0.12.0",
+  "description": "Progressive-disclosure engine for agent knowledge: about, map, search and read over any source of notes.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "prepublishOnly": "bun run build",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "check": "bunx biome check src/",
+    "format": "bunx biome format --write src/",
+    "lint": "bunx biome lint src/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shift-labs-ai/napkin.git",
+    "directory": "packages/napkin-sdk"
+  },
+  "homepage": "https://github.com/shift-labs-ai/napkin/tree/main/packages/napkin-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/shift-labs-ai/napkin/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "agents",
+    "progressive-disclosure",
+    "knowledge-base",
+    "search",
+    "markdown"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@shift-labs/ferrosearch": "^0.1.1",
+    "gray-matter": "^4.0.3"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "^25.6.0",
+    "typescript": "^5.8.0"
+  }
+}
