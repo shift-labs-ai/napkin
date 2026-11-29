@@ -56,7 +56,10 @@ program
   .version(`napkin ${version}`, "-v, --version")
   .option("--json", "Output as JSON")
   .option("-q, --quiet", "Suppress output")
-  .option("--vault <path>", "Vault path (default: auto-detect from cwd)")
+  .option(
+    "--vault <path>",
+    "Vault root (default: nearest directory with .napkin/, else cwd)",
+  )
   .option("--copy", "Copy output to clipboard")
   .showSuggestionAfterError(true)
   .helpCommand(false)
@@ -108,7 +111,7 @@ Subcommands:
 Options:
   --json               Output as JSON
   -q, --quiet          Suppress output
-  --vault <path>       Vault path (default: auto-detect from cwd)
+  --vault <path>       Vault root (default: nearest .napkin/ up from cwd)
   --copy               Copy output to clipboard
   -v, --version        Show version
   -h, --help           Show this help

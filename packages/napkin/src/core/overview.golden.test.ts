@@ -160,7 +160,7 @@ Object.keys(FIXTURE)
   .sort()
   .forEach((file, i) => {
     const t = new Date(BASE_TIME + i * 1000);
-    fs.utimesSync(path.join(vault.contentPath, file), t, t);
+    fs.utimesSync(path.join(vault.root, file), t, t);
   });
 afterAll(() => vault.cleanup());
 

@@ -8,6 +8,7 @@ import {
   output,
   sortedCounts,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 export async function tags(
   opts: OutputOptions & {
@@ -18,7 +19,7 @@ export async function tags(
     sort?: string;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const entries = sortedCounts(n.tags(opts.file).tagCounts, opts.sort);
 
   output(opts, {
@@ -42,7 +43,7 @@ export async function tags(
 export async function tag(
   opts: OutputOptions & { vault?: string; name?: string; verbose?: boolean },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.name) {
     error("No tag name specified. Use --name <tag>");
     process.exit(EXIT_USER_ERROR);

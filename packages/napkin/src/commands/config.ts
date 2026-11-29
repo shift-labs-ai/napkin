@@ -7,9 +7,10 @@ import {
   type OutputOptions,
   output,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 export async function configShow(opts: OutputOptions & { vault?: string }) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const config = n.config();
 
   output(opts, {
@@ -23,7 +24,7 @@ export async function configShow(opts: OutputOptions & { vault?: string }) {
 export async function configSet(
   opts: OutputOptions & { vault?: string; key?: string; value?: string },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
 
   if (!opts.key || opts.value === undefined) {
     error("Usage: napkin config set --key <path> --value <value>");
@@ -45,7 +46,7 @@ export async function configSet(
 export async function configGet(
   opts: OutputOptions & { vault?: string; key?: string },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
 
   if (!opts.key) {
     error("Usage: napkin config get --key <path>");

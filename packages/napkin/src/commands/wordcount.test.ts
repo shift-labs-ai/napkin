@@ -18,7 +18,7 @@ afterEach(() => {
 describe("wordcount", () => {
   test("counts words and characters", async () => {
     const data = await captureJson(() =>
-      wordcount({ json: true, vault: v.projectPath, file: "note" }),
+      wordcount({ json: true, vault: v.root, file: "note" }),
     );
     expect(data.words).toBe(8);
     expect(data.characters as number).toBeGreaterThan(0);
@@ -28,7 +28,7 @@ describe("wordcount", () => {
     const data = await captureJson(() =>
       wordcount({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         file: "note",
         words: true,
       }),
@@ -41,7 +41,7 @@ describe("wordcount", () => {
     const data = await captureJson(() =>
       wordcount({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         file: "note",
         characters: true,
       }),

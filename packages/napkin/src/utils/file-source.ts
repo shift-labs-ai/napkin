@@ -53,13 +53,13 @@ export class FileSource implements Source {
 
   /** The current revision, from file stamps alone; reads no content. */
   revision(): string {
-    return computeFingerprint(this.vault.contentPath);
+    return computeFingerprint(this.vault.root);
   }
 
   snapshot(): Snapshot {
-    const { contentPath } = this.vault;
+    const { root } = this.vault;
     const templatesFolder = effectiveConfig(this.vault).templates.folder;
-    const files = listFiles(contentPath, { ext: "md" });
+    const files = listFiles(root, { ext: "md" });
     const resolve = buildLinkResolver(files);
 
     const stamps: FileStamp[] = [];
@@ -68,7 +68,7 @@ export class FileSource implements Source {
     let about: string | undefined;
 
     for (const file of files) {
-      const fullPath = path.join(contentPath, file);
+      const fullPath = path.join(root, file);
       const text = fs.readFileSync(fullPath, "utf-8");
       const mtime = fs.statSync(fullPath).mtimeMs;
       stamps.push({ file, mtime });

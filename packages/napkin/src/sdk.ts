@@ -71,15 +71,14 @@ import {
   type NapkinConfig,
 } from "./utils/config.js";
 import { FileSource } from "./utils/file-source.js";
-import { findVault, type VaultInfo } from "./utils/vault.js";
+import { openVault, type VaultInfo } from "./utils/vault.js";
 
 export interface NapkinOptions {
   /**
    * Configuration supplied in code. When given it is the whole
-   * configuration for this instance — including the vault layout, whose
-   * `vault` key is read from here rather than from disk — and
-   * .napkin/config.json is never read on any of its code paths. Per-call
-   * options still win per field, falling back to this instead of the file.
+   * configuration for this instance, and .napkin/config.json is never read
+   * on any of its code paths. Per-call options still win per field, falling
+   * back to this instead of the file.
    *
    * The object is copied and frozen, so neither later edits to the caller's
    * object nor edits to the vault file change what this instance does.
@@ -90,9 +89,13 @@ export interface NapkinOptions {
 export class Napkin {
   readonly vault: VaultInfo;
 
-  constructor(path: string, options?: NapkinOptions) {
-    this.vault = findVault(
-      path,
+  /**
+   * The vault rooted at `root`, taken as given: every note lives under it,
+   * and `<root>/.napkin/` holds config and caches (created on first use).
+   */
+  constructor(root: string, options?: NapkinOptions) {
+    this.vault = openVault(
+      root,
       options?.config ? freezeConfig(options.config) : undefined,
     );
   }
@@ -124,7 +127,7 @@ export class Napkin {
   // ── CRUD ────────────────────────────────────────────────────────
 
   read(file: string): ReadResult {
-    return readFile(this.vault.contentPath, file);
+    return readFile(this.vault.root, file);
   }
 
   create(opts: CreateOptions): CreateResult {
@@ -132,49 +135,49 @@ export class Napkin {
   }
 
   append(file: string, content: string, inline?: boolean): string {
-    return appendFile(this.vault.contentPath, file, content, inline);
+    return appendFile(this.vault.root, file, content, inline);
   }
 
   prepend(file: string, content: string, inline?: boolean): string {
-    return prependFile(this.vault.contentPath, file, content, inline);
+    return prependFile(this.vault.root, file, content, inline);
   }
 
   move(file: string, destination: string): MoveResult {
-    return moveFile(this.vault.contentPath, file, destination);
+    return moveFile(this.vault.root, file, destination);
   }
 
   rename(file: string, newName: string): MoveResult {
-    return renameFile(this.vault.contentPath, file, newName);
+    return renameFile(this.vault.root, file, newName);
   }
 
   delete(file: string, permanent?: boolean): DeleteResult {
-    return deleteFile(this.vault.contentPath, file, permanent);
+    return deleteFile(this.vault.root, file, permanent);
   }
 
   // ── Files ───────────────────────────────────────────────────────
 
   fileInfo(file: string): FileInfo {
-    return getFileInfoResolved(this.vault.contentPath, file);
+    return getFileInfoResolved(this.vault.root, file);
   }
 
   fileList(opts?: { folder?: string; ext?: string }): string[] {
-    return getFileList(this.vault.contentPath, opts);
+    return getFileList(this.vault.root, opts);
   }
 
   folders(parentFolder?: string): string[] {
-    return getFolderList(this.vault.contentPath, parentFolder);
+    return getFolderList(this.vault.root, parentFolder);
   }
 
   folderInfo(folderPath: string): FolderInfo {
-    return getFolderInfo(this.vault.contentPath, folderPath);
+    return getFolderInfo(this.vault.root, folderPath);
   }
 
   outline(file: string): Heading[] {
-    return getOutline(this.vault.contentPath, file);
+    return getOutline(this.vault.root, file);
   }
 
   wordcount(file: string): WordCount {
-    return getWordCount(this.vault.contentPath, file);
+    return getWordCount(this.vault.root, file);
   }
 
   // ── Tags ────────────────────────────────────────────────────────
@@ -183,30 +186,30 @@ export class Napkin {
     tagCounts: Map<string, number>;
     tagFiles: Map<string, string[]>;
   } {
-    return collectTags(this.vault.contentPath, fileFilter);
+    return collectTags(this.vault.root, fileFilter);
   }
 
   tagInfo(tagName: string): TagInfo {
-    return getTagInfo(this.vault.contentPath, tagName);
+    return getTagInfo(this.vault.root, tagName);
   }
 
   // ── Aliases ─────────────────────────────────────────────────────
 
   aliases(fileFilter?: string): AliasEntry[] {
-    return collectAliases(this.vault.contentPath, fileFilter);
+    return collectAliases(this.vault.root, fileFilter);
   }
 
   // ── Properties ──────────────────────────────────────────────────
 
   properties(fileFilter?: string): Map<string, number> {
-    return collectProperties(this.vault.contentPath, fileFilter);
+    return collectProperties(this.vault.root, fileFilter);
   }
 
   propertyGet(
     file: string,
     name: string,
   ): { property: string; value: unknown } {
-    return readProperty(this.vault.contentPath, file, name);
+    return readProperty(this.vault.root, file, name);
   }
 
   propertySet(
@@ -214,36 +217,36 @@ export class Napkin {
     name: string,
     value: string,
   ): { path: string; property: string; value: unknown } {
-    return setProperty(this.vault.contentPath, file, name, value);
+    return setProperty(this.vault.root, file, name, value);
   }
 
   propertyRemove(
     file: string,
     name: string,
   ): { path: string; removed: string } {
-    return removeProperty(this.vault.contentPath, file, name);
+    return removeProperty(this.vault.root, file, name);
   }
 
   // ── Links ───────────────────────────────────────────────────────
 
   linksOut(file: string): string[] {
-    return getOutgoingLinks(this.vault.contentPath, file);
+    return getOutgoingLinks(this.vault.root, file);
   }
 
   linksBack(file: string): string[] {
-    return getBacklinks(this.vault.contentPath, file);
+    return getBacklinks(this.vault.root, file);
   }
 
   linksUnresolved(): [string, string[]][] {
-    return getUnresolvedLinks(this.vault.contentPath);
+    return getUnresolvedLinks(this.vault.root);
   }
 
   orphans(): string[] {
-    return getOrphans(this.vault.contentPath);
+    return getOrphans(this.vault.root);
   }
 
   deadends(): string[] {
-    return getDeadends(this.vault.contentPath);
+    return getDeadends(this.vault.root);
   }
 
   // ── Templates ───────────────────────────────────────────────────
@@ -285,8 +288,8 @@ export class Napkin {
 
   // ── Init (static) ──────────────────────────────────────────────
 
-  static scaffold(path: string, opts?: { template?: string }): ScaffoldResult {
-    return scaffoldVault(path, opts?.template);
+  static scaffold(root: string, opts?: { template?: string }): ScaffoldResult {
+    return scaffoldVault(root, opts?.template);
   }
 
   static vaultTemplates(): TemplateInfo[] {
@@ -297,7 +300,7 @@ export class Napkin {
     registerTemplate(template);
   }
 
-  static addTemplate(path: string, template: string): AddTemplateResult {
-    return addTemplate(path, template);
+  static addTemplate(root: string, template: string): AddTemplateResult {
+    return addTemplate(root, template);
   }
 }

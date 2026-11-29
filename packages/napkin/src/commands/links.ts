@@ -7,6 +7,7 @@ import {
   orFileNotFound,
   output,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 export async function backlinks(
   opts: OutputOptions & {
@@ -16,13 +17,13 @@ export async function backlinks(
     total?: boolean;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.file) {
     error("No file specified. Use --file <name>");
     process.exit(EXIT_USER_ERROR);
   }
 
-  const links = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+  const links = orFileNotFound(n.vault.root, opts.file, (ref) =>
     n.linksBack(ref),
   );
 
@@ -38,13 +39,13 @@ export async function backlinks(
 export async function links(
   opts: OutputOptions & { vault?: string; file?: string; total?: boolean },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.file) {
     error("No file specified. Use --file <name>");
     process.exit(EXIT_USER_ERROR);
   }
 
-  const outgoing = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+  const outgoing = orFileNotFound(n.vault.root, opts.file, (ref) =>
     n.linksOut(ref),
   );
 
@@ -77,7 +78,7 @@ export async function unresolvedLinks(
     verbose?: boolean;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const entries = n.linksUnresolved();
 
   output(opts, {
@@ -101,7 +102,7 @@ export async function unresolvedLinks(
 export async function orphans(
   opts: OutputOptions & { vault?: string; total?: boolean },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const result = n.orphans();
 
   output(opts, {
@@ -116,7 +117,7 @@ export async function orphans(
 export async function deadends(
   opts: OutputOptions & { vault?: string; total?: boolean },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const result = n.deadends();
 
   output(opts, {

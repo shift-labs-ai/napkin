@@ -27,7 +27,7 @@ afterEach(() => {
 describe("backlinks", () => {
   test("finds backlinks to a file", async () => {
     const data = await captureJson(() =>
-      backlinks({ json: true, vault: v.projectPath, file: "Alpha" }),
+      backlinks({ json: true, vault: v.root, file: "Alpha" }),
     );
     const bl = data.backlinks as string[];
     expect(bl).toContain("index.md");
@@ -38,7 +38,7 @@ describe("backlinks", () => {
     const data = await captureJson(() =>
       backlinks({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         file: "Alpha",
         total: true,
       }),
@@ -50,7 +50,7 @@ describe("backlinks", () => {
 describe("links", () => {
   test("lists outgoing links", async () => {
     const data = await captureJson(() =>
-      links({ json: true, vault: v.projectPath, file: "index" }),
+      links({ json: true, vault: v.root, file: "index" }),
     );
     const l = data.links as string[];
     expect(l).toContain("Alpha");
@@ -61,7 +61,7 @@ describe("links", () => {
 describe("unresolvedLinks", () => {
   test("finds unresolved links", async () => {
     const data = await captureJson(() =>
-      unresolvedLinks({ json: true, vault: v.projectPath }),
+      unresolvedLinks({ json: true, vault: v.root }),
     );
     const u = data.unresolved as string[];
     expect(u).toContain("Missing");
@@ -71,7 +71,7 @@ describe("unresolvedLinks", () => {
 describe("orphans", () => {
   test("finds files with no incoming links", async () => {
     const data = await captureJson(() =>
-      orphans({ json: true, vault: v.projectPath }),
+      orphans({ json: true, vault: v.root }),
     );
     const o = data.orphans as string[];
     expect(o).toContain("orphan.md");
@@ -83,7 +83,7 @@ describe("orphans", () => {
 describe("deadends", () => {
   test("finds files with no outgoing links", async () => {
     const data = await captureJson(() =>
-      deadends({ json: true, vault: v.projectPath }),
+      deadends({ json: true, vault: v.root }),
     );
     const d = data.deadends as string[];
     expect(d).toContain("orphan.md");

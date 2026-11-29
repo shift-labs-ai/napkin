@@ -1,20 +1,16 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import {
-  ensureVaultConfig,
-  type NapkinConfig,
-  type VaultLayout,
-} from "./config.js";
+import { ensureVaultConfig, type NapkinConfig } from "./config.js";
 import { CONTEXT_FILE } from "./file-source.js";
-import { CONFIG_FILE } from "./vault-internals.js";
+import { NAPKIN_DIR } from "./vault-internals.js";
 
 export interface VaultInfo {
-  /** Vault display name (derived from content root directory) */
+  /** Vault display name: the root directory's name. */
   name: string;
-  /** Where vault content lives (project root, parent of .napkin/) */
-  contentPath: string;
-  /** Where config.json lives (always the .napkin/ directory) */
-  configPath: string;
+  /** The vault root. Every note lives under it. */
+  root: string;
+  /** `<root>/.napkin/`: config.json and the caches, never content. */
+  napkinDir: string;
   /**
    * Configuration supplied in code. When set it is the whole configuration:
    * every read goes through `effectiveConfig`, and config.json is never
@@ -24,114 +20,42 @@ export interface VaultInfo {
 }
 
 /**
- * Walk up from startDir looking for .napkin/ (or .obsidian/.napkin/ for nested layout).
- * Resolves the vault layout from config to determine the content and config paths.
+ * The vault rooted at `root`, taken as given: no walking up, no layouts.
  *
- * Locating the .napkin/ directory is discovery, not configuration, so the
- * walk runs the same either way. `config` only decides what the layout and
- * every later setting are — when given, config.json is never read.
+ * A root without .napkin/ becomes a vault on first use: .napkin/ is created,
+ * with a config.json unless the configuration is injected (then the settings
+ * live in the caller's source, and a file written here would be a stale copy
+ * this instance ignores and a later one obeys), and an empty NAPKIN.md when
+ * there is none.
  */
-export function findVault(startDir?: string, config?: NapkinConfig): VaultInfo {
-  let dir = path.resolve(startDir || process.cwd());
-  const root = path.parse(dir).root;
+export function openVault(root: string, config?: NapkinConfig): VaultInfo {
+  const resolved = path.resolve(root);
+  const napkinDir = path.join(resolved, NAPKIN_DIR);
 
-  const startingDir = dir;
-
-  while (true) {
-    const napkinDir = path.join(dir, ".napkin");
-
-    if (fs.existsSync(napkinDir) && fs.statSync(napkinDir).isDirectory()) {
-      return resolveVaultLayout(napkinDir, dir, config);
-    }
-
-    // Check for nested layout: .obsidian/.napkin/
-    const nestedNapkin = path.join(dir, ".obsidian", ".napkin");
-    if (
-      fs.existsSync(nestedNapkin) &&
-      fs.statSync(nestedNapkin).isDirectory()
-    ) {
-      return resolveVaultLayout(nestedNapkin, dir, config);
-    }
-
-    const parent = path.dirname(dir);
-    if (parent === dir || dir === root) {
-      // No vault found — create a bare one at the starting directory
-      return createBareVault(startingDir, config);
-    }
-    dir = parent;
-  }
-}
-
-/**
- * Create a bare vault at the given directory.
- * Sibling layout: .napkin/ (config) and NAPKIN.md in projectDir.
- */
-function createBareVault(projectDir: string, config?: NapkinConfig): VaultInfo {
-  const napkinDir = path.join(projectDir, ".napkin");
-  fs.mkdirSync(napkinDir, { recursive: true });
-
-  // A config file is written only when the vault owns its settings. Under
-  // injection the settings live in the caller's source, and a file written
-  // here would be a point-in-time copy that this instance ignores and a
-  // later one obeys.
-  if (!config) ensureVaultConfig(napkinDir);
-
-  const napkinMd = path.join(projectDir, CONTEXT_FILE);
-  if (!fs.existsSync(napkinMd)) {
-    fs.writeFileSync(napkinMd, "");
+  if (!fs.existsSync(napkinDir)) {
+    fs.mkdirSync(napkinDir, { recursive: true });
+    if (!config) ensureVaultConfig(napkinDir);
+    const context = path.join(resolved, CONTEXT_FILE);
+    if (!fs.existsSync(context)) fs.writeFileSync(context, "");
   }
 
   return {
-    name: path.basename(projectDir),
-    contentPath: projectDir,
-    configPath: napkinDir,
+    name: path.basename(resolved),
+    root: resolved,
+    napkinDir,
     ...(config ? { config } : {}),
   };
 }
 
 /**
- * Resolve vault layout from the vault's `vault` key — injected when the
- * caller supplied a config, read from .napkin/config.json otherwise.
- * An absent key means the embedded layout, identically either way.
+ * The root the CLI works on: `--vault` as given, otherwise the nearest
+ * directory at or above `cwd` that holds .napkin/ (as git finds .git/), and
+ * `cwd` itself when none does.
  */
-function resolveVaultLayout(
-  napkinDir: string,
-  projectDir: string,
-  config?: NapkinConfig,
-): VaultInfo {
-  const vaultConfig: Partial<VaultLayout> | undefined = config
-    ? config.vault
-    : readVaultLayout(napkinDir);
-  const injected = config ? { config } : {};
-
-  if (vaultConfig?.root) {
-    const contentPath = path.resolve(napkinDir, vaultConfig.root);
-    return {
-      name: path.basename(contentPath),
-      contentPath,
-      configPath: napkinDir,
-      ...injected,
-    };
-  }
-
-  // Embedded layout — .napkin/ is the vault root.
-  return {
-    name: path.basename(projectDir),
-    contentPath: napkinDir,
-    configPath: napkinDir,
-    ...injected,
-  };
-}
-
-/** The `vault` key as the file has it — `root` may be missing. */
-function readVaultLayout(napkinDir: string): Partial<VaultLayout> | undefined {
-  try {
-    const raw = JSON.parse(
-      fs.readFileSync(path.join(napkinDir, CONFIG_FILE), "utf-8"),
-    );
-    return raw.vault;
-  } catch {
-    // no config or invalid — use defaults
-    return undefined;
+export function cliRoot(vault?: string, cwd = process.cwd()): string {
+  if (vault) return vault;
+  for (let dir = path.resolve(cwd); ; dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, NAPKIN_DIR))) return dir;
+    if (path.dirname(dir) === dir) return cwd;
   }
 }

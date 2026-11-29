@@ -103,13 +103,13 @@ export function vaultSearchIndex(
           .map((n) => ({ file: n.ref, mtime: n.modified ?? 0 })),
       )
     : snapshot.revision;
-  const cached = loadSearchCache(vault.configPath, fingerprint);
+  const cached = loadSearchCache(vault.napkinDir, fingerprint);
   const index = createSearchIndex(snapshot, {
     group,
     ...(cached ? { from: fromCache(cached) } : {}),
   });
   if (!cached) {
-    saveSearchCache(vault.configPath, toCache(fingerprint, index, snapshot));
+    saveSearchCache(vault.napkinDir, toCache(fingerprint, index, snapshot));
   }
   return index;
 }

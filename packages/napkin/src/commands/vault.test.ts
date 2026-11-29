@@ -18,11 +18,9 @@ afterEach(() => {
 
 describe("vault command", () => {
   test("outputs json with vault info", async () => {
-    const data = await captureJson(() =>
-      vault({ json: true, vault: v.projectPath }),
-    );
+    const data = await captureJson(() => vault({ json: true, vault: v.root }));
     expect(data.name).toBeTruthy();
-    expect(data.path).toBe(v.contentPath);
+    expect(data.path).toBe(v.root);
     expect(data.files).toBe(3);
     expect(data.folders).toBe(2);
     expect(data.size).toBeGreaterThan(0);

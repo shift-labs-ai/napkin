@@ -4,13 +4,7 @@ import { MAP_DEFAULTS, SEARCH_DEFAULTS } from "@shiftlabs/napkin-sdk";
 import type { VaultInfo } from "./vault.js";
 import { CONFIG_FILE } from "./vault-internals.js";
 
-export interface VaultLayout {
-  /** Content root relative to .napkin/ dir (e.g. ".." for sibling layout) */
-  root: string;
-}
-
 export interface NapkinConfig {
-  vault?: VaultLayout;
   overview: {
     depth: number;
     /** Max keywords per folder row; 0 = quality-governed, no cap. */
@@ -26,11 +20,6 @@ export interface NapkinConfig {
     folder: string;
   };
 }
-
-/** The sibling layout: content in the project dir, .napkin/ beside it. */
-export const SIBLING_VAULT_LAYOUT: VaultLayout = {
-  root: "..",
-};
 
 /** The engine's own defaults, plus the vault's templates folder. */
 export const DEFAULT_CONFIG: NapkinConfig = {
@@ -69,7 +58,7 @@ function deepFreeze<T>(value: T): T {
  * is a compile error rather than a bug to be found later.
  */
 export function effectiveConfig(vault: VaultInfo): NapkinConfig {
-  return vault.config ?? loadConfig(vault.configPath);
+  return vault.config ?? loadConfig(vault.napkinDir);
 }
 
 /**
@@ -95,13 +84,10 @@ export function saveConfig(napkinDir: string, config: NapkinConfig): void {
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2));
 }
 
-/**
- * Write the config a new vault starts with — defaults in the sibling
- * layout — unless the vault already has one.
- */
+/** Write the defaults a new vault starts with, unless it already has a config. */
 export function ensureVaultConfig(napkinDir: string): void {
   if (fs.existsSync(path.join(napkinDir, CONFIG_FILE))) return;
-  saveConfig(napkinDir, { ...DEFAULT_CONFIG, vault: SIBLING_VAULT_LAYOUT });
+  saveConfig(napkinDir, DEFAULT_CONFIG);
 }
 
 /**

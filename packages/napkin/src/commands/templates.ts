@@ -8,11 +8,12 @@ import {
   output,
   success,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 export async function templates(
   opts: OutputOptions & { vault?: string; total?: boolean },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const files = n.templates();
 
   output(opts, {
@@ -32,7 +33,7 @@ export async function templateRead(
     title?: string;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.name) {
     error("No template name specified. Use --name <template>");
     process.exit(EXIT_USER_ERROR);
@@ -62,7 +63,7 @@ export async function templateInsert(
     file?: string;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const templateName = opts.name;
   const targetFile = opts.file;
   if (!templateName) {
@@ -79,7 +80,7 @@ export async function templateInsert(
     result = n.templateInsert(templateName, targetFile);
   } catch (e: unknown) {
     if ((e as Error).message.includes("File not found")) {
-      fileNotFound(targetFile, suggestFile(n.vault.contentPath, targetFile));
+      fileNotFound(targetFile, suggestFile(n.vault.root, targetFile));
     } else {
       error((e as Error).message);
     }

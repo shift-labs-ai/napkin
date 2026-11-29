@@ -21,7 +21,7 @@ afterEach(() => {
 describe("read", () => {
   test("reads file content", async () => {
     const data = await captureJson(() =>
-      read("README", { json: true, vault: v.projectPath }),
+      read("README", { json: true, vault: v.root }),
     );
     expect(data.content).toContain("Welcome");
   });
@@ -32,16 +32,13 @@ describe("create", () => {
     const data = await captureJson(() =>
       create({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         name: "New Note",
         content: "Hello",
       }),
     );
     expect(data.created).toBe(true);
-    const content = fs.readFileSync(
-      path.join(v.contentPath, "New Note.md"),
-      "utf-8",
-    );
+    const content = fs.readFileSync(path.join(v.root, "New Note.md"), "utf-8");
     expect(content).toBe("Hello");
   });
 
@@ -49,16 +46,13 @@ describe("create", () => {
     const data = await captureJson(() =>
       create({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         name: "Today",
         template: "Daily Note",
       }),
     );
     expect(data.created).toBe(true);
-    const content = fs.readFileSync(
-      path.join(v.contentPath, "Today.md"),
-      "utf-8",
-    );
+    const content = fs.readFileSync(path.join(v.root, "Today.md"), "utf-8");
     expect(content).toContain("{{date}}");
   });
 
@@ -66,13 +60,13 @@ describe("create", () => {
     await captureJson(() =>
       create({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         path: "Archive/old-note",
         content: "archived",
       }),
     );
     const content = fs.readFileSync(
-      path.join(v.contentPath, "Archive/old-note.md"),
+      path.join(v.root, "Archive/old-note.md"),
       "utf-8",
     );
     expect(content).toBe("archived");
@@ -84,15 +78,12 @@ describe("append", () => {
     await captureJson(() =>
       append({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         file: "README",
         content: "New line",
       }),
     );
-    const content = fs.readFileSync(
-      path.join(v.contentPath, "README.md"),
-      "utf-8",
-    );
+    const content = fs.readFileSync(path.join(v.root, "README.md"), "utf-8");
     expect(content).toContain("Welcome\nNew line");
   });
 
@@ -100,16 +91,13 @@ describe("append", () => {
     await captureJson(() =>
       append({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         file: "README",
         content: " extra",
         inline: true,
       }),
     );
-    const content = fs.readFileSync(
-      path.join(v.contentPath, "README.md"),
-      "utf-8",
-    );
+    const content = fs.readFileSync(path.join(v.root, "README.md"), "utf-8");
     expect(content).toContain("Welcome extra");
   });
 });
@@ -119,13 +107,13 @@ describe("prepend", () => {
     await captureJson(() =>
       prepend({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         file: "Projects/note.md",
         content: "Prepended",
       }),
     );
     const content = fs.readFileSync(
-      path.join(v.contentPath, "Projects/note.md"),
+      path.join(v.root, "Projects/note.md"),
       "utf-8",
     );
     expect(content).toContain("title: Note");
@@ -139,12 +127,10 @@ describe("prepend", () => {
 describe("move", () => {
   test("moves file to new folder", async () => {
     await captureJson(() =>
-      move({ json: true, vault: v.projectPath, file: "README", to: "Archive" }),
+      move({ json: true, vault: v.root, file: "README", to: "Archive" }),
     );
-    expect(fs.existsSync(path.join(v.contentPath, "README.md"))).toBe(false);
-    expect(fs.existsSync(path.join(v.contentPath, "Archive/README.md"))).toBe(
-      true,
-    );
+    expect(fs.existsSync(path.join(v.root, "README.md"))).toBe(false);
+    expect(fs.existsSync(path.join(v.root, "Archive/README.md"))).toBe(true);
   });
 });
 
@@ -153,39 +139,33 @@ describe("rename", () => {
     await captureJson(() =>
       rename({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         file: "README",
         name: "INDEX",
       }),
     );
-    expect(fs.existsSync(path.join(v.contentPath, "README.md"))).toBe(false);
-    expect(fs.existsSync(path.join(v.contentPath, "INDEX.md"))).toBe(true);
+    expect(fs.existsSync(path.join(v.root, "README.md"))).toBe(false);
+    expect(fs.existsSync(path.join(v.root, "INDEX.md"))).toBe(true);
   });
 });
 
 describe("delete", () => {
   test("moves file to .trash by default", async () => {
-    await captureJson(() =>
-      del({ json: true, vault: v.projectPath, file: "README" }),
-    );
-    expect(fs.existsSync(path.join(v.contentPath, "README.md"))).toBe(false);
-    expect(fs.existsSync(path.join(v.contentPath, ".trash/README.md"))).toBe(
-      true,
-    );
+    await captureJson(() => del({ json: true, vault: v.root, file: "README" }));
+    expect(fs.existsSync(path.join(v.root, "README.md"))).toBe(false);
+    expect(fs.existsSync(path.join(v.root, ".trash/README.md"))).toBe(true);
   });
 
   test("permanently deletes with --permanent", async () => {
     await captureJson(() =>
       del({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         file: "README",
         permanent: true,
       }),
     );
-    expect(fs.existsSync(path.join(v.contentPath, "README.md"))).toBe(false);
-    expect(fs.existsSync(path.join(v.contentPath, ".trash/README.md"))).toBe(
-      false,
-    );
+    expect(fs.existsSync(path.join(v.root, "README.md"))).toBe(false);
+    expect(fs.existsSync(path.join(v.root, ".trash/README.md"))).toBe(false);
   });
 });

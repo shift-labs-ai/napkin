@@ -24,7 +24,7 @@ afterEach(() => {
 
 describe("saveSearchCache / loadSearchCache", () => {
   test("round-trips cache data", () => {
-    const fingerprint = computeFingerprint(vault.contentPath);
+    const fingerprint = computeFingerprint(vault.root);
     const data = {
       fingerprint,
       index: '{"serialized":"index"}',
@@ -32,8 +32,8 @@ describe("saveSearchCache / loadSearchCache", () => {
       backlinkCounts: { "README.md": 2 },
     };
 
-    saveSearchCache(vault.contentPath, data);
-    const loaded = loadSearchCache(vault.contentPath, fingerprint);
+    saveSearchCache(vault.vault.napkinDir, data);
+    const loaded = loadSearchCache(vault.vault.napkinDir, fingerprint);
 
     expect(loaded).not.toBeNull();
     expect(loaded?.index).toBe(data.index);
@@ -42,7 +42,7 @@ describe("saveSearchCache / loadSearchCache", () => {
   });
 
   test("returns null when no cache exists", () => {
-    const loaded = loadSearchCache(vault.contentPath, "any-fingerprint");
+    const loaded = loadSearchCache(vault.vault.napkinDir, "any-fingerprint");
     expect(loaded).toBeNull();
   });
 
@@ -53,9 +53,9 @@ describe("saveSearchCache / loadSearchCache", () => {
       docs: [],
       backlinkCounts: {},
     };
-    saveSearchCache(vault.contentPath, data);
+    saveSearchCache(vault.vault.napkinDir, data);
 
-    const loaded = loadSearchCache(vault.contentPath, "new-fingerprint");
+    const loaded = loadSearchCache(vault.vault.napkinDir, "new-fingerprint");
     expect(loaded).toBeNull();
   });
 
@@ -66,20 +66,20 @@ describe("saveSearchCache / loadSearchCache", () => {
       docs: [],
       backlinkCounts: {},
     };
-    saveSearchCache(vault.contentPath, data);
+    saveSearchCache(vault.vault.napkinDir, data);
 
-    expect(fs.existsSync(path.join(vault.contentPath, SEARCH_CACHE_FILE))).toBe(
-      true,
-    );
+    expect(
+      fs.existsSync(path.join(vault.vault.napkinDir, SEARCH_CACHE_FILE)),
+    ).toBe(true);
   });
 
   test("returns null on corrupted cache file", () => {
     fs.writeFileSync(
-      path.join(vault.contentPath, SEARCH_CACHE_FILE),
+      path.join(vault.vault.napkinDir, SEARCH_CACHE_FILE),
       "not valid json{{{",
     );
 
-    const loaded = loadSearchCache(vault.contentPath, "any");
+    const loaded = loadSearchCache(vault.vault.napkinDir, "any");
     expect(loaded).toBeNull();
   });
 });
@@ -103,18 +103,18 @@ describe("minisearch cache migration", () => {
         id,
         file,
         basename: path.basename(file, ".md"),
-        content: fs.readFileSync(path.join(vault.contentPath, file), "utf-8"),
+        content: fs.readFileSync(path.join(vault.root, file), "utf-8"),
       })),
     );
 
-    saveSearchCache(vault.contentPath, {
-      fingerprint: computeFingerprint(vault.contentPath),
+    saveSearchCache(vault.vault.napkinDir, {
+      fingerprint: computeFingerprint(vault.root),
       index: JSON.stringify(legacy), // the old serialization call
       docs: files.map((file, id) => ({
         id,
         file,
         basename: path.basename(file, ".md"),
-        mtime: fs.statSync(path.join(vault.contentPath, file)).mtimeMs,
+        mtime: fs.statSync(path.join(vault.root, file)).mtimeMs,
       })),
       backlinkCounts: {},
     });

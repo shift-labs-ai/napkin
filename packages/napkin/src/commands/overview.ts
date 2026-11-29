@@ -7,6 +7,7 @@ import {
   output,
   warn,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 /** One primer row: path, about, contains roster, index, count. */
 function printFolderRow(f: OverviewFolder): void {
@@ -39,7 +40,7 @@ export async function overview(
     collapse?: boolean;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const result = n.overview({
     depth: opts.depth ? Number.parseInt(opts.depth, 10) : undefined,
     keywords: opts.keywords ? Number.parseInt(opts.keywords, 10) : undefined,

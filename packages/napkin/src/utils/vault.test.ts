@@ -2,150 +2,84 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { createTempVault } from "./test-helpers.js";
-import { findVault } from "./vault.js";
+import { DEFAULT_CONFIG } from "./config.js";
+import { cliRoot, openVault } from "./vault.js";
 
-let vault: ReturnType<typeof createTempVault>;
+let tmp: string;
 
 beforeEach(() => {
-  vault = createTempVault();
+  tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "napkin-root-")));
 });
 
 afterEach(() => {
-  vault.cleanup();
+  fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-describe("findVault", () => {
-  test("finds vault from project root", () => {
-    const result = findVault(vault.projectPath);
-    expect(result.configPath).toBe(path.join(vault.projectPath, ".napkin"));
+describe("openVault: root is root", () => {
+  test("the given directory is the root; .napkin/ sits inside it", () => {
+    fs.mkdirSync(path.join(tmp, ".napkin"));
+    const vault = openVault(tmp);
+    expect(vault.root).toBe(tmp);
+    expect(vault.napkinDir).toBe(path.join(tmp, ".napkin"));
+    expect(vault.name).toBe(path.basename(tmp));
   });
 
-  test("finds vault from subdirectory", () => {
-    const sub = path.join(vault.projectPath, "some", "nested", "dir");
+  test("never walks up to a parent's .napkin/", () => {
+    fs.mkdirSync(path.join(tmp, ".napkin"));
+    const sub = path.join(tmp, "notes", "deep");
     fs.mkdirSync(sub, { recursive: true });
-    const result = findVault(sub);
-    expect(result.configPath).toBe(path.join(vault.projectPath, ".napkin"));
+    expect(openVault(sub).root).toBe(sub);
   });
 
-  test("auto-creates vault when none found", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-auto-"));
-    try {
-      const result = findVault(tmpDir);
-      expect(result.contentPath).toBe(tmpDir);
-      expect(result.configPath).toBe(path.join(tmpDir, ".napkin"));
-      expect(fs.existsSync(path.join(tmpDir, ".napkin", "config.json"))).toBe(
-        true,
-      );
-      expect(fs.existsSync(path.join(tmpDir, "NAPKIN.md"))).toBe(true);
-      expect(fs.existsSync(path.join(tmpDir, ".obsidian"))).toBe(false);
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
+  test("a stored `vault` key in config.json changes nothing", () => {
+    fs.mkdirSync(path.join(tmp, ".napkin"));
+    fs.writeFileSync(
+      path.join(tmp, ".napkin", "config.json"),
+      JSON.stringify({ vault: { root: "../elsewhere" } }),
+    );
+    expect(openVault(tmp).root).toBe(tmp);
   });
 
-  test("finds vault with .napkin/ directory", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-only-test-"));
-    fs.mkdirSync(path.join(tmpDir, ".napkin"));
-    try {
-      const result = findVault(tmpDir);
-      expect(result.configPath).toBe(path.join(tmpDir, ".napkin"));
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
+  test("a new root gets .napkin/config.json and an empty NAPKIN.md", () => {
+    openVault(tmp);
+    expect(fs.existsSync(path.join(tmp, ".napkin", "config.json"))).toBe(true);
+    expect(fs.readFileSync(path.join(tmp, "NAPKIN.md"), "utf-8")).toBe("");
+    expect(fs.existsSync(path.join(tmp, ".obsidian"))).toBe(false);
   });
 
-  describe("layout: embedded (.napkin/ is the content root)", () => {
-    test("contentPath and configPath are both .napkin/", () => {
-      const result = findVault(vault.projectPath);
-      expect(result.contentPath).toBe(path.join(vault.projectPath, ".napkin"));
-      expect(result.configPath).toBe(path.join(vault.projectPath, ".napkin"));
-    });
-
-    test("existing config without vault field resolves as embedded", () => {
-      // Simulate a pre-existing vault: config.json has no vault field
-      const tmpDir = fs.mkdtempSync(
-        path.join(os.tmpdir(), "napkin-existing-test-"),
-      );
-      const napkinDir = path.join(tmpDir, ".napkin");
-      fs.mkdirSync(napkinDir, { recursive: true });
-      fs.writeFileSync(
-        path.join(napkinDir, "config.json"),
-        JSON.stringify({
-          overview: { depth: 3, keywords: 8 },
-        }),
-      );
-      fs.writeFileSync(path.join(napkinDir, "README.md"), "# Hello");
-
-      try {
-        const result = findVault(tmpDir);
-        expect(result.contentPath).toBe(napkinDir);
-        expect(result.configPath).toBe(napkinDir);
-        expect(result.name).toBe(path.basename(tmpDir));
-      } finally {
-        fs.rmSync(tmpDir, { recursive: true, force: true });
-      }
-    });
+  test("an existing NAPKIN.md is kept", () => {
+    fs.writeFileSync(path.join(tmp, "NAPKIN.md"), "# Mine");
+    openVault(tmp);
+    expect(fs.readFileSync(path.join(tmp, "NAPKIN.md"), "utf-8")).toBe(
+      "# Mine",
+    );
   });
 
-  describe("layout: sibling (.napkin/ alongside .obsidian/)", () => {
-    let tmpDir: string;
+  test("an injected config writes no config.json", () => {
+    const vault = openVault(tmp, DEFAULT_CONFIG);
+    expect(vault.config).toBe(DEFAULT_CONFIG);
+    expect(fs.existsSync(path.join(tmp, ".napkin"))).toBe(true);
+    expect(fs.existsSync(path.join(tmp, ".napkin", "config.json"))).toBe(false);
+  });
+});
 
-    beforeEach(() => {
-      tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-sibling-test-"));
-      // Existing Obsidian vault with .obsidian/ at root
-      fs.mkdirSync(path.join(tmpDir, ".obsidian"), { recursive: true });
-      // napkin adopted — .napkin/ as sibling
-      fs.mkdirSync(path.join(tmpDir, ".napkin"), { recursive: true });
-      // config tells napkin the layout; a stored `obsidian` key is ignored
-      fs.writeFileSync(
-        path.join(tmpDir, ".napkin", "config.json"),
-        JSON.stringify({ vault: { root: "..", obsidian: "../.obsidian" } }),
-      );
-    });
-
-    afterEach(() => {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    });
-
-    test("contentPath is the parent dir", () => {
-      const result = findVault(tmpDir);
-      expect(result.contentPath).toBe(tmpDir);
-      expect(result.configPath).toBe(path.join(tmpDir, ".napkin"));
-    });
-
-    test("finds vault from subdirectory", () => {
-      const sub = path.join(tmpDir, "notes", "deep");
-      fs.mkdirSync(sub, { recursive: true });
-      const result = findVault(sub);
-      expect(result.contentPath).toBe(tmpDir);
-    });
+describe("cliRoot: where the CLI works", () => {
+  test("--vault is taken as given", () => {
+    expect(cliRoot("/some/where", tmp)).toBe("/some/where");
   });
 
-  describe("layout: nested (.obsidian/.napkin/)", () => {
-    let tmpDir: string;
+  test("finds the nearest .napkin/ at or above cwd", () => {
+    fs.mkdirSync(path.join(tmp, ".napkin"));
+    const sub = path.join(tmp, "notes", "deep");
+    fs.mkdirSync(sub, { recursive: true });
+    expect(cliRoot(undefined, sub)).toBe(tmp);
+    expect(cliRoot(undefined, tmp)).toBe(tmp);
+  });
 
-    beforeEach(() => {
-      tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "napkin-nested-test-"));
-      // Existing Obsidian vault
-      fs.mkdirSync(path.join(tmpDir, ".obsidian", ".napkin"), {
-        recursive: true,
-      });
-      // config inside .obsidian/.napkin/; a stored `obsidian` key is ignored
-      fs.writeFileSync(
-        path.join(tmpDir, ".obsidian", ".napkin", "config.json"),
-        JSON.stringify({ vault: { root: "../..", obsidian: ".." } }),
-      );
-    });
-
-    afterEach(() => {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    });
-
-    test("contentPath is the grandparent dir", () => {
-      const result = findVault(tmpDir);
-      expect(result.contentPath).toBe(tmpDir);
-      expect(result.configPath).toBe(path.join(tmpDir, ".obsidian", ".napkin"));
-    });
+  test("falls back to cwd when no .napkin/ is found", () => {
+    const sub = path.join(tmp, "plain");
+    fs.mkdirSync(sub);
+    // No .napkin/ in tmp or above it (tmpdir is assumed clean).
+    expect(cliRoot(undefined, sub)).toBe(sub);
   });
 });

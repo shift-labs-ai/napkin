@@ -30,7 +30,7 @@ describe("overview cache", () => {
     try {
       getOverview(vault.vault);
       expect(
-        fs.existsSync(path.join(vault.contentPath, OVERVIEW_CACHE_FILE)),
+        fs.existsSync(path.join(vault.vault.napkinDir, OVERVIEW_CACHE_FILE)),
       ).toBe(true);
     } finally {
       vault.cleanup();
@@ -39,7 +39,7 @@ describe("overview cache", () => {
 
   test("cache hit: frozen-mtime rewrite is invisible", () => {
     const vault = createTempVault({ "notes/a.md": NOTE_A });
-    const notePath = path.join(vault.contentPath, "notes/a.md");
+    const notePath = path.join(vault.root, "notes/a.md");
     try {
       freezeMtime(notePath);
       const first = getOverview(vault.vault);
@@ -58,7 +58,7 @@ describe("overview cache", () => {
 
   test("mtime bump invalidates", () => {
     const vault = createTempVault({ "notes/a.md": NOTE_A });
-    const notePath = path.join(vault.contentPath, "notes/a.md");
+    const notePath = path.join(vault.root, "notes/a.md");
     try {
       freezeMtime(notePath);
       const first = getOverview(vault.vault);
@@ -78,7 +78,7 @@ describe("overview cache", () => {
 
   test("added and removed files invalidate", () => {
     const vault = createTempVault({ "notes/a.md": NOTE_A });
-    const bPath = path.join(vault.contentPath, "notes/b.md");
+    const bPath = path.join(vault.root, "notes/b.md");
     try {
       const first = getOverview(vault.vault);
       expect(first.overview[0].notes).toBe(1);
@@ -134,7 +134,7 @@ describe("overview cache", () => {
 
   test("corrupted cache file is ignored and rebuilt", () => {
     const vault = createTempVault({ "notes/a.md": NOTE_A });
-    const cachePath = path.join(vault.contentPath, OVERVIEW_CACHE_FILE);
+    const cachePath = path.join(vault.vault.napkinDir, OVERVIEW_CACHE_FILE);
     try {
       getOverview(vault.vault);
       fs.writeFileSync(cachePath, "{not json!!");

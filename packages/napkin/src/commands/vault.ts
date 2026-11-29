@@ -1,9 +1,10 @@
 import { formatSize } from "../core/vault.js";
 import { Napkin } from "../sdk.js";
 import { bold, dim, type OutputOptions, output } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 export async function vault(opts: OutputOptions & { vault?: string }) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   const meta = n.info();
 
   output(opts, {

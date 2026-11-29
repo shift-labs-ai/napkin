@@ -7,20 +7,19 @@ import {
   output,
   success,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 export async function read(
   fileRef: string | undefined,
   opts: OutputOptions & { vault?: string },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   if (!fileRef) {
     error("No file specified. Usage: napkin read <file>");
     process.exit(EXIT_USER_ERROR);
   }
 
-  const result = orFileNotFound(n.vault.contentPath, fileRef, (ref) =>
-    n.read(ref),
-  );
+  const result = orFileNotFound(n.vault.root, fileRef, (ref) => n.read(ref));
 
   output(opts, {
     json: () => result,
@@ -38,7 +37,7 @@ export async function create(
     overwrite?: boolean;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
 
   let result: { path: string; created: boolean };
   try {
@@ -78,7 +77,7 @@ export async function append(
     inline?: boolean;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.file) {
     error("No file specified. Use: napkin append <file> [content]");
     process.exit(EXIT_USER_ERROR);
@@ -92,7 +91,7 @@ export async function append(
   }
 
   const content = opts.content;
-  const resolved = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+  const resolved = orFileNotFound(n.vault.root, opts.file, (ref) =>
     n.append(ref, content, opts.inline),
   );
 
@@ -110,7 +109,7 @@ export async function prepend(
     inline?: boolean;
   },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.file) {
     error("No file specified. Use: napkin prepend <file> [content]");
     process.exit(EXIT_USER_ERROR);
@@ -124,7 +123,7 @@ export async function prepend(
   }
 
   const content = opts.content;
-  const resolved = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+  const resolved = orFileNotFound(n.vault.root, opts.file, (ref) =>
     n.prepend(ref, content, opts.inline),
   );
 
@@ -137,7 +136,7 @@ export async function prepend(
 export async function move(
   opts: OutputOptions & { vault?: string; file?: string; to?: string },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.file) {
     error("No file specified. Use --file <name>");
     process.exit(EXIT_USER_ERROR);
@@ -148,7 +147,7 @@ export async function move(
   }
 
   const to = opts.to;
-  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+  const result = orFileNotFound(n.vault.root, opts.file, (ref) =>
     n.move(ref, to),
   );
 
@@ -161,7 +160,7 @@ export async function move(
 export async function rename(
   opts: OutputOptions & { vault?: string; file?: string; name?: string },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.file) {
     error("No file specified. Use --file <name>");
     process.exit(EXIT_USER_ERROR);
@@ -172,7 +171,7 @@ export async function rename(
   }
 
   const name = opts.name;
-  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+  const result = orFileNotFound(n.vault.root, opts.file, (ref) =>
     n.rename(ref, name),
   );
 
@@ -185,13 +184,13 @@ export async function rename(
 export async function del(
   opts: OutputOptions & { vault?: string; file?: string; permanent?: boolean },
 ) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.file) {
     error("No file specified. Use --file <name>");
     process.exit(EXIT_USER_ERROR);
   }
 
-  const result = orFileNotFound(n.vault.contentPath, opts.file, (ref) =>
+  const result = orFileNotFound(n.vault.root, opts.file, (ref) =>
     n.delete(ref, opts.permanent),
   );
 

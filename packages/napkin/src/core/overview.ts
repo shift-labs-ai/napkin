@@ -48,7 +48,7 @@ export function getOverview(
   const revision = source.revision();
   const optionsKey = `v6|${mapOptions.depth}|${mapOptions.keywords}|${mapOptions.collapse}|${config.templates.folder}`;
   const cached = loadOverviewCache<VaultOverview>(
-    vault.configPath,
+    vault.napkinDir,
     revision,
     optionsKey,
   );
@@ -67,7 +67,7 @@ export function getOverview(
     ...(warnings.length > 0 ? { warnings } : {}),
   };
 
-  saveOverviewCache(vault.configPath, {
+  saveOverviewCache(vault.napkinDir, {
     fingerprint: snapshot.revision,
     optionsKey,
     result,

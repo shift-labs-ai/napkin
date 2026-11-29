@@ -18,7 +18,7 @@ afterEach(() => {
 describe("outline", () => {
   test("returns headings as json", async () => {
     const data = await captureJson(() =>
-      outline({ json: true, vault: v.projectPath, file: "doc" }),
+      outline({ json: true, vault: v.root, file: "doc" }),
     );
     const h = data.headings as { level: number; text: string; line: number }[];
     expect(h.length).toBe(4);
@@ -30,7 +30,7 @@ describe("outline", () => {
 
   test("returns total", async () => {
     const data = await captureJson(() =>
-      outline({ json: true, vault: v.projectPath, file: "doc", total: true }),
+      outline({ json: true, vault: v.root, file: "doc", total: true }),
     );
     expect(data.total).toBe(4);
   });

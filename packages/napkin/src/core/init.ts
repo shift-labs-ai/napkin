@@ -3,7 +3,7 @@ import * as path from "node:path";
 import { TEMPLATES, type VaultTemplate } from "../templates/index.js";
 import { ensureVaultConfig } from "../utils/config.js";
 import { CONTEXT_FILE } from "../utils/file-source.js";
-import { CONFIG_FILE } from "../utils/vault-internals.js";
+import { CONFIG_FILE, NAPKIN_DIR } from "../utils/vault-internals.js";
 
 export interface TemplateInfo {
   name: string;
@@ -70,7 +70,7 @@ export function scaffoldVault(
 ): ScaffoldResult {
   const scaffold = template ? vaultTemplate(template) : undefined;
   const resolved = path.resolve(targetPath);
-  const napkinDir = path.join(resolved, ".napkin");
+  const napkinDir = path.join(resolved, NAPKIN_DIR);
 
   const napkinExisted = fs.existsSync(napkinDir);
 
@@ -99,7 +99,7 @@ export function addTemplate(
   template: string,
 ): AddTemplateResult {
   const resolved = path.resolve(targetPath);
-  const napkinDir = path.join(resolved, ".napkin");
+  const napkinDir = path.join(resolved, NAPKIN_DIR);
 
   if (!fs.existsSync(path.join(napkinDir, CONFIG_FILE))) {
     throw new Error("Vault not initialized. Run scaffold first.");

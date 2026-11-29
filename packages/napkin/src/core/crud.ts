@@ -49,7 +49,7 @@ export function createFile(v: VaultInfo, opts: CreateOptions): CreateResult {
     targetPath = `${name}.md`;
   }
 
-  const fullPath = path.join(v.contentPath, targetPath);
+  const fullPath = path.join(v.root, targetPath);
 
   if (fs.existsSync(fullPath) && !opts.overwrite) {
     throw new Error(

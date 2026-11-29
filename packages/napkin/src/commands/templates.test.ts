@@ -20,7 +20,7 @@ afterEach(() => {
 describe("templates", () => {
   test("lists templates", async () => {
     const data = await captureJson(() =>
-      templates({ json: true, vault: v.projectPath }),
+      templates({ json: true, vault: v.root }),
     );
     const t = data.templates as string[];
     expect(t).toContain("Daily Note");
@@ -29,7 +29,7 @@ describe("templates", () => {
 
   test("returns total", async () => {
     const data = await captureJson(() =>
-      templates({ json: true, vault: v.projectPath, total: true }),
+      templates({ json: true, vault: v.root, total: true }),
     );
     expect(data.total).toBe(2);
   });
@@ -38,7 +38,7 @@ describe("templates", () => {
 describe("templateRead", () => {
   test("reads raw template", async () => {
     const data = await captureJson(() =>
-      templateRead({ json: true, vault: v.projectPath, name: "Daily Note" }),
+      templateRead({ json: true, vault: v.root, name: "Daily Note" }),
     );
     expect(data.content).toContain("{{date}}");
   });
@@ -47,7 +47,7 @@ describe("templateRead", () => {
     const data = await captureJson(() =>
       templateRead({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         name: "Meeting Note",
         resolve: true,
         title: "Standup",
@@ -63,22 +63,19 @@ describe("templateRead", () => {
 describe("templateInsert", () => {
   test("inserts template into file with resolved variables", async () => {
     // Create a target file
-    fs.writeFileSync(path.join(v.contentPath, "target.md"), "# Existing\n\n");
+    fs.writeFileSync(path.join(v.root, "target.md"), "# Existing\n\n");
 
     const data = await captureJson(() =>
       templateInsert({
         json: true,
-        vault: v.projectPath,
+        vault: v.root,
         name: "Daily Note",
         file: "target",
       }),
     );
     expect(data.inserted).toBe(true);
 
-    const content = fs.readFileSync(
-      path.join(v.contentPath, "target.md"),
-      "utf-8",
-    );
+    const content = fs.readFileSync(path.join(v.root, "target.md"), "utf-8");
     expect(content).toContain("# Existing");
     // Template variables should be resolved
     expect(content).not.toContain("{{date}}");

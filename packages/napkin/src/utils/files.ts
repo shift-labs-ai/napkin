@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { INTERNAL_FILES, SKIP_DIRS } from "./vault-internals.js";
+import { SKIP_DIRS } from "./vault-internals.js";
 
 export interface FileInfo {
   path: string;
@@ -16,10 +16,7 @@ export interface ListFilesOptions {
   ext?: string;
 }
 
-/**
- * Recursively list files in a vault, skipping SKIP_DIRS and, at the root,
- * napkin's INTERNAL_FILES.
- */
+/** Recursively list files in a vault, skipping SKIP_DIRS. */
 export function listFiles(
   vaultPath: string,
   opts?: ListFilesOptions,
@@ -29,9 +26,7 @@ export function listFiles(
   const baseDir = opts?.folder ? path.join(vaultPath, opts.folder) : vaultPath;
   if (!fs.existsSync(baseDir)) return results;
 
-  const collectFile = (dir: string, name: string, fullPath: string) => {
-    // Internal napkin files never appear in vault content listings.
-    if (dir === vaultPath && INTERNAL_FILES.has(name)) return;
+  const collectFile = (name: string, fullPath: string) => {
     if (opts?.ext && path.extname(name).slice(1) !== opts.ext) return;
     results.push(path.relative(vaultPath, fullPath));
   };
@@ -42,7 +37,7 @@ export function listFiles(
     if (entry.isDirectory()) {
       if (!SKIP_DIRS.has(entry.name)) walk(fullPath);
     } else if (entry.isFile()) {
-      collectFile(dir, entry.name, fullPath);
+      collectFile(entry.name, fullPath);
     }
   };
 

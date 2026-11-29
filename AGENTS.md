@@ -36,7 +36,7 @@ Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
 - `src/templates/` — Vault template definitions (coding, personal, research, company, product)
 - `src/utils/output.ts` — Chalk output helpers, triple output (json/quiet/human)
 - `src/utils/exit-codes.ts` — Standardized exit codes
-- `src/utils/vault.ts` — Vault discovery (walks up from cwd looking for .napkin/)
+- `src/utils/vault.ts` — `openVault(root)` (root is root, `.napkin/` inside it) and `cliRoot` (the CLI's nearest-`.napkin/` lookup)
 - `src/utils/vault-internals.ts` — Owner of napkin-internal files + skip directories
 - `src/utils/files.ts` — File listing, resolution (wikilink-style name or exact path)
 - `src/utils/frontmatter.ts` — set/remove frontmatter properties (parsing is the SDK's)
@@ -48,10 +48,10 @@ Inside `packages/napkin`: `bun run dev -- <command>` runs the CLI from source.
 
 ## Vault Structure
 
-`.napkin/` holds config. Content lives in the project directory:
+The vault is the root you point at. Notes live under it; `<root>/.napkin/` holds config and caches:
 
 ```
-project/
+root/
   .napkin/                  # napkin config + caches
     config.json             # Unified config
     search-cache.json       # Auto-managed, safe to delete
@@ -60,14 +60,13 @@ project/
   decisions/                # Template-defined dirs
   architecture/
   Templates/                # Note templates
-  src/                      # Project source (not in vault)
 ```
 
 ## Key Patterns
 
 - **Output triple**: Every command supports `--json`, `--quiet`, and human-readable output
-- **Vault auto-detect**: Walks up from cwd looking for `.napkin/` directory
-- **`.napkin/` holds config + caches**: Vault content lives in the project root; `.napkin/` holds `config.json` and the auto-managed search/overview caches
+- **Root is root**: `new Napkin(root)` takes the root as given, no walking up and no layouts; only the CLI, without `--vault`, looks up from cwd for the nearest `.napkin/` (as git finds `.git/`)
+- **`.napkin/` holds config + caches**: `config.json` and the auto-managed search/overview caches; never content, skipped by every walker
 - **Fingerprint caching**: search and overview cache their results keyed by vault file mtimes — any file change invalidates; caches are safe to delete
 - **Search engine**: `@shift-labs/ferrosearch`, used by the SDK — native, MiniSearch-compatible (index format included); `minisearch` remains a devDependency of napkin KB as the cache-migration test oracle
 - **File resolution**: positional `<file>` or `--file` resolves by name (like wikilinks), `--path` requires exact path from vault root

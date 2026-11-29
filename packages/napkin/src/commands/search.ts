@@ -7,6 +7,7 @@ import {
   type OutputOptions,
   output,
 } from "../utils/output.js";
+import { cliRoot } from "../utils/vault.js";
 
 interface SearchOpts extends OutputOptions {
   vault?: string;
@@ -20,7 +21,7 @@ interface SearchOpts extends OutputOptions {
 }
 
 export async function search(opts: SearchOpts) {
-  const n = new Napkin(opts.vault || process.cwd());
+  const n = new Napkin(cliRoot(opts.vault));
   if (!opts.query) {
     error("No query specified. Use --query <text>");
     process.exit(EXIT_USER_ERROR);

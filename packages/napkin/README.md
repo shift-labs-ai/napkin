@@ -48,7 +48,7 @@ napkin is also a library. No CLI, no stdout - just data:
 import { Napkin } from "@shiftlabs/napkin";
 
 // Always works - creates bare vault if needed
-const n = new Napkin("/path/to/project");
+const n = new Napkin("/path/to/vault");
 
 // Progressive disclosure
 const overview = n.overview();
@@ -70,7 +70,7 @@ n.config();
 Scaffold with a template:
 
 ```typescript
-Napkin.scaffold("/path/to/project", { template: "coding" });
+Napkin.scaffold("/path/to/vault", { template: "coding" });
 Napkin.vaultTemplates(); // list available templates
 ```
 
@@ -86,15 +86,15 @@ own source:
 import { Napkin } from "@shiftlabs/napkin";
 import { createSearchIndex, search } from "@shiftlabs/napkin-sdk";
 
-const n = new Napkin("/path/to/project");
+const n = new Napkin("/path/to/vault");
 const snapshot = n.snapshot(); // same as new FileSource(n.vault).snapshot()
 search(createSearchIndex(snapshot), "authentication");
 ```
 
 ### Config in code
 
-Pass a config and the instance takes every setting from it — including the
-vault layout. `.napkin/config.json` is never read on any of its code paths, so
+Pass a config and the instance takes every setting from it.
+`.napkin/config.json` is never read on any of its code paths, so
 a value stored in a vault years ago cannot outrank the one your source says
 today:
 
@@ -102,17 +102,15 @@ today:
 import {
   Napkin,
   DEFAULT_CONFIG,
-  SIBLING_VAULT_LAYOUT,
   type NapkinConfig,
 } from "@shiftlabs/napkin";
 
 const CONFIG: NapkinConfig = {
   ...DEFAULT_CONFIG,
   overview: { depth: 3, keywords: 0, collapse: true },
-  vault: SIBLING_VAULT_LAYOUT,
 };
 
-const n = new Napkin("/path/to/project", { config: CONFIG });
+const n = new Napkin("/path/to/vault", { config: CONFIG });
 n.overview();                  // uses CONFIG
 n.overview({ depth: 1 });      // per-call options still win, per field
 n.configSet("overview.depth", "1"); // throws: the source owns this
@@ -154,10 +152,12 @@ See [`bench/README.md`](https://github.com/shift-labs-ai/napkin/blob/main/bench/
 
 ## Vault Structure
 
-`.napkin/` holds config. Content lives in the project directory:
+The vault is the root you point napkin at: every markdown file under it is a
+note, and `<root>/.napkin/` holds config and caches. There is nothing else to
+configure about where content lives.
 
 ```
-my-project/
+my-vault/
   .napkin/                  # napkin config + caches
     config.json             # napkin config
     *-cache.json            # Search/overview caches (auto-managed)
@@ -165,8 +165,11 @@ my-project/
   decisions/                # Template-defined directories
   architecture/
   Templates/                # Note templates
-  src/                      # Your project (not in vault)
 ```
+
+`new Napkin(root)` takes the root as given. The CLI, without `--vault`, uses
+the nearest directory at or above the current one that holds `.napkin/`, so
+it works from any subfolder, the way git finds `.git/`.
 
 ## Templates
 
@@ -209,7 +212,7 @@ Point your agent's skill loader at them or copy them into its skills directory.
 |---|---|
 | `--json` | Output as JSON |
 | `-q, --quiet` | Suppress output |
-| `--vault <path>` | Vault path (default: auto-detect from cwd) |
+| `--vault <path>` | Vault root (default: the nearest directory with `.napkin/` at or above cwd, else cwd) |
 | `--copy` | Copy output to clipboard |
 
 ### Core
