@@ -13,6 +13,9 @@ import { originalStripNoise, originalTerms } from "./tokenizer-oracle.js";
  *  2. termCounts(text) ≡ occurrence-wise accumulation of terms(text),
  *     including Map INSERTION ORDER (keyword tie-breaking is a stable sort
  *     over Map iteration order, so order is behavior, not a detail).
+ *
+ * Both hold for text without Hebrew: the oracle predates the tokenizer reading
+ * Hebrew, whose tests are in engine.test.ts.
  */
 
 // ─── deterministic PRNG ─────────────────────────────────────────────
