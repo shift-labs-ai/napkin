@@ -104,6 +104,7 @@ function nearDuplicate(a: string, b: string): boolean {
 // Mixed-case tokens ("haIRbrPU", "qBn5mnRc") are entity-ID shrapnel; their
 // lowercase forms are collected vault-wide and never displayed.
 const ID_TOKEN_RE = /\b[A-Za-z]{4,}\b/g;
+const LATIN_WORD_RE = /^[a-z]/;
 
 function collectIdTokens(text: string, blocklist: Set<string>): void {
   for (const raw of text.match(ID_TOKEN_RE) || []) {
@@ -128,7 +129,13 @@ function isJunkTerm(
     if (idBlocklist.has(word)) return true;
     // Near-vowelless blobs are OCR/ID shrapnel ("jsknwoxz") — unless the
     // word recurs across notes, which shrapnel never does ("strength").
-    if (word.length >= 6 && (vaultStats.get(word)?.df ?? 0) < 3) {
+    // Latin words only: Hebrew writes few of its vowels, so there the ratio
+    // says nothing.
+    if (
+      LATIN_WORD_RE.test(word) &&
+      word.length >= 6 &&
+      (vaultStats.get(word)?.df ?? 0) < 3
+    ) {
       const vowels = (word.match(/[aeiouy]/g) || []).length;
       if (vowels / word.length < 0.2) return true;
     }

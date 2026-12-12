@@ -1,6 +1,6 @@
 /**
  * The overview tokenizer: noise stripping, stopword filtering, and term
- * counting (unigrams + bigrams). Shared vocabulary for keyword selection;
+ * counting (unigrams + bigrams), over Latin and Hebrew words. Shared vocabulary for keyword selection;
  * pinned against the reference implementation in src/__tests__/ by
  * tokenizer.equivalence.test.ts.
  */
@@ -19,7 +19,9 @@ const HTML_TAG_RE = /<\/?[a-z][^>]*>/gi;
 const HTML_ENTITY_RE = /&[a-z]+;|&#\d+;/gi;
 const HEXLETTER_RUN_RE = /\b[a-f]{7,}\b/gi;
 const DIGIT_RE = /\d/;
-const TOKEN_RE = /[a-z]{3,}/g;
+// Runs of 3+ letters: Latin a-z, or Hebrew alef to tav with the final forms.
+// Hebrew vowel points are not letters, so a pointed word yields no token.
+const TOKEN_RE = /[a-z]{3,}|[\u05d0-\u05ea]{3,}/g;
 
 const STOP_WORDS = new Set([
   "the",
@@ -155,6 +157,79 @@ const STOP_WORDS = new Set([
   "ago",
   "due",
   "tbd",
+  // Hebrew; words of one or two letters never reach this list
+  "הוא",
+  "היא",
+  "אני",
+  "אתה",
+  "אתם",
+  "אנחנו",
+  "הזה",
+  "הזאת",
+  "האלה",
+  "אלה",
+  "אלו",
+  "אשר",
+  "כאשר",
+  "אבל",
+  "אלא",
+  "עוד",
+  "כבר",
+  "כמו",
+  "כדי",
+  "לפי",
+  "לפני",
+  "אחרי",
+  "אחר",
+  "אחד",
+  "אחת",
+  "בין",
+  "אצל",
+  "עבור",
+  "ללא",
+  "בלי",
+  "יותר",
+  "פחות",
+  "מאוד",
+  "היה",
+  "היו",
+  "הייתה",
+  "היתה",
+  "יהיה",
+  "תהיה",
+  "להיות",
+  "אין",
+  "איך",
+  "מתי",
+  "איפה",
+  "למה",
+  "מדוע",
+  "שלי",
+  "שלו",
+  "שלה",
+  "שלנו",
+  "שלכם",
+  "שלהם",
+  "אותו",
+  "אותה",
+  "אותם",
+  "ואת",
+  "וגם",
+  "וכן",
+  "לכל",
+  "בכל",
+  "מכל",
+  "שלא",
+  "ולא",
+  "אפשר",
+  "ניתן",
+  "צריך",
+  "יכול",
+  "בתוך",
+  "מתוך",
+  "לתוך",
+  "כלומר",
+  "למשל",
 ]); // prettier-ignore
 
 /**

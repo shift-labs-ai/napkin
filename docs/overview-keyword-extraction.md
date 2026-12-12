@@ -4,9 +4,9 @@ The `napkin overview` command renders the vault as an index: every folder
 row lists handles — words and phrases an agent can search to reach the
 folder's notes. Selection is per note and statistical, with no hand-tuned
 vocabulary beyond the shared tokenizer, and every handle is probed against
-the vault's own search ranking. The tokenizer reads Latin-letter words and
-drops English stopwords, so keywords for other scripts (Hebrew, for one)
-come only from folder names.
+the vault's own search ranking. The tokenizer reads Latin and Hebrew words and
+drops English and Hebrew stopwords, so keywords for other scripts come only
+from folder names.
 
 The governing idea: treat each note as a document in a search engine. The
 terms that would score highest for that note under BM25 — its top tf × idf
@@ -29,8 +29,8 @@ The whole pipeline runs behind an mtime-fingerprint cache (see
 
 ### 1. Term Sources & Weighting
 
-Tokenization lives in `packages/napkin-engine/src/tokenizer.ts` (lowercase
-alpha tokens of 3+ chars, stopword-filtered, unigrams + bigrams, noise
+Tokenization lives in `packages/napkin-engine/src/tokenizer.ts` (lowercased
+runs of 3+ Latin or Hebrew letters, stopword-filtered, unigrams + bigrams, noise
 stripped first — URLs, emails, code, HTML residue, GUID/hex/digit-blob
 shrapnel from converted documents).
 
@@ -51,7 +51,8 @@ label ("Context", "Decision") is structure, not content.
 - Folder-path tokens (and plural variants) — the row's path already shows them
 - Machine-ID slugs: tokens with 2+ internal case humps ("haIRbrPU"); one hump
   is brand camelCase ("PostgreSQL") and passes
-- Near-vowelless blobs ("jsknwoxz") unless the word recurs in 3+ notes
+- Near-vowelless blobs ("jsknwoxz") unless the word recurs in 3+ notes;
+  Latin words only, since Hebrew writes few of its vowels
 - Degenerate bigrams ("meridian meridian", near-duplicate pairs)
 
 ### 3. The KB-Common Subtraction
@@ -122,7 +123,7 @@ into the root. Disable with `--no-collapse`.
 Collapsed rows list their children (`contains: meridian, northwind, bluepine, …`,
 largest first, capped at 12): child folder names are curated entity labels —
 the roster is often the most valuable index a collapsed row can show, and it
-works even for names the tokenizer cannot index (Hebrew folder names).
+works even for names in a script the tokenizer does not read.
 
 ### 7. Curated Descriptions
 

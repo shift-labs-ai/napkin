@@ -46,7 +46,7 @@ export function getOverview(
   // invalidates results from older keyword algorithms.
   const source = new FileSource(vault);
   const revision = source.revision();
-  const optionsKey = `v6|${mapOptions.depth}|${mapOptions.keywords}|${mapOptions.collapse}|${config.templates.folder}`;
+  const optionsKey = `v7|${mapOptions.depth}|${mapOptions.keywords}|${mapOptions.collapse}|${config.templates.folder}`;
   const cached = loadOverviewCache<VaultOverview>(
     vault.napkinDir,
     revision,

@@ -123,6 +123,64 @@ describe("Level 2: map", () => {
   });
 });
 
+describe("Level 2: map over Hebrew notes", () => {
+  const notes: Note[] = [
+    {
+      ref: "procedures/cold-chain",
+      group: "procedures",
+      title: "שרשרת קירור במשלוח",
+      text: "בודקים את המשאית בכל משלוח. מעל חמש מעלות דוחים את המטען.",
+    },
+    {
+      ref: "procedures/count",
+      group: "procedures",
+      title: "ספירת מלאי חודשית",
+      text: "סופרים את המחסן בסוף כל חודש. פער מעל שני אחוזים עובר למנהלת.",
+    },
+    {
+      // Its name is one long word and one short: the vowel gate must let it by.
+      ref: "procedures/temperature",
+      group: "procedures",
+      title: "הטמפרטורה בתנורים",
+      text: "רושמים אותה פעמיים בלילה.",
+    },
+    {
+      // Its name opens with a function word.
+      ref: "staff/before-leaving",
+      group: "staff",
+      title: "לפני שהמשמרת מסתיימת",
+      text: "מכבים את האור ונועלים את הדלת האחורית.",
+    },
+    {
+      ref: "staff/safety",
+      group: "staff",
+      title: "Safety training הדרכת בטיחות",
+      text: "כל עובד חדש עובר הדרכה. Gloves are mandatory.",
+    },
+  ];
+  const hebrew = memorySource({ notes }).snapshot();
+  const index = createSearchIndex(hebrew);
+  const { rows } = map(hebrew, {}, index);
+  const handles = rows.flatMap((r) => r.keywords);
+
+  test("every note is found by a word the map shows", () => {
+    for (const { ref } of notes) {
+      const found = handles.some((h) =>
+        search(index, h, { limit: 3 }).some((hit) => hit.ref === ref),
+      );
+      expect({ ref, found }).toEqual({ ref, found: true });
+    }
+  });
+
+  test("a long word is a name, not noise", () => {
+    expect(handles).toContain("הטמפרטורה בתנורים");
+  });
+
+  test("function words are not handles", () => {
+    expect(handles.flatMap((h) => h.split(" "))).not.toContain("לפני");
+  });
+});
+
 describe("Level 3: search", () => {
   const index = createSearchIndex(snapshot);
 
